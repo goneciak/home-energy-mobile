@@ -60,7 +60,7 @@ void main() {
     DiagnosticsService? diagnostics,
     FlutterSecureStorage? secureStorage,
     HostResolver resolver = const StaticHostResolver({}),
-    Size physicalSize = const Size(1200, 3600),
+    Size physicalSize = const Size(1200, 6400),
   }) async {
     tester.platformDispatcher.localesTestValue = const [Locale('pl')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -263,9 +263,11 @@ void main() {
       'GET /api/v1/auth/me',
     ]);
     // Home reads the list and the rooms, never details of non-heating
-    // devices; the profile (language, plan §13.2) is loaded alongside.
+    // devices; the profile (language, plan §13.2) and, for OWNER/ADMIN, the
+    // update status behind the Settings badge are loaded alongside.
     expect(core.requestedRoutes.skip(3).toSet(), {
       'GET /api/v1/users/me/profile',
+      'GET /api/v1/appliance/updates/status',
       'GET /api/v1/devices',
       'GET /api/v1/rooms',
     });

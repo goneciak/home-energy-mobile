@@ -297,7 +297,7 @@
   "roleService": "Serwis",
   "roleUnknown": "Nieznana rola",
   "homeTitle": "Dom",
-  "homeNoRoom": "Bez pokoju",
+  "homeNoRoom": "Nieprzypisane",
   "homeEmptyTitle": "Brak urządzeń",
   "homeEmptyBody": "Dodaj urządzenia w panelu web GI Home, a pojawią się tutaj.",
   "homeConditionGood": "Wszystko w porządku",
@@ -457,7 +457,7 @@
       }
     }
   },
-  "roomsUnavailableBanner": "Nie udało się pobrać pokoi – urządzenia pokazujemy razem.",
+  "roomsUnavailableBanner": "Nie udało się pobrać pomieszczeń – urządzenia pokazujemy razem.",
   "deviceInfoSection": "Informacje",
   "deviceStatusSection": "Stan",
   "deviceConnectivity": "Łączność",
@@ -465,7 +465,7 @@
   "deviceManufacturer": "Producent",
   "deviceModel": "Model",
   "deviceFirmware": "Wersja oprogramowania",
-  "deviceRoom": "Pokój",
+  "deviceRoom": "Pomieszczenie",
   "deviceFaults": "Aktywne usterki",
   "deviceNeedsAttention": "Wymaga uwagi – sprawdź urządzenie w panelu web.",
   "deviceValueFromDiagnostics": "Z diagnostyki urządzenia · {time}",
@@ -1038,7 +1038,9 @@
   "@languageSelectorLabel": {
     "description": "Przycisk wyboru języka na ekranach przed logowaniem; {language} to bieżący wybór (Automatycznie, Polski, English).",
     "placeholders": {
-      "language": {"type": "String"}
+      "language": {
+        "type": "String"
+      }
     }
   },
   "settingsCoreVersion": "Wersja oprogramowania GI Home",
@@ -2056,7 +2058,9 @@
   "loginForgotPassword": "Nie pamiętasz hasła?",
   "recoveryResetTitle": "Odzyskiwanie hasła",
   "recoveryResetHidden": "Formularz jest ukryty, gdy ekran jest nagrywany lub aplikacja działa w tle.",
-  "@recoveryResetHidden": {"description": "Replaces the recovery reset form while the screen is recorded or the app is in the background."},
+  "@recoveryResetHidden": {
+    "description": "Replaces the recovery reset form while the screen is recorded or the app is in the background."
+  },
   "recoveryResetIntro": "Podaj e-mail konta, kod odzyskiwania i nowe hasło. Po zmianie wszystkie urządzenia zostaną wylogowane.",
   "recoveryResetCodeLabel": "Kod odzyskiwania",
   "recoveryResetCodeHelper": "8 grup po 4 znaki oddzielonych myślnikami, np. 1A2B-3C4D-…",
@@ -2077,5 +2081,314 @@
   "connectHelpRouter": "Adres IP urządzenia sprawdzisz na liście podłączonych urządzeń w panelu routera, np. 192.168.1.20.",
   "connectHelpPort": "Jeśli samo IP nie działa, dopisz port: 192.168.1.20:3000. Aplikacja sama sprawdza porty 80 i 3000.",
   "connectHelpLocalName": "W gotowym urządzeniu GI Home zwykle działa też nazwa gi-home.local, ale nie na każdym telefonie. Adres IP zawsze zadziała.",
-  "connectHelpClose": "Zamknij"
+  "connectHelpClose": "Zamknij",
+  "automationsTitle": "Automatyzacje",
+  "automationsSubtitle": "Reguły reagujące na dane z podłączonych urządzeń.",
+  "automationsEmpty": "Nie skonfigurowano jeszcze żadnych automatyzacji. Reguły tworzy się w panelu webowym.",
+  "automationsLoadError": "Nie udało się wczytać automatyzacji.",
+  "automationsNoAccess": "Automatyzacjami zarządzają tylko właściciel i administrator.",
+  "automationsEnabledBadge": "Włączona",
+  "automationsDisabledBadge": "Wyłączona",
+  "automationsSwitchLabel": "Automatyzacja {name}, {state}",
+  "@automationsSwitchLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsStateOn": "włączona",
+  "automationsStateOff": "wyłączona",
+  "automationsSwitchPending": "Zapisywanie zmiany…",
+  "automationsLastRun": "Ostatnie uruchomienie: {when}",
+  "@automationsLastRun": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsNotRunYet": "Jeszcze nie uruchomiono",
+  "automationsNeedsAttention": "Wymaga uwagi: {reason}",
+  "@automationsNeedsAttention": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsErrorCode": "Kod: {code}",
+  "@automationsErrorCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsErrorHeatingSuspended": "Ogrzewanie jest wstrzymane, włączenie zostało zablokowane.",
+  "automationsErrorEntityNotFound": "Reguła odwołuje się do elementu, którego nie ma na urządzeniu.",
+  "automationsErrorExecutionFailed": "Nie udało się wykonać akcji reguły.",
+  "automationsErrorDevice": "Urządzenie nie przyjęło polecenia lub nie odpowiedziało.",
+  "automationsErrorOther": "Ostatnie uruchomienie zakończyło się błędem.",
+  "automationsHistory": "Historia wykonań",
+  "automationsNoExecutions": "Nie odnotowano jeszcze żadnych wykonań.",
+  "automationsExecutionSent": "Polecenie wysłane",
+  "automationsExecutionRunning": "W toku",
+  "automationsExecutionUnknown": "Nieznany wynik",
+  "automationsExecutionFailed": "Nie wykonano: {reason}",
+  "@automationsExecutionFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsExecutionLine": "{when}: {result}",
+  "@automationsExecutionLine": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsToggledOn": "Automatyzacja włączona",
+  "automationsToggledOff": "Automatyzacja wyłączona",
+  "automationsToggleError": "Nie udało się zaktualizować automatyzacji",
+  "automationsGone": "Tej automatyzacji nie ma już na urządzeniu. Lista została odświeżona.",
+  "automationsDeleted": "Automatyzacja usunięta",
+  "automationsDeleteError": "Nie udało się usunąć automatyzacji",
+  "automationsDeleteAction": "Usuń",
+  "automationsDeleteTitle": "Usunąć tę automatyzację?",
+  "automationsDeleteBody": "„{name}” zostanie trwale usunięta razem z historią wykonań i przestanie reagować na zdarzenia urządzeń. Tej operacji nie można cofnąć.",
+  "@automationsDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsDeleteConfirm": "Usuń automatyzację",
+  "automationsEnableTitle": "Włączyć automatyzację „{name}”?",
+  "@automationsEnableTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsEnableConfirm": "Włącz automatyzację",
+  "consequenceAutomationSwitchesRelays": "Po włączeniu reguła sama przełącza przekaźniki, także kotła i pompy, gdy zajdą opisane w niej zdarzenia.",
+  "consequenceAutomationDryRunDiffers": "W trybie testowym urządzenia GI Edge przekaźniki pozostają wyłączone, ale starsze urządzenia ESPHome przełączają się naprawdę.",
+  "consequenceAutomationSuspendedBlocksOn": "Wstrzymane ogrzewanie blokuje włączanie, ale nie wyłączanie.",
+  "automationDescribeWhenThen": "Gdy {trigger}, wtedy {actions}.",
+  "@automationDescribeWhenThen": {
+    "placeholders": {
+      "trigger": {
+        "type": "String"
+      },
+      "actions": {
+        "type": "String"
+      }
+    }
+  },
+  "automationDescribeWhenIfThen": "Gdy {trigger}, jeśli {conditions}, wtedy {actions}.",
+  "@automationDescribeWhenIfThen": {
+    "placeholders": {
+      "trigger": {
+        "type": "String"
+      },
+      "conditions": {
+        "type": "String"
+      },
+      "actions": {
+        "type": "String"
+      }
+    }
+  },
+  "automationCustomRule": "Reguła niestandardowa. Jej szczegóły są w panelu webowym.",
+  "automationTriggerChanged": "zmieni się wartość: {target}",
+  "@automationTriggerChanged": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "automationTriggerThreshold": "{target} będzie {operator} {value}",
+  "@automationTriggerThreshold": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "operator": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "automationConditionCompare": "{target} jest {operator} {value}",
+  "@automationConditionCompare": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "operator": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "automationConditionOn": "{target} jest włączone",
+  "@automationConditionOn": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "automationConditionOff": "{target} jest wyłączone",
+  "@automationConditionOff": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "automationActionOn": "włącz {target}",
+  "@automationActionOn": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "automationActionOff": "wyłącz {target}",
+  "@automationActionOff": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "automationOpGt": "powyżej",
+  "automationOpGte": "co najmniej",
+  "automationOpLt": "poniżej",
+  "automationOpLte": "najwyżej",
+  "automationOpEq": "równe",
+  "automationOpNe": "inne niż",
+  "automationTargetUnknown": "nieznany element",
+  "automationRoleCirculationPump": "pompa obiegowa",
+  "settingsAutomationsSubtitle": "Włączanie, wyłączanie i usuwanie reguł",
+  "roomsTitle": "Pomieszczenia",
+  "settingsRoomsSubtitle": "Nazwy pomieszczeń i przypisanie urządzeń",
+  "roomsEmptyTitle": "Utwórz pierwsze pomieszczenie",
+  "roomsEmptyBody": "Pomieszczenia porządkują urządzenia na ekranie głównym.",
+  "roomsEmptyReadOnly": "Nie ma jeszcze żadnych pomieszczeń. Dodaje je właściciel lub administrator.",
+  "roomsLoadError": "Nie udało się wczytać pomieszczeń.",
+  "roomsAdd": "Dodaj pomieszczenie",
+  "roomsEdit": "Edytuj {name}",
+  "@roomsEdit": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Salon"
+      }
+    }
+  },
+  "roomsNoDescription": "Brak opisu",
+  "roomsCreateTitle": "Utwórz pomieszczenie",
+  "roomsEditTitle": "Edytuj pomieszczenie",
+  "roomsNameLabel": "Nazwa pomieszczenia",
+  "roomsNameHint": "Własna nazwa pomieszczenia",
+  "roomsDescriptionLabel": "Opis",
+  "roomsDescriptionHint": "Opcjonalny opis",
+  "roomsPresetsLabel": "Szybki wybór nazwy",
+  "roomsPresetLivingRoom": "Salon",
+  "roomsPresetKitchen": "Kuchnia",
+  "roomsPresetBedroom": "Sypialnia",
+  "roomsPresetBathroom": "Łazienka",
+  "roomsPresetGarage": "Garaż",
+  "roomsPresetUtility": "Pomieszczenie gospodarcze",
+  "roomsNameRequired": "Podaj nazwę pomieszczenia",
+  "roomsNameTooLong": "Nazwa może mieć najwyżej 120 znaków",
+  "roomsDescriptionTooLong": "Opis może mieć najwyżej 500 znaków",
+  "roomsNameTaken": "Pomieszczenie o tej nazwie już istnieje",
+  "roomsFormInvalid": "Serwer odrzucił te dane. Sprawdź nazwę i opis.",
+  "roomsSave": "Zapisz",
+  "roomsAdded": "Dodano: {name}",
+  "@roomsAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Salon"
+      }
+    }
+  },
+  "roomsUpdated": "Pomieszczenie zaktualizowane",
+  "roomsGone": "To pomieszczenie już nie istnieje. Odświeżyliśmy listę.",
+  "roomsMoved": "Zmieniono pomieszczenie urządzenia",
+  "roomsPickerTitle": "Pomieszczenie urządzenia",
+  "roomsPickerNone": "Brak pomieszczeń do wyboru.",
+  "roomsPickerSemantics": "Zmień pomieszczenie, teraz: {room}",
+  "@roomsPickerSemantics": {
+    "placeholders": {
+      "room": {
+        "type": "String",
+        "example": "Salon"
+      }
+    }
+  },
+  "roomsCreateCta": "Utwórz pomieszczenie",
+  "updatesTitle": "Aktualizacje",
+  "updatesApplianceHeading": "Appliance (Core/UI)",
+  "updatesAvailable": "Dostępna aktualizacja",
+  "updatesUpToDate": "Aktualne",
+  "updatesUnknown": "Brak danych o aktualizacjach",
+  "updatesUnknownBody": "Urządzenie nie ma skonfigurowanego sprawdzania aktualizacji albo nie sprawdziło ich jeszcze ani razu.",
+  "updatesServiceVersions": "{service}: wersja {from} → {to}",
+  "@updatesServiceVersions": {
+    "placeholders": {
+      "service": {"type": "String"},
+      "from": {"type": "String"},
+      "to": {"type": "String"}
+    }
+  },
+  "updatesServiceNewVersion": "{service}: nowa wersja {to}",
+  "@updatesServiceNewVersion": {
+    "placeholders": {
+      "service": {"type": "String"},
+      "to": {"type": "String"}
+    }
+  },
+  "updatesServiceNoVersion": "{service}: dostępna nowa wersja",
+  "@updatesServiceNoVersion": {
+    "placeholders": {
+      "service": {"type": "String"}
+    }
+  },
+  "updatesLastCheck": "Ostatnie sprawdzenie: {date}",
+  "@updatesLastCheck": {
+    "placeholders": {
+      "date": {"type": "DateTime", "format": "d MMM y, HH:mm", "isCustomDateFormat": "true"}
+    }
+  },
+  "updatesLastError": "Ostatni błąd sprawdzania: {error}",
+  "@updatesLastError": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "updatesInstallInfo": "Instalacja aktualizacji odbywa się w panelu webowym.",
+  "updatesLoadError": "Nie udało się sprawdzić aktualizacji",
+  "updatesRetry": "Spróbuj ponownie"
 }

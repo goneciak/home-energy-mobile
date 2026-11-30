@@ -41,6 +41,19 @@ abstract final class GiErrorCodes {
   /// 400: the device host resolves to a non-private address.
   static const espHomeHostForbidden = 'ESPHOME_HOST_FORBIDDEN';
 
+  /// 404: the automation rule does not exist (PATCH and DELETE
+  /// `/automations/:id`).
+  static const automationNotFound = 'AUTOMATION_NOT_FOUND';
+
+  /// 404: the room does not exist (also `roomId` of `PATCH /devices/:id`).
+  static const roomNotFound = 'ROOM_NOT_FOUND';
+
+  /// 409: another room already has this name.
+  static const roomNameExists = 'ROOM_NAME_EXISTS';
+
+  /// 400: the room failed domain validation.
+  static const roomInvalid = 'ROOM_INVALID';
+
   /// 400: the request body failed validation.
   static const validationFailed = 'VALIDATION_FAILED';
 

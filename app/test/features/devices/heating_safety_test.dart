@@ -424,6 +424,25 @@ void main() {
 
     const sheet = ConfirmationKind.sheet;
 
+    test(
+      'automations: enabling asks (heating-relevant), disabling does not',
+      () {
+        // Built at runtime for the coverage gate, as above.
+        // ignore: prefer_const_constructors
+        final enable = EnableAutomation();
+        // Same reason as above.
+        // ignore: prefer_const_constructors
+        final disable = DisableAutomation();
+
+        expect(of(enable).kind, sheet);
+        expect(
+          of(enable).consequences,
+          ConfirmationPolicy.ofAutomation(enable: true).consequences,
+        );
+        expect(of(disable), ConfirmationRequirement.none);
+      },
+    );
+
     test('suspend: hold to confirm, names the effect and recovery', () {
       // Built at runtime on purpose: a `const` instance is canonicalised at
       // compile time and never runs the constructor, which the 100% coverage

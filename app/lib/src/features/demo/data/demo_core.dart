@@ -47,6 +47,7 @@ final class DemoCore {
     DateTime Function()? now,
     this.heartbeatDelay = const Duration(seconds: 3),
     this.heartbeatInterval = const Duration(seconds: 20),
+    this.updateAvailable = false,
   }) : _now = now ?? DateTime.now,
        _fixtures = _copy(fixtures)! as Map<String, Object?> {
     final start = _now().toUtc();
@@ -67,10 +68,12 @@ final class DemoCore {
     String json, {
     DateTime Function()? now,
     Duration heartbeatDelay = const Duration(seconds: 3),
+    bool updateAvailable = false,
   }) => DemoCore(
     jsonDecode(json) as Map<String, Object?>,
     now: now,
     heartbeatDelay: heartbeatDelay,
+    updateAvailable: updateAvailable,
   );
 
   /// Access token handed out by the demo; it means nothing anywhere else.
@@ -85,6 +88,10 @@ final class DemoCore {
   final Map<String, Object?> _fixtures;
   final Duration heartbeatDelay;
   final Duration heartbeatInterval;
+
+  /// Serves the `updatesStatusAvailable` fixture (a pending appliance
+  /// update) instead of `updatesStatus` (nothing configured).
+  final bool updateAvailable;
 
   final Map<String, DateTime> _lastHeartbeat = {};
 
@@ -180,10 +187,32 @@ final class DemoCore {
         'locale': setup['locale'],
         'timezone': setup['timezone'],
       }),
-      ('GET', ['appliance', 'updates', 'status']) => _ok(
-        _fixtures['updatesStatus'],
+      ('GET', ['appliance', 'updates', 'status']) => _ownerOnly(
+        path,
+        () => _ok(
+          _fixtures[updateAvailable
+              ? 'updatesStatusAvailable'
+              : 'updatesStatus'],
+        ),
       ),
-      ('GET', ['rooms']) => _ok(_fixtures['rooms']),
+      ('GET', ['rooms']) => _ok(_rooms()),
+      ('POST', ['rooms']) => _ownerOnly(path, () => _createRoom(body, path)),
+      ('PATCH', ['rooms', final id]) => _ownerOnly(
+        path,
+        () => _updateRoom(id, body, path),
+      ),
+      ('GET', ['automations']) => _ownerOnly(
+        path,
+        () => _ok(_list('automations')),
+      ),
+      ('PATCH', ['automations', final id, 'enabled']) => _ownerOnly(
+        path,
+        () => _setAutomationEnabled(id, body, path),
+      ),
+      ('DELETE', ['automations', final id]) => _ownerOnly(
+        path,
+        () => _deleteAutomation(id, path),
+      ),
       ('GET', ['devices']) => _ok({
         'items': [for (final d in _devices) _listItemOf(d)],
         'page': 1,
@@ -196,10 +225,9 @@ final class DemoCore {
         path,
         (d) => _ok(_detailOf(d)),
       ),
-      ('PATCH', ['devices', final id]) => _withDevice(
-        id,
+      ('PATCH', ['devices', final id]) => _ownerOnly(
         path,
-        (d) => _updateDevice(d, body, path),
+        () => _withDevice(id, path, (d) => _updateDevice(d, body, path)),
       ),
       ('PATCH', ['devices', final id, 'control-strategy']) => _withDevice(
         id,
@@ -380,6 +408,136 @@ final class DemoCore {
     if (withUser) 'user': user,
   };
 
+  /// Core answers 403 to a USER on the owner/admin routes.
+  DemoReply _ownerOnly(String path, DemoReply Function() handler) {
+    final role = user['role'];
+    if (role != 'OWNER' && role != 'ADMIN') {
+      return _error(403, 'HTTP_403', path);
+    }
+    return handler();
+  }
+
+  /// Rooms ordered like Core: `sortOrder`, then name.
+  List<Map<String, Object?>> _rooms() => _list('rooms')
+    ..sort((a, b) {
+      final byOrder = (a['sortOrder']! as int).compareTo(
+        b['sortOrder']! as int,
+      );
+      return byOrder != 0
+          ? byOrder
+          : (a['name']! as String).compareTo(b['name']! as String);
+    });
+
+  Map<String, Object?>? _room(String id) =>
+      _list('rooms').where((r) => r['id'] == id).firstOrNull;
+
+  /// The cleaned room fields of [body], or `null` when Core would answer
+  /// 400 (unknown key, bad value, or no name on create).
+  Map<String, Object?>? _roomFields(
+    Map<String, Object?> body, {
+    required bool create,
+  }) {
+    const known = {'name', 'description', 'sortOrder'};
+    if (body.keys.any((k) => !known.contains(k))) return null;
+    if (create && body['name'] is! String) return null;
+    final fields = <String, Object?>{};
+    for (final MapEntry(:key, :value) in body.entries) {
+      switch (key) {
+        case 'name':
+          if (value is! String) return null;
+          final text = value.trim();
+          if (text.isEmpty || text.length > 120) return null;
+          fields[key] = text;
+        case 'description':
+          if (value == null && !create) {
+            fields[key] = null;
+          } else if (value is String && value.trim().length <= 500) {
+            fields[key] = value.trim().isEmpty ? null : value.trim();
+          } else {
+            return null;
+          }
+        case 'sortOrder':
+          if (value is! int || value < 0 || value > 10000) return null;
+          fields[key] = value;
+      }
+    }
+    return fields;
+  }
+
+  bool _roomNameTaken(String name, {String? except}) =>
+      _list('rooms').any((r) => r['name'] == name && r['id'] != except);
+
+  /// `POST /rooms`: 201 with the new room.
+  DemoReply _createRoom(Object? body, String path) {
+    final fields = body is Map<String, Object?>
+        ? _roomFields(body, create: true)
+        : null;
+    if (fields == null) return _error(400, 'VALIDATION_FAILED', path);
+    final name = fields['name']! as String;
+    if (_roomNameTaken(name)) return _error(409, 'ROOM_NAME_EXISTS', path);
+    final stamp = _iso(_now().toUtc());
+    final row = <String, Object?>{
+      'id': _uuid(),
+      'name': name,
+      'description': fields['description'],
+      'sortOrder': fields['sortOrder'] ?? 0,
+      'createdAt': stamp,
+      'updatedAt': stamp,
+    };
+    (_fixtures['rooms']! as List<Object?>).add(row);
+    return (status: 201, body: _copy(row));
+  }
+
+  /// `PATCH /rooms/:id`: 200 with the updated room.
+  DemoReply _updateRoom(String id, Object? body, String path) {
+    if (!_uuidPattern.hasMatch(id)) return _error(400, 'HTTP_400', path);
+    final fields = body is Map<String, Object?>
+        ? _roomFields(body, create: false)
+        : null;
+    if (fields == null) return _error(400, 'VALIDATION_FAILED', path);
+    final room = _room(id);
+    if (room == null) return _error(404, 'ROOM_NOT_FOUND', path);
+    final name = fields['name'];
+    if (name is String && _roomNameTaken(name, except: id)) {
+      return _error(409, 'ROOM_NAME_EXISTS', path);
+    }
+    room
+      ..addAll(fields)
+      ..['updatedAt'] = _iso(_now().toUtc());
+    return _ok(room);
+  }
+
+  Map<String, Object?>? _automation(String id) =>
+      _list('automations').where((r) => r['id'] == id).firstOrNull;
+
+  /// `PATCH /automations/:id/enabled`: strictly `{enabled: bool}`; answers
+  /// the updated row without `executions` and clears `lastError`.
+  DemoReply _setAutomationEnabled(String id, Object? body, String path) {
+    if (body is! Map<String, Object?> ||
+        body.length != 1 ||
+        body['enabled'] is! bool) {
+      return _error(400, 'VALIDATION_FAILED', path);
+    }
+    final rule = _automation(id);
+    if (rule == null) return _error(404, 'AUTOMATION_NOT_FOUND', path);
+    rule
+      ..['enabled'] = body['enabled']
+      ..['lastError'] = null
+      ..['updatedAt'] = _iso(_now().toUtc());
+    return _ok({
+      for (final MapEntry(:key, :value) in rule.entries)
+        if (key != 'executions') key: value,
+    });
+  }
+
+  /// `DELETE /automations/:id`: 200 `{deleted: true}`.
+  DemoReply _deleteAutomation(String id, String path) {
+    final rule = _automation(id);
+    if (rule == null) return _error(404, 'AUTOMATION_NOT_FOUND', path);
+    (_fixtures['automations']! as List<Object?>).remove(rule);
+    return _ok({'deleted': true});
+  }
+
   DemoReply _withDevice(
     String id,
     String path,
@@ -402,17 +560,31 @@ final class DemoCore {
     Object? body,
     String path,
   ) {
+    // Core whitelists the body: only these keys, never a full device.
     if (body is! Map<String, Object?> ||
-        body.length != 1 ||
-        body['heatingSuspended'] is! bool) {
+        body.isEmpty ||
+        body.keys.any((k) => k != 'heatingSuspended' && k != 'roomId')) {
       return _error(400, 'VALIDATION_FAILED', path);
     }
+    final suspended = body['heatingSuspended'];
+    if (body.containsKey('heatingSuspended') && suspended is! bool) {
+      return _error(400, 'VALIDATION_FAILED', path);
+    }
+    final roomId = body['roomId'];
+    if (body.containsKey('roomId') && roomId != null) {
+      if (roomId is! String || !_uuidPattern.hasMatch(roomId)) {
+        return _error(400, 'VALIDATION_FAILED', path);
+      }
+      if (_room(roomId) == null) return _error(404, 'ROOM_NOT_FOUND', path);
+    }
     final now = _now().toUtc();
-    device
-      ..['heatingSuspended'] = body['heatingSuspended']
-      ..['updatedAt'] = _iso(now);
-    _reconcile(device);
-    _scheduleHeartbeat(device, now);
+    if (body.containsKey('roomId')) device['roomId'] = roomId;
+    device['updatedAt'] = _iso(now);
+    if (suspended is bool) {
+      device['heatingSuspended'] = suspended;
+      _reconcile(device);
+      _scheduleHeartbeat(device, now);
+    }
     return _ok(_listItemOf(device));
   }
 

@@ -216,6 +216,7 @@ void main() {
       find.text('Your account has 2 other active sessions.'),
       findsOneWidget,
     );
+    expect(find.text('Review'), findsOneWidget);
 
     await container
         .read(languagePreferenceProvider.notifier)
@@ -226,6 +227,9 @@ void main() {
       find.text('Na Twoim koncie są jeszcze 2 aktywne sesje.'),
       findsOneWidget,
     );
+    // The button follows the language too, not only the text.
+    expect(find.text('Przejrzyj'), findsOneWidget);
+    expect(find.text('Review'), findsNothing);
   });
 
   testWidgets('no other session, no offer', (tester) async {

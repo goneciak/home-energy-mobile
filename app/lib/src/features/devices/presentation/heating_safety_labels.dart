@@ -29,4 +29,10 @@ String consequenceText(AppLocalizations l10n, Consequence consequence) =>
       Consequence.leavesOffMode => l10n.consequenceLeavesOffMode,
       Consequence.aboveSafeMax => l10n.consequenceAboveSafeMax,
       Consequence.dryRunOutputsStayOff => l10n.consequenceDryRunOutputsStayOff,
+      Consequence.automationSwitchesRelays =>
+        l10n.consequenceAutomationSwitchesRelays,
+      Consequence.automationDryRunDiffers =>
+        l10n.consequenceAutomationDryRunDiffers,
+      Consequence.automationSuspendedBlocksOn =>
+        l10n.consequenceAutomationSuspendedBlocksOn,
     };

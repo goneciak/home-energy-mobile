@@ -33,6 +33,17 @@ final class ChangeStrategy extends HeatingAction {
   final ControlStrategy to;
 }
 
+/// `PATCH /automations/:id/enabled {"enabled": true}`: the rule may switch
+/// heating relays on its own from then on.
+final class EnableAutomation extends HeatingAction {
+  const new();
+}
+
+/// `PATCH /automations/:id/enabled {"enabled": false}`: the safe direction.
+final class DisableAutomation extends HeatingAction {
+  const new();
+}
+
 /// How the user confirms an action (plan §12.1, §12.5).
 enum ConfirmationKind {
   /// A plain tap is enough.
@@ -70,6 +81,17 @@ enum Consequence {
 
   /// Dry-run: commands are recorded but outputs stay off (plan §12.3).
   dryRunOutputsStayOff,
+
+  /// Enable automation: the rule switches relays by itself, boiler and pump
+  /// relays included.
+  automationSwitchesRelays,
+
+  /// Enable automation: dry-run keeps GI Edge outputs off, but a legacy
+  /// ESPHome device really switches (ADR 0009).
+  automationDryRunDiffers,
+
+  /// Enable automation: suspended heating blocks ON, not OFF.
+  automationSuspendedBlocksOn,
 }
 
 /// What a confirmation must show.
@@ -104,6 +126,19 @@ abstract final class ConfirmationPolicy {
   /// Raising the target by more than this needs confirmation (plan §12.5).
   static const largeRaise = 10.0;
 
+  /// Enabling or disabling an automation. A rule is not tied to the device
+  /// in hand (its dry-run behaviour depends on the device it triggers on),
+  /// so this needs no device. Enabling is heating-relevant: a sheet.
+  /// Disabling is the safe direction: no confirmation.
+  static ConfirmationRequirement ofAutomation({required bool enable}) => enable
+      ? const ConfirmationRequirement(ConfirmationKind.sheet, [
+          Consequence.automationSwitchesRelays,
+          Consequence.commandNotPhysicallyVerified,
+          Consequence.automationDryRunDiffers,
+          Consequence.automationSuspendedBlocksOn,
+        ])
+      : ConfirmationRequirement.none;
+
   static ConfirmationRequirement of(HeatingAction action, DeviceDetail device) {
     final dryRun = [if (device.dryRun) Consequence.dryRunOutputsStayOff];
     switch (action) {
@@ -118,6 +153,10 @@ abstract final class ConfirmationPolicy {
           Consequence.restoresBaseOrSchedule,
           ...dryRun,
         ]);
+      case EnableAutomation():
+        return ofAutomation(enable: true);
+      case DisableAutomation():
+        return ofAutomation(enable: false);
       case SetSwitch(on: false):
         return ConfirmationRequirement.none;
       case SetSwitch(on: true):

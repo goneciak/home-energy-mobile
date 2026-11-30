@@ -25,6 +25,7 @@ jest zmieniany (ADR-y backendu, np. „ADR 006”, to osobna numeracja).
 | [0016](0016-home-card-cadence-request-budget.md) | Budżet żądań na Home: wolniejsze karty przy więcej niż dwóch kotłach | Przyjęta | M4, §11 |
 | [0017](0017-accessibility-verification-strategy.md) | Weryfikacja dostępności: zrzuty i wytyczne, testy semantyki, ręczna bramka czytników ekranu | Przyjęta, bramka ręczna zablokowana | M4 |
 | [0018](0018-beta-programme-and-metrics.md) | Program beta 3–5 gospodarstw i metryki stabilności | Przyjęta, realizacja czeka | M4, §19 |
+| [0019](0019-automations-enable-confirmation.md) | Automatyzacje: włączenie z potwierdzeniem, wyłączenie bez, opis budowany w aplikacji | Przyjęta | §4.3, v1.1 |
 
 ## Odstępstwa od planu zapisane w ADR-ach
 
@@ -46,6 +47,6 @@ właściciela: [store-and-product-decisions.md](store-and-product-decisions.md).
 
 ## Nowy ADR
 
-Kolejny numer (`0010-…`), plik `NNNN-krotki-tytul.md` z sekcjami Status,
+Kolejny numer (`0020-…`), plik `NNNN-krotki-tytul.md` z sekcjami Status,
 Kontekst, Decyzja, Konsekwencje i odniesieniami do planu; dopisz wiersz do
 tabeli powyżej.

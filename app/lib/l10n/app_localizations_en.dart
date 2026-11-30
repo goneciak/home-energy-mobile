@@ -599,7 +599,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTitle => 'Home';
 
   @override
-  String get homeNoRoom => 'No room';
+  String get homeNoRoom => 'Unassigned';
 
   @override
   String get homeEmptyTitle => 'No devices';
@@ -2514,4 +2514,421 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connectHelpClose => 'Close';
+
+  @override
+  String get automationsTitle => 'Automations';
+
+  @override
+  String get automationsSubtitle =>
+      'Rules that react to data from connected devices.';
+
+  @override
+  String get automationsEmpty =>
+      'No automations are configured yet. Rules are created in the web panel.';
+
+  @override
+  String get automationsLoadError => 'Could not load the automations.';
+
+  @override
+  String get automationsNoAccess =>
+      'Only the owner and administrators can manage automations.';
+
+  @override
+  String get automationsEnabledBadge => 'Enabled';
+
+  @override
+  String get automationsDisabledBadge => 'Disabled';
+
+  @override
+  String automationsSwitchLabel(String name, String state) {
+    return 'Automation $name, $state';
+  }
+
+  @override
+  String get automationsStateOn => 'enabled';
+
+  @override
+  String get automationsStateOff => 'disabled';
+
+  @override
+  String get automationsSwitchPending => 'Saving the change…';
+
+  @override
+  String automationsLastRun(String when) {
+    return 'Last run: $when';
+  }
+
+  @override
+  String get automationsNotRunYet => 'Not run yet';
+
+  @override
+  String automationsNeedsAttention(String reason) {
+    return 'Needs attention: $reason';
+  }
+
+  @override
+  String automationsErrorCode(String code) {
+    return 'Code: $code';
+  }
+
+  @override
+  String get automationsErrorHeatingSuspended =>
+      'Heating is suspended, so switching on was blocked.';
+
+  @override
+  String get automationsErrorEntityNotFound =>
+      'The rule refers to an item that is not on the device.';
+
+  @override
+  String get automationsErrorExecutionFailed =>
+      'The rule\'s action could not be carried out.';
+
+  @override
+  String get automationsErrorDevice =>
+      'The device did not accept the command or did not answer.';
+
+  @override
+  String get automationsErrorOther => 'The last run ended with an error.';
+
+  @override
+  String get automationsHistory => 'Execution history';
+
+  @override
+  String get automationsNoExecutions => 'No executions recorded yet.';
+
+  @override
+  String get automationsExecutionSent => 'Command sent';
+
+  @override
+  String get automationsExecutionRunning => 'In progress';
+
+  @override
+  String get automationsExecutionUnknown => 'Unknown result';
+
+  @override
+  String automationsExecutionFailed(String reason) {
+    return 'Not carried out: $reason';
+  }
+
+  @override
+  String automationsExecutionLine(String when, String result) {
+    return '$when: $result';
+  }
+
+  @override
+  String get automationsToggledOn => 'Automation enabled';
+
+  @override
+  String get automationsToggledOff => 'Automation disabled';
+
+  @override
+  String get automationsToggleError => 'Could not update the automation';
+
+  @override
+  String get automationsGone =>
+      'This automation is no longer on the device. The list was refreshed.';
+
+  @override
+  String get automationsDeleted => 'Automation deleted';
+
+  @override
+  String get automationsDeleteError => 'Could not delete the automation';
+
+  @override
+  String get automationsDeleteAction => 'Delete';
+
+  @override
+  String get automationsDeleteTitle => 'Delete this automation?';
+
+  @override
+  String automationsDeleteBody(String name) {
+    return '“$name” will be permanently deleted with its execution history and will stop reacting to device events. This cannot be undone.';
+  }
+
+  @override
+  String get automationsDeleteConfirm => 'Delete automation';
+
+  @override
+  String automationsEnableTitle(String name) {
+    return 'Enable the automation “$name”?';
+  }
+
+  @override
+  String get automationsEnableConfirm => 'Enable automation';
+
+  @override
+  String get consequenceAutomationSwitchesRelays =>
+      'Once enabled, the rule switches relays by itself, boiler and pump relays included, whenever its events occur.';
+
+  @override
+  String get consequenceAutomationDryRunDiffers =>
+      'In test mode, GI Edge devices keep their relays off, but older ESPHome devices really switch.';
+
+  @override
+  String get consequenceAutomationSuspendedBlocksOn =>
+      'Suspended heating blocks switching on, but not switching off.';
+
+  @override
+  String automationDescribeWhenThen(String trigger, String actions) {
+    return 'When $trigger, then $actions.';
+  }
+
+  @override
+  String automationDescribeWhenIfThen(
+    String trigger,
+    String conditions,
+    String actions,
+  ) {
+    return 'When $trigger, if $conditions, then $actions.';
+  }
+
+  @override
+  String get automationCustomRule =>
+      'Custom rule. Its details are in the web panel.';
+
+  @override
+  String automationTriggerChanged(String target) {
+    return 'the value of $target changes';
+  }
+
+  @override
+  String automationTriggerThreshold(
+    String target,
+    String operator,
+    String value,
+  ) {
+    return '$target is $operator $value';
+  }
+
+  @override
+  String automationConditionCompare(
+    String target,
+    String operator,
+    String value,
+  ) {
+    return '$target is $operator $value';
+  }
+
+  @override
+  String automationConditionOn(String target) {
+    return '$target is on';
+  }
+
+  @override
+  String automationConditionOff(String target) {
+    return '$target is off';
+  }
+
+  @override
+  String automationActionOn(String target) {
+    return 'switch on $target';
+  }
+
+  @override
+  String automationActionOff(String target) {
+    return 'switch off $target';
+  }
+
+  @override
+  String get automationOpGt => 'above';
+
+  @override
+  String get automationOpGte => 'at least';
+
+  @override
+  String get automationOpLt => 'below';
+
+  @override
+  String get automationOpLte => 'at most';
+
+  @override
+  String get automationOpEq => 'equal to';
+
+  @override
+  String get automationOpNe => 'different from';
+
+  @override
+  String get automationTargetUnknown => 'an unknown item';
+
+  @override
+  String get automationRoleCirculationPump => 'circulation pump';
+
+  @override
+  String get settingsAutomationsSubtitle => 'Enable, disable and delete rules';
+
+  @override
+  String get roomsTitle => 'Rooms';
+
+  @override
+  String get settingsRoomsSubtitle => 'Room names and device assignment';
+
+  @override
+  String get roomsEmptyTitle => 'Create the first room';
+
+  @override
+  String get roomsEmptyBody => 'Rooms organise the devices on the home screen.';
+
+  @override
+  String get roomsEmptyReadOnly =>
+      'There are no rooms yet. The owner or an administrator adds them.';
+
+  @override
+  String get roomsLoadError => 'Could not load the rooms.';
+
+  @override
+  String get roomsAdd => 'Add room';
+
+  @override
+  String roomsEdit(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String get roomsNoDescription => 'No description';
+
+  @override
+  String get roomsCreateTitle => 'Create room';
+
+  @override
+  String get roomsEditTitle => 'Edit room';
+
+  @override
+  String get roomsNameLabel => 'Room name';
+
+  @override
+  String get roomsNameHint => 'Custom room name';
+
+  @override
+  String get roomsDescriptionLabel => 'Description';
+
+  @override
+  String get roomsDescriptionHint => 'Optional description';
+
+  @override
+  String get roomsPresetsLabel => 'Quick name';
+
+  @override
+  String get roomsPresetLivingRoom => 'Living room';
+
+  @override
+  String get roomsPresetKitchen => 'Kitchen';
+
+  @override
+  String get roomsPresetBedroom => 'Bedroom';
+
+  @override
+  String get roomsPresetBathroom => 'Bathroom';
+
+  @override
+  String get roomsPresetGarage => 'Garage';
+
+  @override
+  String get roomsPresetUtility => 'Utility room';
+
+  @override
+  String get roomsNameRequired => 'Enter a room name';
+
+  @override
+  String get roomsNameTooLong => 'The name can have at most 120 characters';
+
+  @override
+  String get roomsDescriptionTooLong =>
+      'The description can have at most 500 characters';
+
+  @override
+  String get roomsNameTaken => 'A room with this name already exists';
+
+  @override
+  String get roomsFormInvalid =>
+      'The server rejected these values. Check the name and description.';
+
+  @override
+  String get roomsSave => 'Save';
+
+  @override
+  String roomsAdded(String name) {
+    return 'Added: $name';
+  }
+
+  @override
+  String get roomsUpdated => 'Room updated';
+
+  @override
+  String get roomsGone => 'This room no longer exists. The list was refreshed.';
+
+  @override
+  String get roomsMoved => 'The device\'s room was changed';
+
+  @override
+  String get roomsPickerTitle => 'Room of the device';
+
+  @override
+  String get roomsPickerNone => 'There are no rooms to choose from.';
+
+  @override
+  String roomsPickerSemantics(String room) {
+    return 'Change room, currently: $room';
+  }
+
+  @override
+  String get roomsCreateCta => 'Create room';
+
+  @override
+  String get updatesTitle => 'Updates';
+
+  @override
+  String get updatesApplianceHeading => 'Appliance (Core/UI)';
+
+  @override
+  String get updatesAvailable => 'Update available';
+
+  @override
+  String get updatesUpToDate => 'Up to date';
+
+  @override
+  String get updatesUnknown => 'No update information';
+
+  @override
+  String get updatesUnknownBody =>
+      'The appliance has no update checks set up, or has not run one yet.';
+
+  @override
+  String updatesServiceVersions(String service, String from, String to) {
+    return '$service: version $from → $to';
+  }
+
+  @override
+  String updatesServiceNewVersion(String service, String to) {
+    return '$service: new version $to';
+  }
+
+  @override
+  String updatesServiceNoVersion(String service) {
+    return '$service: a new version is available';
+  }
+
+  @override
+  String updatesLastCheck(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'd MMM y, HH:mm',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Last checked: $dateString';
+  }
+
+  @override
+  String updatesLastError(String error) {
+    return 'Last check error: $error';
+  }
+
+  @override
+  String get updatesInstallInfo => 'Updates are installed from the web panel.';
+
+  @override
+  String get updatesLoadError => 'Could not check for updates';
+
+  @override
+  String get updatesRetry => 'Try again';
 }

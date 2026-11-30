@@ -598,7 +598,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get homeTitle => 'Dom';
 
   @override
-  String get homeNoRoom => 'Bez pokoju';
+  String get homeNoRoom => 'Nieprzypisane';
 
   @override
   String get homeEmptyTitle => 'Brak urządzeń';
@@ -868,7 +868,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get roomsUnavailableBanner =>
-      'Nie udało się pobrać pokoi – urządzenia pokazujemy razem.';
+      'Nie udało się pobrać pomieszczeń – urządzenia pokazujemy razem.';
 
   @override
   String get deviceInfoSection => 'Informacje';
@@ -892,7 +892,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get deviceFirmware => 'Wersja oprogramowania';
 
   @override
-  String get deviceRoom => 'Pokój';
+  String get deviceRoom => 'Pomieszczenie';
 
   @override
   String get deviceFaults => 'Aktywne usterki';
@@ -2536,4 +2536,428 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get connectHelpClose => 'Zamknij';
+
+  @override
+  String get automationsTitle => 'Automatyzacje';
+
+  @override
+  String get automationsSubtitle =>
+      'Reguły reagujące na dane z podłączonych urządzeń.';
+
+  @override
+  String get automationsEmpty =>
+      'Nie skonfigurowano jeszcze żadnych automatyzacji. Reguły tworzy się w panelu webowym.';
+
+  @override
+  String get automationsLoadError => 'Nie udało się wczytać automatyzacji.';
+
+  @override
+  String get automationsNoAccess =>
+      'Automatyzacjami zarządzają tylko właściciel i administrator.';
+
+  @override
+  String get automationsEnabledBadge => 'Włączona';
+
+  @override
+  String get automationsDisabledBadge => 'Wyłączona';
+
+  @override
+  String automationsSwitchLabel(String name, String state) {
+    return 'Automatyzacja $name, $state';
+  }
+
+  @override
+  String get automationsStateOn => 'włączona';
+
+  @override
+  String get automationsStateOff => 'wyłączona';
+
+  @override
+  String get automationsSwitchPending => 'Zapisywanie zmiany…';
+
+  @override
+  String automationsLastRun(String when) {
+    return 'Ostatnie uruchomienie: $when';
+  }
+
+  @override
+  String get automationsNotRunYet => 'Jeszcze nie uruchomiono';
+
+  @override
+  String automationsNeedsAttention(String reason) {
+    return 'Wymaga uwagi: $reason';
+  }
+
+  @override
+  String automationsErrorCode(String code) {
+    return 'Kod: $code';
+  }
+
+  @override
+  String get automationsErrorHeatingSuspended =>
+      'Ogrzewanie jest wstrzymane, włączenie zostało zablokowane.';
+
+  @override
+  String get automationsErrorEntityNotFound =>
+      'Reguła odwołuje się do elementu, którego nie ma na urządzeniu.';
+
+  @override
+  String get automationsErrorExecutionFailed =>
+      'Nie udało się wykonać akcji reguły.';
+
+  @override
+  String get automationsErrorDevice =>
+      'Urządzenie nie przyjęło polecenia lub nie odpowiedziało.';
+
+  @override
+  String get automationsErrorOther =>
+      'Ostatnie uruchomienie zakończyło się błędem.';
+
+  @override
+  String get automationsHistory => 'Historia wykonań';
+
+  @override
+  String get automationsNoExecutions =>
+      'Nie odnotowano jeszcze żadnych wykonań.';
+
+  @override
+  String get automationsExecutionSent => 'Polecenie wysłane';
+
+  @override
+  String get automationsExecutionRunning => 'W toku';
+
+  @override
+  String get automationsExecutionUnknown => 'Nieznany wynik';
+
+  @override
+  String automationsExecutionFailed(String reason) {
+    return 'Nie wykonano: $reason';
+  }
+
+  @override
+  String automationsExecutionLine(String when, String result) {
+    return '$when: $result';
+  }
+
+  @override
+  String get automationsToggledOn => 'Automatyzacja włączona';
+
+  @override
+  String get automationsToggledOff => 'Automatyzacja wyłączona';
+
+  @override
+  String get automationsToggleError =>
+      'Nie udało się zaktualizować automatyzacji';
+
+  @override
+  String get automationsGone =>
+      'Tej automatyzacji nie ma już na urządzeniu. Lista została odświeżona.';
+
+  @override
+  String get automationsDeleted => 'Automatyzacja usunięta';
+
+  @override
+  String get automationsDeleteError => 'Nie udało się usunąć automatyzacji';
+
+  @override
+  String get automationsDeleteAction => 'Usuń';
+
+  @override
+  String get automationsDeleteTitle => 'Usunąć tę automatyzację?';
+
+  @override
+  String automationsDeleteBody(String name) {
+    return '„$name” zostanie trwale usunięta razem z historią wykonań i przestanie reagować na zdarzenia urządzeń. Tej operacji nie można cofnąć.';
+  }
+
+  @override
+  String get automationsDeleteConfirm => 'Usuń automatyzację';
+
+  @override
+  String automationsEnableTitle(String name) {
+    return 'Włączyć automatyzację „$name”?';
+  }
+
+  @override
+  String get automationsEnableConfirm => 'Włącz automatyzację';
+
+  @override
+  String get consequenceAutomationSwitchesRelays =>
+      'Po włączeniu reguła sama przełącza przekaźniki, także kotła i pompy, gdy zajdą opisane w niej zdarzenia.';
+
+  @override
+  String get consequenceAutomationDryRunDiffers =>
+      'W trybie testowym urządzenia GI Edge przekaźniki pozostają wyłączone, ale starsze urządzenia ESPHome przełączają się naprawdę.';
+
+  @override
+  String get consequenceAutomationSuspendedBlocksOn =>
+      'Wstrzymane ogrzewanie blokuje włączanie, ale nie wyłączanie.';
+
+  @override
+  String automationDescribeWhenThen(String trigger, String actions) {
+    return 'Gdy $trigger, wtedy $actions.';
+  }
+
+  @override
+  String automationDescribeWhenIfThen(
+    String trigger,
+    String conditions,
+    String actions,
+  ) {
+    return 'Gdy $trigger, jeśli $conditions, wtedy $actions.';
+  }
+
+  @override
+  String get automationCustomRule =>
+      'Reguła niestandardowa. Jej szczegóły są w panelu webowym.';
+
+  @override
+  String automationTriggerChanged(String target) {
+    return 'zmieni się wartość: $target';
+  }
+
+  @override
+  String automationTriggerThreshold(
+    String target,
+    String operator,
+    String value,
+  ) {
+    return '$target będzie $operator $value';
+  }
+
+  @override
+  String automationConditionCompare(
+    String target,
+    String operator,
+    String value,
+  ) {
+    return '$target jest $operator $value';
+  }
+
+  @override
+  String automationConditionOn(String target) {
+    return '$target jest włączone';
+  }
+
+  @override
+  String automationConditionOff(String target) {
+    return '$target jest wyłączone';
+  }
+
+  @override
+  String automationActionOn(String target) {
+    return 'włącz $target';
+  }
+
+  @override
+  String automationActionOff(String target) {
+    return 'wyłącz $target';
+  }
+
+  @override
+  String get automationOpGt => 'powyżej';
+
+  @override
+  String get automationOpGte => 'co najmniej';
+
+  @override
+  String get automationOpLt => 'poniżej';
+
+  @override
+  String get automationOpLte => 'najwyżej';
+
+  @override
+  String get automationOpEq => 'równe';
+
+  @override
+  String get automationOpNe => 'inne niż';
+
+  @override
+  String get automationTargetUnknown => 'nieznany element';
+
+  @override
+  String get automationRoleCirculationPump => 'pompa obiegowa';
+
+  @override
+  String get settingsAutomationsSubtitle =>
+      'Włączanie, wyłączanie i usuwanie reguł';
+
+  @override
+  String get roomsTitle => 'Pomieszczenia';
+
+  @override
+  String get settingsRoomsSubtitle =>
+      'Nazwy pomieszczeń i przypisanie urządzeń';
+
+  @override
+  String get roomsEmptyTitle => 'Utwórz pierwsze pomieszczenie';
+
+  @override
+  String get roomsEmptyBody =>
+      'Pomieszczenia porządkują urządzenia na ekranie głównym.';
+
+  @override
+  String get roomsEmptyReadOnly =>
+      'Nie ma jeszcze żadnych pomieszczeń. Dodaje je właściciel lub administrator.';
+
+  @override
+  String get roomsLoadError => 'Nie udało się wczytać pomieszczeń.';
+
+  @override
+  String get roomsAdd => 'Dodaj pomieszczenie';
+
+  @override
+  String roomsEdit(String name) {
+    return 'Edytuj $name';
+  }
+
+  @override
+  String get roomsNoDescription => 'Brak opisu';
+
+  @override
+  String get roomsCreateTitle => 'Utwórz pomieszczenie';
+
+  @override
+  String get roomsEditTitle => 'Edytuj pomieszczenie';
+
+  @override
+  String get roomsNameLabel => 'Nazwa pomieszczenia';
+
+  @override
+  String get roomsNameHint => 'Własna nazwa pomieszczenia';
+
+  @override
+  String get roomsDescriptionLabel => 'Opis';
+
+  @override
+  String get roomsDescriptionHint => 'Opcjonalny opis';
+
+  @override
+  String get roomsPresetsLabel => 'Szybki wybór nazwy';
+
+  @override
+  String get roomsPresetLivingRoom => 'Salon';
+
+  @override
+  String get roomsPresetKitchen => 'Kuchnia';
+
+  @override
+  String get roomsPresetBedroom => 'Sypialnia';
+
+  @override
+  String get roomsPresetBathroom => 'Łazienka';
+
+  @override
+  String get roomsPresetGarage => 'Garaż';
+
+  @override
+  String get roomsPresetUtility => 'Pomieszczenie gospodarcze';
+
+  @override
+  String get roomsNameRequired => 'Podaj nazwę pomieszczenia';
+
+  @override
+  String get roomsNameTooLong => 'Nazwa może mieć najwyżej 120 znaków';
+
+  @override
+  String get roomsDescriptionTooLong => 'Opis może mieć najwyżej 500 znaków';
+
+  @override
+  String get roomsNameTaken => 'Pomieszczenie o tej nazwie już istnieje';
+
+  @override
+  String get roomsFormInvalid =>
+      'Serwer odrzucił te dane. Sprawdź nazwę i opis.';
+
+  @override
+  String get roomsSave => 'Zapisz';
+
+  @override
+  String roomsAdded(String name) {
+    return 'Dodano: $name';
+  }
+
+  @override
+  String get roomsUpdated => 'Pomieszczenie zaktualizowane';
+
+  @override
+  String get roomsGone =>
+      'To pomieszczenie już nie istnieje. Odświeżyliśmy listę.';
+
+  @override
+  String get roomsMoved => 'Zmieniono pomieszczenie urządzenia';
+
+  @override
+  String get roomsPickerTitle => 'Pomieszczenie urządzenia';
+
+  @override
+  String get roomsPickerNone => 'Brak pomieszczeń do wyboru.';
+
+  @override
+  String roomsPickerSemantics(String room) {
+    return 'Zmień pomieszczenie, teraz: $room';
+  }
+
+  @override
+  String get roomsCreateCta => 'Utwórz pomieszczenie';
+
+  @override
+  String get updatesTitle => 'Aktualizacje';
+
+  @override
+  String get updatesApplianceHeading => 'Appliance (Core/UI)';
+
+  @override
+  String get updatesAvailable => 'Dostępna aktualizacja';
+
+  @override
+  String get updatesUpToDate => 'Aktualne';
+
+  @override
+  String get updatesUnknown => 'Brak danych o aktualizacjach';
+
+  @override
+  String get updatesUnknownBody =>
+      'Urządzenie nie ma skonfigurowanego sprawdzania aktualizacji albo nie sprawdziło ich jeszcze ani razu.';
+
+  @override
+  String updatesServiceVersions(String service, String from, String to) {
+    return '$service: wersja $from → $to';
+  }
+
+  @override
+  String updatesServiceNewVersion(String service, String to) {
+    return '$service: nowa wersja $to';
+  }
+
+  @override
+  String updatesServiceNoVersion(String service) {
+    return '$service: dostępna nowa wersja';
+  }
+
+  @override
+  String updatesLastCheck(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'd MMM y, HH:mm',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Ostatnie sprawdzenie: $dateString';
+  }
+
+  @override
+  String updatesLastError(String error) {
+    return 'Ostatni błąd sprawdzania: $error';
+  }
+
+  @override
+  String get updatesInstallInfo =>
+      'Instalacja aktualizacji odbywa się w panelu webowym.';
+
+  @override
+  String get updatesLoadError => 'Nie udało się sprawdzić aktualizacji';
+
+  @override
+  String get updatesRetry => 'Spróbuj ponownie';
 }

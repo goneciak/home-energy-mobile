@@ -330,7 +330,7 @@ void main() {
   testWidgets('without a room it says so', (tester) async {
     await pumpCard(tester, roomName: null);
 
-    expect(find.text('Urządzenie grzewcze · Bez pokoju'), findsOneWidget);
+    expect(find.text('Urządzenie grzewcze · Nieprzypisane'), findsOneWidget);
   });
 
   testWidgets('tap opens the device', (tester) async {

@@ -97,7 +97,7 @@ void main() {
         semantics
           ..expectControlsNamed()
           ..expectControl('Sterownik kotłowni')
-          ..expectHeadingsInOrder(['Kotłownia', 'Salon', 'Bez pokoju'])
+          ..expectHeadingsInOrder(['Kotłownia', 'Salon', 'Nieprzypisane'])
           ..expectLiveRegion('Wszystko w porządku');
       },
     );
@@ -339,6 +339,7 @@ void main() {
         appInfoProvider.overrideWithValue(testAppInfo),
         currentUserProvider.overrideWithValue(testAccountUser),
         applianceRunningVersionProvider.overrideWith((ref) async => '1.4.2'),
+        applianceUpdateStatusProvider.overrideWith((ref) async => null),
         systemSettingsProvider.overrideWith((ref) async => null),
       ],
       verify: (semantics, _) {

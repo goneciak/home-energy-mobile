@@ -164,7 +164,7 @@
   "roleService": "Service",
   "roleUnknown": "Unknown role",
   "homeTitle": "Home",
-  "homeNoRoom": "No room",
+  "homeNoRoom": "Unassigned",
   "homeEmptyTitle": "No devices",
   "homeEmptyBody": "Add devices in the GI Home web panel and they will appear here.",
   "homeConditionGood": "All good",
@@ -686,5 +686,286 @@
   "connectHelpRouter": "You can find the device IP address in the connected-devices list of your router, e.g. 192.168.1.20.",
   "connectHelpPort": "If the IP alone does not work, add the port: 192.168.1.20:3000. The app tries ports 80 and 3000 by itself.",
   "connectHelpLocalName": "A ready-made GI Home usually answers to gi-home.local as well, but not on every phone. The IP address always works.",
-  "connectHelpClose": "Close"
+  "connectHelpClose": "Close",
+  "automationsTitle": "Automations",
+  "automationsSubtitle": "Rules that react to data from connected devices.",
+  "automationsEmpty": "No automations are configured yet. Rules are created in the web panel.",
+  "automationsLoadError": "Could not load the automations.",
+  "automationsNoAccess": "Only the owner and administrators can manage automations.",
+  "automationsEnabledBadge": "Enabled",
+  "automationsDisabledBadge": "Disabled",
+  "automationsSwitchLabel": "Automation {name}, {state}",
+  "@automationsSwitchLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsStateOn": "enabled",
+  "automationsStateOff": "disabled",
+  "automationsSwitchPending": "Saving the change…",
+  "automationsLastRun": "Last run: {when}",
+  "@automationsLastRun": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsNotRunYet": "Not run yet",
+  "automationsNeedsAttention": "Needs attention: {reason}",
+  "@automationsNeedsAttention": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsErrorCode": "Code: {code}",
+  "@automationsErrorCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsErrorHeatingSuspended": "Heating is suspended, so switching on was blocked.",
+  "automationsErrorEntityNotFound": "The rule refers to an item that is not on the device.",
+  "automationsErrorExecutionFailed": "The rule's action could not be carried out.",
+  "automationsErrorDevice": "The device did not accept the command or did not answer.",
+  "automationsErrorOther": "The last run ended with an error.",
+  "automationsHistory": "Execution history",
+  "automationsNoExecutions": "No executions recorded yet.",
+  "automationsExecutionSent": "Command sent",
+  "automationsExecutionRunning": "In progress",
+  "automationsExecutionUnknown": "Unknown result",
+  "automationsExecutionFailed": "Not carried out: {reason}",
+  "@automationsExecutionFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsExecutionLine": "{when}: {result}",
+  "@automationsExecutionLine": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsToggledOn": "Automation enabled",
+  "automationsToggledOff": "Automation disabled",
+  "automationsToggleError": "Could not update the automation",
+  "automationsGone": "This automation is no longer on the device. The list was refreshed.",
+  "automationsDeleted": "Automation deleted",
+  "automationsDeleteError": "Could not delete the automation",
+  "automationsDeleteAction": "Delete",
+  "automationsDeleteTitle": "Delete this automation?",
+  "automationsDeleteBody": "“{name}” will be permanently deleted with its execution history and will stop reacting to device events. This cannot be undone.",
+  "@automationsDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsDeleteConfirm": "Delete automation",
+  "automationsEnableTitle": "Enable the automation “{name}”?",
+  "@automationsEnableTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "automationsEnableConfirm": "Enable automation",
+  "consequenceAutomationSwitchesRelays": "Once enabled, the rule switches relays by itself, boiler and pump relays included, whenever its events occur.",
+  "consequenceAutomationDryRunDiffers": "In test mode, GI Edge devices keep their relays off, but older ESPHome devices really switch.",
+  "consequenceAutomationSuspendedBlocksOn": "Suspended heating blocks switching on, but not switching off.",
+  "automationDescribeWhenThen": "When {trigger}, then {actions}.",
+  "@automationDescribeWhenThen": {
+    "placeholders": {
+      "trigger": {
+        "type": "String"
+      },
+      "actions": {
+        "type": "String"
+      }
+    }
+  },
+  "automationDescribeWhenIfThen": "When {trigger}, if {conditions}, then {actions}.",
+  "@automationDescribeWhenIfThen": {
+    "placeholders": {
+      "trigger": {
+        "type": "String"
+      },
+      "conditions": {
+        "type": "String"
+      },
+      "actions": {
+        "type": "String"
+      }
+    }
+  },
+  "automationCustomRule": "Custom rule. Its details are in the web panel.",
+  "automationTriggerChanged": "the value of {target} changes",
+  "@automationTriggerChanged": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "automationTriggerThreshold": "{target} is {operator} {value}",
+  "@automationTriggerThreshold": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "operator": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "automationConditionCompare": "{target} is {operator} {value}",
+  "@automationConditionCompare": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "operator": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "automationConditionOn": "{target} is on",
+  "@automationConditionOn": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "automationConditionOff": "{target} is off",
+  "@automationConditionOff": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "automationActionOn": "switch on {target}",
+  "@automationActionOn": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "automationActionOff": "switch off {target}",
+  "@automationActionOff": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "automationOpGt": "above",
+  "automationOpGte": "at least",
+  "automationOpLt": "below",
+  "automationOpLte": "at most",
+  "automationOpEq": "equal to",
+  "automationOpNe": "different from",
+  "automationTargetUnknown": "an unknown item",
+  "automationRoleCirculationPump": "circulation pump",
+  "settingsAutomationsSubtitle": "Enable, disable and delete rules",
+  "roomsTitle": "Rooms",
+  "settingsRoomsSubtitle": "Room names and device assignment",
+  "roomsEmptyTitle": "Create the first room",
+  "roomsEmptyBody": "Rooms organise the devices on the home screen.",
+  "roomsEmptyReadOnly": "There are no rooms yet. The owner or an administrator adds them.",
+  "roomsLoadError": "Could not load the rooms.",
+  "roomsAdd": "Add room",
+  "roomsEdit": "Edit {name}",
+  "@roomsEdit": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Living room"
+      }
+    }
+  },
+  "roomsNoDescription": "No description",
+  "roomsCreateTitle": "Create room",
+  "roomsEditTitle": "Edit room",
+  "roomsNameLabel": "Room name",
+  "roomsNameHint": "Custom room name",
+  "roomsDescriptionLabel": "Description",
+  "roomsDescriptionHint": "Optional description",
+  "roomsPresetsLabel": "Quick name",
+  "roomsPresetLivingRoom": "Living room",
+  "roomsPresetKitchen": "Kitchen",
+  "roomsPresetBedroom": "Bedroom",
+  "roomsPresetBathroom": "Bathroom",
+  "roomsPresetGarage": "Garage",
+  "roomsPresetUtility": "Utility room",
+  "roomsNameRequired": "Enter a room name",
+  "roomsNameTooLong": "The name can have at most 120 characters",
+  "roomsDescriptionTooLong": "The description can have at most 500 characters",
+  "roomsNameTaken": "A room with this name already exists",
+  "roomsFormInvalid": "The server rejected these values. Check the name and description.",
+  "roomsSave": "Save",
+  "roomsAdded": "Added: {name}",
+  "@roomsAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Living room"
+      }
+    }
+  },
+  "roomsUpdated": "Room updated",
+  "roomsGone": "This room no longer exists. The list was refreshed.",
+  "roomsMoved": "The device's room was changed",
+  "roomsPickerTitle": "Room of the device",
+  "roomsPickerNone": "There are no rooms to choose from.",
+  "roomsPickerSemantics": "Change room, currently: {room}",
+  "@roomsPickerSemantics": {
+    "placeholders": {
+      "room": {
+        "type": "String",
+        "example": "Living room"
+      }
+    }
+  },
+  "roomsCreateCta": "Create room",
+  "updatesTitle": "Updates",
+  "updatesApplianceHeading": "Appliance (Core/UI)",
+  "updatesAvailable": "Update available",
+  "updatesUpToDate": "Up to date",
+  "updatesUnknown": "No update information",
+  "updatesUnknownBody": "The appliance has no update checks set up, or has not run one yet.",
+  "updatesServiceVersions": "{service}: version {from} → {to}",
+  "updatesServiceNewVersion": "{service}: new version {to}",
+  "updatesServiceNoVersion": "{service}: a new version is available",
+  "updatesLastCheck": "Last checked: {date}",
+  "updatesLastError": "Last check error: {error}",
+  "updatesInstallInfo": "Updates are installed from the web panel.",
+  "updatesLoadError": "Could not check for updates",
+  "updatesRetry": "Try again"
 }

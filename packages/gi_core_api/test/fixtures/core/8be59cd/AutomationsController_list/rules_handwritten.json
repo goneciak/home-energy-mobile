@@ -1,0 +1,142 @@
+[
+  {
+    "id": "cm3x1pump0000abcd1111aaaa",
+    "name": "Pompa obiegowa przy gorącym kotle",
+    "enabled": true,
+    "trigger": {
+      "type": "numeric_threshold",
+      "roleCode": "boiler_temperature",
+      "operator": "gte",
+      "threshold": 60
+    },
+    "conditions": [
+      {
+        "type": "entity_compare",
+        "roleCode": "circulation_pump",
+        "operator": "eq",
+        "value": false
+      }
+    ],
+    "actions": [
+      {
+        "type": "set_switch",
+        "roleCode": "circulation_pump",
+        "state": true
+      }
+    ],
+    "cooldownSeconds": 300,
+    "lastTriggeredAt": "2026-11-20T18:42:10.000Z",
+    "lastError": null,
+    "createdById": "6f1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+    "createdAt": "2026-11-10T09:00:00.000Z",
+    "updatedAt": "2026-11-10T09:00:00.000Z",
+    "executions": [
+      {
+        "id": "cm3x1exec0000aaaa0000bbb1",
+        "ruleId": "cm3x1pump0000abcd1111aaaa",
+        "status": "SUCCEEDED",
+        "triggerData": {
+          "deviceId": "2d9c7c1e-6b1a-4f0e-9a43-1f6d5a8b7c10",
+          "entityId": "temp-boiler",
+          "previousValue": 61.5,
+          "value": 64.2,
+          "occurredAt": "2026-11-20T18:42:10.000Z"
+        },
+        "actionData": [
+          {
+            "entityId": "circulation_pump",
+            "state": true
+          }
+        ],
+        "errorCode": null,
+        "startedAt": "2026-11-20T18:42:10.000Z",
+        "finishedAt": "2026-11-20T18:42:10.180Z"
+      },
+      {
+        "id": "cm3x1exec0000aaaa0000bbb2",
+        "ruleId": "cm3x1pump0000abcd1111aaaa",
+        "status": "FAILED",
+        "triggerData": {
+          "deviceId": "2d9c7c1e-6b1a-4f0e-9a43-1f6d5a8b7c10",
+          "entityId": "temp-boiler",
+          "previousValue": 61.5,
+          "value": 64.2,
+          "occurredAt": "2026-11-19T07:15:02.000Z"
+        },
+        "actionData": null,
+        "errorCode": "HEATING_SUSPENDED",
+        "startedAt": "2026-11-19T07:15:02.000Z",
+        "finishedAt": "2026-11-19T07:15:02.180Z"
+      }
+    ]
+  },
+  {
+    "id": "cm3x1ent00001111bbbb2222",
+    "name": "Powiadomienie o zmianie czujnika",
+    "enabled": false,
+    "trigger": {
+      "type": "entity_value_changed",
+      "entityId": "temp-boiler"
+    },
+    "conditions": [],
+    "actions": [
+      {
+        "type": "set_switch",
+        "entityId": "relay-pump",
+        "state": false
+      }
+    ],
+    "cooldownSeconds": 0,
+    "lastTriggeredAt": null,
+    "lastError": null,
+    "createdById": "6f1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+    "createdAt": "2026-11-11T10:30:00.000Z",
+    "updatedAt": "2026-11-11T10:30:00.000Z",
+    "executions": []
+  },
+  {
+    "id": "cm3x1unk000022223333cccc",
+    "name": "Reguła z przyszłej wersji",
+    "enabled": true,
+    "trigger": {
+      "type": "time_of_day",
+      "at": "06:30"
+    },
+    "conditions": [
+      {
+        "type": "weather_is",
+        "value": "frost"
+      }
+    ],
+    "actions": [
+      {
+        "type": "send_notification",
+        "channel": "push"
+      }
+    ],
+    "cooldownSeconds": 3600,
+    "lastTriggeredAt": null,
+    "lastError": "HEATING_SUSPENDED",
+    "createdById": "6f1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+    "createdAt": "2026-11-12T08:00:00.000Z",
+    "updatedAt": "2026-11-18T08:00:00.000Z",
+    "executions": [
+      {
+        "id": "cm3x1exec0000aaaa0000bbb3",
+        "ruleId": "cm3x1unk000022223333cccc",
+        "status": "RUNNING",
+        "triggerData": {
+          "deviceId": "2d9c7c1e-6b1a-4f0e-9a43-1f6d5a8b7c10",
+          "entityId": "temp-boiler",
+          "previousValue": 61.5,
+          "value": 64.2,
+          "occurredAt": "2026-11-21T06:30:00.000Z"
+        },
+        "actionData": null,
+        "errorCode": null,
+        "startedAt": "2026-11-21T06:30:00.000Z",
+        "finishedAt": null
+      }
+    ]
+  }
+]

@@ -14,12 +14,15 @@ import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart
 import 'package:gi_home/src/features/auth/presentation/change_password_screen.dart';
 import 'package:gi_home/src/features/auth/presentation/login_screen.dart';
 import 'package:gi_home/src/features/auth/presentation/session_restore_screen.dart';
+import 'package:gi_home/src/features/automations/application/automations_notifier.dart';
+import 'package:gi_home/src/features/automations/presentation/automations_screen.dart';
 import 'package:gi_home/src/features/devices/presentation/device_detail_screen.dart';
 import 'package:gi_home/src/features/environment/presentation/weather_screen.dart';
 import 'package:gi_home/src/features/experimental/presentation/experimental_features_screen.dart';
 import 'package:gi_home/src/features/history/domain/history_window.dart';
 import 'package:gi_home/src/features/history/presentation/history_screen.dart';
 import 'package:gi_home/src/features/home/presentation/home_screen.dart';
+import 'package:gi_home/src/features/rooms/presentation/rooms_screen.dart';
 import 'package:gi_home/src/features/schedules/presentation/schedule_editor_screen.dart';
 import 'package:gi_home/src/features/schedules/presentation/schedules_screen.dart';
 import 'package:gi_home/src/features/settings/presentation/settings_screen.dart';
@@ -178,6 +181,19 @@ GoRouter goRouter(Ref ref) {
                         builder: (context, state) => const RecoveryCodeScreen(),
                       ),
                     ],
+                  ),
+                  GoRoute(
+                    path: 'rooms',
+                    builder: (context, state) => const RoomsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'automations',
+                    // Never reached by link for roles that may not read them.
+                    redirect: (context, state) =>
+                        ref.read(automationsAllowedProvider)
+                        ? null
+                        : AppRoutes.settings,
+                    builder: (context, state) => const AutomationsScreen(),
                   ),
                   GoRoute(
                     path: 'experimental',

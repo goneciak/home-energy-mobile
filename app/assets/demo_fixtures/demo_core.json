@@ -375,5 +375,182 @@
   ],
   "pv": {
     "peakPowerKw": 6.5
+  },
+  "automations": [
+    {
+      "id": "cdemoautomation00000001",
+      "name": "Pompa przy gorącym zasilaniu",
+      "enabled": true,
+      "trigger": {
+        "type": "numeric_threshold",
+        "roleCode": "SUPPLY",
+        "operator": "gte",
+        "threshold": 60
+      },
+      "conditions": [
+        {
+          "type": "entity_compare",
+          "roleCode": "circulation_pump",
+          "operator": "eq",
+          "value": false
+        }
+      ],
+      "actions": [
+        {
+          "type": "set_switch",
+          "roleCode": "circulation_pump",
+          "state": true
+        }
+      ],
+      "cooldownSeconds": 300,
+      "lastTriggeredAt": "2026-11-20T06:15:00.000Z",
+      "lastError": null,
+      "createdById": "demo-owner",
+      "createdAt": "2026-11-10T09:00:00.000Z",
+      "updatedAt": "2026-11-10T09:00:00.000Z",
+      "executions": [
+        {
+          "id": "cdemoexec000000000001",
+          "ruleId": "cdemoautomation00000001",
+          "status": "SUCCEEDED",
+          "triggerData": {
+            "deviceId": "9d3c6a52-1f0e-4c8b-a6d2-0b7e5f4a1c01",
+            "entityId": "demo-supply",
+            "previousValue": 58.5,
+            "value": 61.0,
+            "occurredAt": "2026-11-20T06:15:00.000Z"
+          },
+          "actionData": [
+            {
+              "entityId": "demo-relay-pump",
+              "state": true
+            }
+          ],
+          "errorCode": null,
+          "startedAt": "2026-11-20T06:15:00.000Z",
+          "finishedAt": "2026-11-20T06:15:00.200Z"
+        }
+      ]
+    },
+    {
+      "id": "cdemoautomation00000002",
+      "name": "Wyłącz światło przy niskiej temperaturze",
+      "enabled": false,
+      "trigger": {
+        "type": "numeric_threshold",
+        "entityId": "demo-return",
+        "operator": "lt",
+        "threshold": 30
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "type": "set_switch",
+          "entityId": "demo-relay-light",
+          "state": false
+        }
+      ],
+      "cooldownSeconds": 0,
+      "lastTriggeredAt": null,
+      "lastError": null,
+      "createdById": "demo-owner",
+      "createdAt": "2026-11-10T09:00:00.000Z",
+      "updatedAt": "2026-11-10T09:00:00.000Z",
+      "executions": []
+    },
+    {
+      "id": "cdemoautomation00000003",
+      "name": "Kocioł po zmianie zasilania",
+      "enabled": true,
+      "trigger": {
+        "type": "entity_value_changed",
+        "entityId": "demo-supply"
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "type": "set_switch",
+          "entityId": "demo-relay-boiler",
+          "state": true
+        }
+      ],
+      "cooldownSeconds": 600,
+      "lastTriggeredAt": "2026-11-19T21:30:00.000Z",
+      "lastError": "HEATING_SUSPENDED",
+      "createdById": "demo-owner",
+      "createdAt": "2026-11-10T09:00:00.000Z",
+      "updatedAt": "2026-11-10T09:00:00.000Z",
+      "executions": [
+        {
+          "id": "cdemoexec000000000002",
+          "ruleId": "cdemoautomation00000003",
+          "status": "FAILED",
+          "triggerData": {
+            "deviceId": "9d3c6a52-1f0e-4c8b-a6d2-0b7e5f4a1c01",
+            "entityId": "demo-supply",
+            "previousValue": 47.0,
+            "value": 49.5,
+            "occurredAt": "2026-11-19T21:30:00.000Z"
+          },
+          "actionData": null,
+          "errorCode": "HEATING_SUSPENDED",
+          "startedAt": "2026-11-19T21:30:00.000Z",
+          "finishedAt": "2026-11-19T21:30:00.100Z"
+        }
+      ]
+    },
+    {
+      "id": "cdemoautomation00000004",
+      "name": "Reguła niestandardowa",
+      "enabled": true,
+      "trigger": {
+        "type": "time_of_day",
+        "at": "22:00"
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "type": "notify",
+          "channel": "push"
+        }
+      ],
+      "cooldownSeconds": 0,
+      "lastTriggeredAt": null,
+      "lastError": null,
+      "createdById": "demo-owner",
+      "createdAt": "2026-11-10T09:00:00.000Z",
+      "updatedAt": "2026-11-10T09:00:00.000Z",
+      "executions": []
+    }
+  ],
+  "updatesStatusAvailable": {
+    "configured": true,
+    "lastCheck": {
+      "checkedAt": "2026-11-20T07:45:00.000Z",
+      "channel": "stable",
+      "updateAvailable": true,
+      "services": [
+        {
+          "service": "gi-core",
+          "channel": "stable",
+          "runningImageId": "sha256:demo-core-running",
+          "availableImageId": "sha256:demo-core-available",
+          "runningVersion": "1.4.0",
+          "availableVersion": "1.5.0",
+          "updateAvailable": true
+        },
+        {
+          "service": "gi-ui",
+          "channel": "stable",
+          "runningImageId": "sha256:demo-ui-same",
+          "availableImageId": "sha256:demo-ui-same",
+          "runningVersion": "1.4.0",
+          "availableVersion": "1.4.0",
+          "updateAvailable": false
+        }
+      ]
+    },
+    "lastInstall": null,
+    "lastError": null
   }
 }

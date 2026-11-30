@@ -65,7 +65,7 @@ Dodatkowo w Exit M4: odsetek sesji bez awarii ≥ 99,5% przez ≥ 14 dni bety (P
 |---|---|
 | **MVP wewnętrzne (M0–M2)** | **Łączenie:** adres, sonda, odcisk urządzenia, potwierdzenie. **Setup:** przekazanie do web, gdy urządzenie nie jest zainicjalizowane. **Konto:** logowanie, przywracanie sesji, wylogowanie, wymuszona zmiana hasła (z autofill). **Dom:** kondycja, uwagi, urządzenia wg pokoi, karta ogrzewania. **Szczegóły urządzenia.** **Przełączniki** niegrzewcze. **Ogrzewanie:** strategia efektywna i bazowa, edytor, przytrzymaj-aby-wstrzymać, wznowienie z potwierdzeniem, baner dry-run, PV-boost. **Ustawienia.** **Tryb demo.** **Przechwytywanie błędów i raport diagnostyczny.** |
 | **v1.0 sklepy (M3–M4)** | **Harmonogramy** z zegarem harmonogramów. **Pogoda, słońce, PV.** **Plan grzania PV.** **Historia** z tabelą dla czytników ekranu. **Lista „Uwaga”.** **Konto i sesje:** sesje, reset i regeneracja kodu odzyskiwania (z ochroną ekranu), profil i język. **Sieć i kompatybilność:** ETag (jeśli S4 potwierdzi), snapshot offline, sondowanie funkcji. **Wydanie:** dostępność, gotowość do sklepów. |
-| **v1.1+** | **Zarządzanie:** automatyzacje (lista, przełącznik, usuwanie), pokoje. **Bezpieczeństwo i łączność:** biometryczna blokada, przeszukiwanie /24, TOFU HTTPS. **Rozszerzenia:** widgety ekranu głównego, opcjonalne lokalne powiadomienia, wiele urządzeń GI Home (jeśli D1 = A). |
+| **v1.1+** | **Zarządzanie:** automatyzacje (lista, przełącznik, usuwanie), pomieszczenia (w planie "pokoje"), plakietka aktualizacji; pierwsza partia v1.1 jest w kodzie, zob. backlog. **Bezpieczeństwo i łączność:** biometryczna blokada, przeszukiwanie /24, TOFU HTTPS. **Rozszerzenia:** widgety ekranu głównego, opcjonalne lokalne powiadomienia, wiele urządzeń GI Home (jeśli D1 = A). |
 | **Później / eksperymentalne** | Spike zdalnego dostępu przez GI Cloud (flaga dev), natywny kreator setupu, onboarding ESPHome, edytor automatyzacji, instalacja aktualizacji urządzenia. |
 | **Nigdy w mobile** | `POST /diagnostics/mqtt/publish`, inspektor MQTT, OTA, kreatory okablowania i ról encji, przełącznik dry-run, formularze energii i taryf, `/edge/*`, `POST /weather/refresh`, `/solar/events`, ręczne przełączanie przekaźników kotła i pompy w v1. |
 
@@ -242,7 +242,7 @@ Inne istotne fakty (**zweryfikowane** w `infrastructure/compose.yml`):
 | Wersja Core (best effort) | `GET /appliance/updates/status` | OWNER/ADMIN (§16) |
 
 ### 4.3 v1.1+
-Automatyzacje (`GET /automations`, `PATCH /automations/:id/enabled`, `DELETE`; W; nigdy nie wywoływane dla USER), pokoje (`POST`/`PATCH /rooms`, `PATCH /devices/:id {roomId}`), plakietka aktualizacji.
+Automatyzacje (`GET /automations`, `PATCH /automations/:id/enabled`, `DELETE`; W; nigdy nie wywoływane dla USER), pomieszczenia (w planie "pokoje"; `POST`/`PATCH /rooms`, `PATCH /devices/:id {roomId}`; bez `DELETE /rooms`), plakietka aktualizacji (`GET /appliance/updates/status`, OWNER/ADMIN, tylko odczyt). Zob. [features.md](features.md) i [ADR 0019](decisions/0019-automations-enable-confirmation.md).
 
 ### 4.4 Nigdy nie wywoływane
 - `/auth/refresh` z body
@@ -1207,9 +1207,9 @@ Zablokowane poza repozytorium: **pomiar historii 7 d na fizycznym Androidzie** (
 - v1.0: ok. 48–59 osobodni, czyli ok. 10–13 tygodni kalendarzowych dla jednej osoby, plus czas oczekiwania na review. Przy koncie osobistym Play 14-dniowy test musi się zakończyć przed wnioskiem o produkcję, więc zaczynamy go w M2.
 
 ### Backlog v1.1+ (w kolejności)
-1. Automatyzacje
-2. Pokoje
-3. Plakietka aktualizacji
+1. Automatyzacje: zrobione w kodzie i testach automatycznych (lista, przełącznik z potwierdzeniem włączenia, usuwanie; bez edytora); test na emulatorze/urządzeniu czeka na właściciela
+2. Pomieszczenia: zrobione w kodzie i testach automatycznych (tworzenie, zmiana nazwy, przenoszenie urządzenia; bez usuwania); test na urządzeniu czeka na właściciela
+3. Plakietka aktualizacji: zrobione w kodzie i testach automatycznych (tylko odczyt, OWNER/ADMIN); stan "dostępna" nie do wywołania na stosie kontraktowym, tylko testy jednostkowe/demo
 4. Biometria
 5. Widgety (bez sterowania; D14)
 6. Tło i lokalne powiadomienia (D10)

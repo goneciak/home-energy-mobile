@@ -1085,7 +1085,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeNoRoom.
   ///
   /// In pl, this message translates to:
-  /// **'Bez pokoju'**
+  /// **'Nieprzypisane'**
   String get homeNoRoom;
 
   /// No description provided for @homeEmptyTitle.
@@ -1517,7 +1517,7 @@ abstract class AppLocalizations {
   /// No description provided for @roomsUnavailableBanner.
   ///
   /// In pl, this message translates to:
-  /// **'Nie udało się pobrać pokoi – urządzenia pokazujemy razem.'**
+  /// **'Nie udało się pobrać pomieszczeń – urządzenia pokazujemy razem.'**
   String get roomsUnavailableBanner;
 
   /// No description provided for @deviceInfoSection.
@@ -1565,7 +1565,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceRoom.
   ///
   /// In pl, this message translates to:
-  /// **'Pokój'**
+  /// **'Pomieszczenie'**
   String get deviceRoom;
 
   /// No description provided for @deviceFaults.
@@ -4243,6 +4243,684 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Zamknij'**
   String get connectHelpClose;
+
+  /// No description provided for @automationsTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Automatyzacje'**
+  String get automationsTitle;
+
+  /// No description provided for @automationsSubtitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Reguły reagujące na dane z podłączonych urządzeń.'**
+  String get automationsSubtitle;
+
+  /// No description provided for @automationsEmpty.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie skonfigurowano jeszcze żadnych automatyzacji. Reguły tworzy się w panelu webowym.'**
+  String get automationsEmpty;
+
+  /// No description provided for @automationsLoadError.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się wczytać automatyzacji.'**
+  String get automationsLoadError;
+
+  /// No description provided for @automationsNoAccess.
+  ///
+  /// In pl, this message translates to:
+  /// **'Automatyzacjami zarządzają tylko właściciel i administrator.'**
+  String get automationsNoAccess;
+
+  /// No description provided for @automationsEnabledBadge.
+  ///
+  /// In pl, this message translates to:
+  /// **'Włączona'**
+  String get automationsEnabledBadge;
+
+  /// No description provided for @automationsDisabledBadge.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wyłączona'**
+  String get automationsDisabledBadge;
+
+  /// No description provided for @automationsSwitchLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Automatyzacja {name}, {state}'**
+  String automationsSwitchLabel(String name, String state);
+
+  /// No description provided for @automationsStateOn.
+  ///
+  /// In pl, this message translates to:
+  /// **'włączona'**
+  String get automationsStateOn;
+
+  /// No description provided for @automationsStateOff.
+  ///
+  /// In pl, this message translates to:
+  /// **'wyłączona'**
+  String get automationsStateOff;
+
+  /// No description provided for @automationsSwitchPending.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zapisywanie zmiany…'**
+  String get automationsSwitchPending;
+
+  /// No description provided for @automationsLastRun.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ostatnie uruchomienie: {when}'**
+  String automationsLastRun(String when);
+
+  /// No description provided for @automationsNotRunYet.
+  ///
+  /// In pl, this message translates to:
+  /// **'Jeszcze nie uruchomiono'**
+  String get automationsNotRunYet;
+
+  /// No description provided for @automationsNeedsAttention.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wymaga uwagi: {reason}'**
+  String automationsNeedsAttention(String reason);
+
+  /// No description provided for @automationsErrorCode.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kod: {code}'**
+  String automationsErrorCode(String code);
+
+  /// No description provided for @automationsErrorHeatingSuspended.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ogrzewanie jest wstrzymane, włączenie zostało zablokowane.'**
+  String get automationsErrorHeatingSuspended;
+
+  /// No description provided for @automationsErrorEntityNotFound.
+  ///
+  /// In pl, this message translates to:
+  /// **'Reguła odwołuje się do elementu, którego nie ma na urządzeniu.'**
+  String get automationsErrorEntityNotFound;
+
+  /// No description provided for @automationsErrorExecutionFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się wykonać akcji reguły.'**
+  String get automationsErrorExecutionFailed;
+
+  /// No description provided for @automationsErrorDevice.
+  ///
+  /// In pl, this message translates to:
+  /// **'Urządzenie nie przyjęło polecenia lub nie odpowiedziało.'**
+  String get automationsErrorDevice;
+
+  /// No description provided for @automationsErrorOther.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ostatnie uruchomienie zakończyło się błędem.'**
+  String get automationsErrorOther;
+
+  /// No description provided for @automationsHistory.
+  ///
+  /// In pl, this message translates to:
+  /// **'Historia wykonań'**
+  String get automationsHistory;
+
+  /// No description provided for @automationsNoExecutions.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie odnotowano jeszcze żadnych wykonań.'**
+  String get automationsNoExecutions;
+
+  /// No description provided for @automationsExecutionSent.
+  ///
+  /// In pl, this message translates to:
+  /// **'Polecenie wysłane'**
+  String get automationsExecutionSent;
+
+  /// No description provided for @automationsExecutionRunning.
+  ///
+  /// In pl, this message translates to:
+  /// **'W toku'**
+  String get automationsExecutionRunning;
+
+  /// No description provided for @automationsExecutionUnknown.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nieznany wynik'**
+  String get automationsExecutionUnknown;
+
+  /// No description provided for @automationsExecutionFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie wykonano: {reason}'**
+  String automationsExecutionFailed(String reason);
+
+  /// No description provided for @automationsExecutionLine.
+  ///
+  /// In pl, this message translates to:
+  /// **'{when}: {result}'**
+  String automationsExecutionLine(String when, String result);
+
+  /// No description provided for @automationsToggledOn.
+  ///
+  /// In pl, this message translates to:
+  /// **'Automatyzacja włączona'**
+  String get automationsToggledOn;
+
+  /// No description provided for @automationsToggledOff.
+  ///
+  /// In pl, this message translates to:
+  /// **'Automatyzacja wyłączona'**
+  String get automationsToggledOff;
+
+  /// No description provided for @automationsToggleError.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się zaktualizować automatyzacji'**
+  String get automationsToggleError;
+
+  /// No description provided for @automationsGone.
+  ///
+  /// In pl, this message translates to:
+  /// **'Tej automatyzacji nie ma już na urządzeniu. Lista została odświeżona.'**
+  String get automationsGone;
+
+  /// No description provided for @automationsDeleted.
+  ///
+  /// In pl, this message translates to:
+  /// **'Automatyzacja usunięta'**
+  String get automationsDeleted;
+
+  /// No description provided for @automationsDeleteError.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się usunąć automatyzacji'**
+  String get automationsDeleteError;
+
+  /// No description provided for @automationsDeleteAction.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuń'**
+  String get automationsDeleteAction;
+
+  /// No description provided for @automationsDeleteTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usunąć tę automatyzację?'**
+  String get automationsDeleteTitle;
+
+  /// No description provided for @automationsDeleteBody.
+  ///
+  /// In pl, this message translates to:
+  /// **'„{name}” zostanie trwale usunięta razem z historią wykonań i przestanie reagować na zdarzenia urządzeń. Tej operacji nie można cofnąć.'**
+  String automationsDeleteBody(String name);
+
+  /// No description provided for @automationsDeleteConfirm.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuń automatyzację'**
+  String get automationsDeleteConfirm;
+
+  /// No description provided for @automationsEnableTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Włączyć automatyzację „{name}”?'**
+  String automationsEnableTitle(String name);
+
+  /// No description provided for @automationsEnableConfirm.
+  ///
+  /// In pl, this message translates to:
+  /// **'Włącz automatyzację'**
+  String get automationsEnableConfirm;
+
+  /// No description provided for @consequenceAutomationSwitchesRelays.
+  ///
+  /// In pl, this message translates to:
+  /// **'Po włączeniu reguła sama przełącza przekaźniki, także kotła i pompy, gdy zajdą opisane w niej zdarzenia.'**
+  String get consequenceAutomationSwitchesRelays;
+
+  /// No description provided for @consequenceAutomationDryRunDiffers.
+  ///
+  /// In pl, this message translates to:
+  /// **'W trybie testowym urządzenia GI Edge przekaźniki pozostają wyłączone, ale starsze urządzenia ESPHome przełączają się naprawdę.'**
+  String get consequenceAutomationDryRunDiffers;
+
+  /// No description provided for @consequenceAutomationSuspendedBlocksOn.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wstrzymane ogrzewanie blokuje włączanie, ale nie wyłączanie.'**
+  String get consequenceAutomationSuspendedBlocksOn;
+
+  /// No description provided for @automationDescribeWhenThen.
+  ///
+  /// In pl, this message translates to:
+  /// **'Gdy {trigger}, wtedy {actions}.'**
+  String automationDescribeWhenThen(String trigger, String actions);
+
+  /// No description provided for @automationDescribeWhenIfThen.
+  ///
+  /// In pl, this message translates to:
+  /// **'Gdy {trigger}, jeśli {conditions}, wtedy {actions}.'**
+  String automationDescribeWhenIfThen(
+    String trigger,
+    String conditions,
+    String actions,
+  );
+
+  /// No description provided for @automationCustomRule.
+  ///
+  /// In pl, this message translates to:
+  /// **'Reguła niestandardowa. Jej szczegóły są w panelu webowym.'**
+  String get automationCustomRule;
+
+  /// No description provided for @automationTriggerChanged.
+  ///
+  /// In pl, this message translates to:
+  /// **'zmieni się wartość: {target}'**
+  String automationTriggerChanged(String target);
+
+  /// No description provided for @automationTriggerThreshold.
+  ///
+  /// In pl, this message translates to:
+  /// **'{target} będzie {operator} {value}'**
+  String automationTriggerThreshold(
+    String target,
+    String operator,
+    String value,
+  );
+
+  /// No description provided for @automationConditionCompare.
+  ///
+  /// In pl, this message translates to:
+  /// **'{target} jest {operator} {value}'**
+  String automationConditionCompare(
+    String target,
+    String operator,
+    String value,
+  );
+
+  /// No description provided for @automationConditionOn.
+  ///
+  /// In pl, this message translates to:
+  /// **'{target} jest włączone'**
+  String automationConditionOn(String target);
+
+  /// No description provided for @automationConditionOff.
+  ///
+  /// In pl, this message translates to:
+  /// **'{target} jest wyłączone'**
+  String automationConditionOff(String target);
+
+  /// No description provided for @automationActionOn.
+  ///
+  /// In pl, this message translates to:
+  /// **'włącz {target}'**
+  String automationActionOn(String target);
+
+  /// No description provided for @automationActionOff.
+  ///
+  /// In pl, this message translates to:
+  /// **'wyłącz {target}'**
+  String automationActionOff(String target);
+
+  /// No description provided for @automationOpGt.
+  ///
+  /// In pl, this message translates to:
+  /// **'powyżej'**
+  String get automationOpGt;
+
+  /// No description provided for @automationOpGte.
+  ///
+  /// In pl, this message translates to:
+  /// **'co najmniej'**
+  String get automationOpGte;
+
+  /// No description provided for @automationOpLt.
+  ///
+  /// In pl, this message translates to:
+  /// **'poniżej'**
+  String get automationOpLt;
+
+  /// No description provided for @automationOpLte.
+  ///
+  /// In pl, this message translates to:
+  /// **'najwyżej'**
+  String get automationOpLte;
+
+  /// No description provided for @automationOpEq.
+  ///
+  /// In pl, this message translates to:
+  /// **'równe'**
+  String get automationOpEq;
+
+  /// No description provided for @automationOpNe.
+  ///
+  /// In pl, this message translates to:
+  /// **'inne niż'**
+  String get automationOpNe;
+
+  /// No description provided for @automationTargetUnknown.
+  ///
+  /// In pl, this message translates to:
+  /// **'nieznany element'**
+  String get automationTargetUnknown;
+
+  /// No description provided for @automationRoleCirculationPump.
+  ///
+  /// In pl, this message translates to:
+  /// **'pompa obiegowa'**
+  String get automationRoleCirculationPump;
+
+  /// No description provided for @settingsAutomationsSubtitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Włączanie, wyłączanie i usuwanie reguł'**
+  String get settingsAutomationsSubtitle;
+
+  /// No description provided for @roomsTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pomieszczenia'**
+  String get roomsTitle;
+
+  /// No description provided for @settingsRoomsSubtitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nazwy pomieszczeń i przypisanie urządzeń'**
+  String get settingsRoomsSubtitle;
+
+  /// No description provided for @roomsEmptyTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Utwórz pierwsze pomieszczenie'**
+  String get roomsEmptyTitle;
+
+  /// No description provided for @roomsEmptyBody.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pomieszczenia porządkują urządzenia na ekranie głównym.'**
+  String get roomsEmptyBody;
+
+  /// No description provided for @roomsEmptyReadOnly.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie ma jeszcze żadnych pomieszczeń. Dodaje je właściciel lub administrator.'**
+  String get roomsEmptyReadOnly;
+
+  /// No description provided for @roomsLoadError.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się wczytać pomieszczeń.'**
+  String get roomsLoadError;
+
+  /// No description provided for @roomsAdd.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dodaj pomieszczenie'**
+  String get roomsAdd;
+
+  /// No description provided for @roomsEdit.
+  ///
+  /// In pl, this message translates to:
+  /// **'Edytuj {name}'**
+  String roomsEdit(String name);
+
+  /// No description provided for @roomsNoDescription.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak opisu'**
+  String get roomsNoDescription;
+
+  /// No description provided for @roomsCreateTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Utwórz pomieszczenie'**
+  String get roomsCreateTitle;
+
+  /// No description provided for @roomsEditTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Edytuj pomieszczenie'**
+  String get roomsEditTitle;
+
+  /// No description provided for @roomsNameLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nazwa pomieszczenia'**
+  String get roomsNameLabel;
+
+  /// No description provided for @roomsNameHint.
+  ///
+  /// In pl, this message translates to:
+  /// **'Własna nazwa pomieszczenia'**
+  String get roomsNameHint;
+
+  /// No description provided for @roomsDescriptionLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Opis'**
+  String get roomsDescriptionLabel;
+
+  /// No description provided for @roomsDescriptionHint.
+  ///
+  /// In pl, this message translates to:
+  /// **'Opcjonalny opis'**
+  String get roomsDescriptionHint;
+
+  /// No description provided for @roomsPresetsLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Szybki wybór nazwy'**
+  String get roomsPresetsLabel;
+
+  /// No description provided for @roomsPresetLivingRoom.
+  ///
+  /// In pl, this message translates to:
+  /// **'Salon'**
+  String get roomsPresetLivingRoom;
+
+  /// No description provided for @roomsPresetKitchen.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kuchnia'**
+  String get roomsPresetKitchen;
+
+  /// No description provided for @roomsPresetBedroom.
+  ///
+  /// In pl, this message translates to:
+  /// **'Sypialnia'**
+  String get roomsPresetBedroom;
+
+  /// No description provided for @roomsPresetBathroom.
+  ///
+  /// In pl, this message translates to:
+  /// **'Łazienka'**
+  String get roomsPresetBathroom;
+
+  /// No description provided for @roomsPresetGarage.
+  ///
+  /// In pl, this message translates to:
+  /// **'Garaż'**
+  String get roomsPresetGarage;
+
+  /// No description provided for @roomsPresetUtility.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pomieszczenie gospodarcze'**
+  String get roomsPresetUtility;
+
+  /// No description provided for @roomsNameRequired.
+  ///
+  /// In pl, this message translates to:
+  /// **'Podaj nazwę pomieszczenia'**
+  String get roomsNameRequired;
+
+  /// No description provided for @roomsNameTooLong.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nazwa może mieć najwyżej 120 znaków'**
+  String get roomsNameTooLong;
+
+  /// No description provided for @roomsDescriptionTooLong.
+  ///
+  /// In pl, this message translates to:
+  /// **'Opis może mieć najwyżej 500 znaków'**
+  String get roomsDescriptionTooLong;
+
+  /// No description provided for @roomsNameTaken.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pomieszczenie o tej nazwie już istnieje'**
+  String get roomsNameTaken;
+
+  /// No description provided for @roomsFormInvalid.
+  ///
+  /// In pl, this message translates to:
+  /// **'Serwer odrzucił te dane. Sprawdź nazwę i opis.'**
+  String get roomsFormInvalid;
+
+  /// No description provided for @roomsSave.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zapisz'**
+  String get roomsSave;
+
+  /// No description provided for @roomsAdded.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dodano: {name}'**
+  String roomsAdded(String name);
+
+  /// No description provided for @roomsUpdated.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pomieszczenie zaktualizowane'**
+  String get roomsUpdated;
+
+  /// No description provided for @roomsGone.
+  ///
+  /// In pl, this message translates to:
+  /// **'To pomieszczenie już nie istnieje. Odświeżyliśmy listę.'**
+  String get roomsGone;
+
+  /// No description provided for @roomsMoved.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmieniono pomieszczenie urządzenia'**
+  String get roomsMoved;
+
+  /// No description provided for @roomsPickerTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pomieszczenie urządzenia'**
+  String get roomsPickerTitle;
+
+  /// No description provided for @roomsPickerNone.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak pomieszczeń do wyboru.'**
+  String get roomsPickerNone;
+
+  /// No description provided for @roomsPickerSemantics.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmień pomieszczenie, teraz: {room}'**
+  String roomsPickerSemantics(String room);
+
+  /// No description provided for @roomsCreateCta.
+  ///
+  /// In pl, this message translates to:
+  /// **'Utwórz pomieszczenie'**
+  String get roomsCreateCta;
+
+  /// No description provided for @updatesTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Aktualizacje'**
+  String get updatesTitle;
+
+  /// No description provided for @updatesApplianceHeading.
+  ///
+  /// In pl, this message translates to:
+  /// **'Appliance (Core/UI)'**
+  String get updatesApplianceHeading;
+
+  /// No description provided for @updatesAvailable.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dostępna aktualizacja'**
+  String get updatesAvailable;
+
+  /// No description provided for @updatesUpToDate.
+  ///
+  /// In pl, this message translates to:
+  /// **'Aktualne'**
+  String get updatesUpToDate;
+
+  /// No description provided for @updatesUnknown.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak danych o aktualizacjach'**
+  String get updatesUnknown;
+
+  /// No description provided for @updatesUnknownBody.
+  ///
+  /// In pl, this message translates to:
+  /// **'Urządzenie nie ma skonfigurowanego sprawdzania aktualizacji albo nie sprawdziło ich jeszcze ani razu.'**
+  String get updatesUnknownBody;
+
+  /// No description provided for @updatesServiceVersions.
+  ///
+  /// In pl, this message translates to:
+  /// **'{service}: wersja {from} → {to}'**
+  String updatesServiceVersions(String service, String from, String to);
+
+  /// No description provided for @updatesServiceNewVersion.
+  ///
+  /// In pl, this message translates to:
+  /// **'{service}: nowa wersja {to}'**
+  String updatesServiceNewVersion(String service, String to);
+
+  /// No description provided for @updatesServiceNoVersion.
+  ///
+  /// In pl, this message translates to:
+  /// **'{service}: dostępna nowa wersja'**
+  String updatesServiceNoVersion(String service);
+
+  /// No description provided for @updatesLastCheck.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ostatnie sprawdzenie: {date}'**
+  String updatesLastCheck(DateTime date);
+
+  /// No description provided for @updatesLastError.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ostatni błąd sprawdzania: {error}'**
+  String updatesLastError(String error);
+
+  /// No description provided for @updatesInstallInfo.
+  ///
+  /// In pl, this message translates to:
+  /// **'Instalacja aktualizacji odbywa się w panelu webowym.'**
+  String get updatesInstallInfo;
+
+  /// No description provided for @updatesLoadError.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się sprawdzić aktualizacji'**
+  String get updatesLoadError;
+
+  /// No description provided for @updatesRetry.
+  ///
+  /// In pl, this message translates to:
+  /// **'Spróbuj ponownie'**
+  String get updatesRetry;
 }
 
 class _AppLocalizationsDelegate

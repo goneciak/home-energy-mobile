@@ -94,6 +94,28 @@ final Map<String, ClientDecoder> clientDecoders = {
     (json) => DeviceListItem.fromJson(_object(json)),
     (value) => (value! as DeviceListItem).toJson(),
   ),
+  GiEndpoints.automationsList.id: ClientDecoder(
+    (json) => [
+      for (final row in json! as List) Automation.fromJson(_object(row)),
+    ],
+    (value) => [for (final row in value! as List<Automation>) row.toJson()],
+  ),
+  GiEndpoints.automationsSetEnabled.id: ClientDecoder(
+    (json) => Automation.fromJson(_object(json)),
+    (value) => (value! as Automation).toJson(),
+  ),
+  GiEndpoints.automationsDelete.id: ClientDecoder(
+    (json) => AutomationDeleteResult.fromJson(_object(json)),
+    (value) => (value! as AutomationDeleteResult).toJson(),
+  ),
+  GiEndpoints.roomsCreate.id: ClientDecoder(
+    (json) => Room.fromJson(_object(json)),
+    (value) => (value! as Room).toJson(),
+  ),
+  GiEndpoints.roomsUpdate.id: ClientDecoder(
+    (json) => Room.fromJson(_object(json)),
+    (value) => (value! as Room).toJson(),
+  ),
   GiEndpoints.updateControlStrategy.id: ClientDecoder(
     (json) => ControlStrategyUpdateResult.fromJson(_object(json)),
     (value) => (value! as ControlStrategyUpdateResult).toJson(),

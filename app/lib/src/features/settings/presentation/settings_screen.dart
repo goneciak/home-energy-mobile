@@ -13,11 +13,13 @@ import 'package:gi_home/src/features/appliance/application/appliance_profile_not
 import 'package:gi_home/src/features/appliance/presentation/change_appliance_dialog.dart';
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/auth/application/switch_user_controller.dart';
+import 'package:gi_home/src/features/automations/application/automations_notifier.dart';
 import 'package:gi_home/src/features/diagnostics/presentation/diagnostic_report_tile.dart';
 import 'package:gi_home/src/features/experimental/presentation/experimental_features_screen.dart';
 import 'package:gi_home/src/features/settings/application/settings_providers.dart';
 import 'package:gi_home/src/features/settings/presentation/language_tile.dart';
 import 'package:gi_home/src/features/settings/presentation/switch_user_dialog.dart';
+import 'package:gi_home/src/features/settings/presentation/updates_card.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -180,6 +182,24 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => switchUser(user.email),
             ),
           ],
+          const UpdatesCard(),
+          ListTile(
+            key: const ValueKey('settings-rooms'),
+            leading: const Icon(Icons.meeting_room_outlined),
+            title: Text(l10n.roomsTitle),
+            subtitle: Text(l10n.settingsRoomsSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => unawaited(context.push(AppRoutes.rooms)),
+          ),
+          if (ref.watch(automationsAllowedProvider))
+            ListTile(
+              key: const ValueKey('settings-automations'),
+              leading: const Icon(Icons.auto_mode_outlined),
+              title: Text(l10n.automationsTitle),
+              subtitle: Text(l10n.settingsAutomationsSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => unawaited(context.push(AppRoutes.automations)),
+            ),
           ListTile(
             leading: const Icon(Icons.swap_horiz),
             title: Text(l10n.settingsChangeAppliance),

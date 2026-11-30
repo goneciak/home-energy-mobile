@@ -12,6 +12,7 @@ import 'contract/core_quirks_contract_test.dart' as core_quirks;
 import 'contract/devices_contract_test.dart' as devices;
 import 'contract/edge_contract_test.dart' as edge;
 import 'contract/environment_history_contract_test.dart' as environment_history;
+import 'contract/management_contract_test.dart' as management;
 import 'contract/schedules_contract_test.dart' as schedules;
 import 'contract/session_rotation_contract_test.dart' as session_rotation;
 import 'contract/support/live_coverage.dart';
@@ -29,6 +30,7 @@ final Map<String, List<Endpoint>> liveCoverageByFile = {
   'devices_contract_test.dart': devices.liveCoverage,
   'edge_contract_test.dart': edge.liveCoverage,
   'environment_history_contract_test.dart': environment_history.liveCoverage,
+  'management_contract_test.dart': management.liveCoverage,
   'schedules_contract_test.dart': schedules.liveCoverage,
   'session_rotation_contract_test.dart': session_rotation.liveCoverage,
 };

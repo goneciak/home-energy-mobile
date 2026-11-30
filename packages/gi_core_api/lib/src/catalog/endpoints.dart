@@ -185,6 +185,65 @@ abstract final class GiEndpoints {
     feature: 'device',
   );
 
+  /// `GET /automations` (OWNER, ADMIN): a plain array of rule rows with
+  /// their last ten executions. Never called for USER.
+  static const automationsList = Endpoint(
+    id: 'AutomationsController_list',
+    method: HttpMethod.get,
+    path: '/automations',
+    roles: _writeRoles,
+    timeout: TimeoutClass.read,
+    milestone: Milestone.m4,
+    feature: 'automations',
+    maxRetries: 2,
+  );
+
+  /// `PATCH /automations/:id/enabled` with `{"enabled": bool}` (OWNER,
+  /// ADMIN). Never retried or queued (ADR 0015).
+  static const automationsSetEnabled = Endpoint(
+    id: 'AutomationsController_setEnabled',
+    method: HttpMethod.patch,
+    path: '/automations/{id}/enabled',
+    roles: _writeRoles,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'automations',
+  );
+
+  /// `DELETE /automations/:id` (OWNER, ADMIN): answers 200
+  /// `{"deleted": true}`, not 204. Irreversible.
+  static const automationsDelete = Endpoint(
+    id: 'AutomationsController_remove',
+    method: HttpMethod.delete,
+    path: '/automations/{id}',
+    roles: _writeRoles,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'automations',
+  );
+
+  /// `POST /rooms` (OWNER, ADMIN): answers 201 with the new room.
+  static const roomsCreate = Endpoint(
+    id: 'RoomsController_create',
+    method: HttpMethod.post,
+    path: '/rooms',
+    roles: _writeRoles,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'rooms',
+  );
+
+  /// `PATCH /rooms/:id` (OWNER, ADMIN).
+  static const roomsUpdate = Endpoint(
+    id: 'RoomsController_update',
+    method: HttpMethod.patch,
+    path: '/rooms/{id}',
+    roles: _writeRoles,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'rooms',
+  );
+
   /// `PATCH /devices/:id/control-strategy` (plan §12.5).
   static const updateControlStrategy = Endpoint(
     id: 'DevicesController_updateControlStrategy',
@@ -413,6 +472,11 @@ abstract final class GiEndpoints {
     setSwitchState,
     updateDevice,
     updateControlStrategy,
+    automationsList,
+    automationsSetEnabled,
+    automationsDelete,
+    roomsCreate,
+    roomsUpdate,
     schedulesList,
     scheduleCreate,
     scheduleUpdate,

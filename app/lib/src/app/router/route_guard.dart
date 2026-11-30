@@ -28,6 +28,13 @@ abstract final class AppRoutes {
   /// Settings.
   static const experimental = '$settings/experimental';
 
+  /// "Pomieszczenia" (every role may read; OWNER and ADMIN edit), under
+  /// Settings.
+  static const rooms = '$settings/rooms';
+
+  /// "Automatyzacje" (OWNER and ADMIN), under Settings.
+  static const automations = '$settings/automations';
+
   /// "Profil i bezpieczeństwo" (plan §20 M3.5), under Settings.
   static const account = '$settings/account';
 

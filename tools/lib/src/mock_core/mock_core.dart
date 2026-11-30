@@ -323,6 +323,20 @@ final class MockCore {
         );
       case 'DevicesController_update':
         return await _updateDevice(request, requestId, params['id']!);
+      case 'DevicesController_list':
+        return _json(_freshen(_withRoomIds(fixtures.success(endpoint.id))));
+      case 'RoomsController_list':
+        return _json(_sortedRooms());
+      case 'RoomsController_create':
+        return await _createRoom(request, requestId);
+      case 'RoomsController_update':
+        return await _updateRoom(request, requestId, params['id']!);
+      case 'AutomationsController_list':
+        return _json(_automations);
+      case 'AutomationsController_setEnabled':
+        return await _setAutomationEnabled(request, requestId, params['id']!);
+      case 'AutomationsController_remove':
+        return _deleteAutomation(request, requestId, params['id']!);
       case 'DevicesController_updateControlStrategy':
         return await _updateControlStrategy(request, requestId, params['id']!);
     }
@@ -738,8 +752,19 @@ final class MockCore {
       valid: {
         'heatingSuspended': _boolean('heatingSuspended'),
         'dryRun': _boolean('dryRun'),
+        'roomId': _roomIdField,
       },
     );
+    final roomId = body['roomId'];
+    if (roomId is String && !_rooms.any((r) => r['id'] == roomId)) {
+      return _error(
+        request,
+        requestId,
+        404,
+        'ROOM_NOT_FOUND',
+        'Room not found.',
+      );
+    }
     final device = await _mutableDevice(request, requestId, deviceId);
     device.addAll(body);
     _reconcileSchedules(device);
@@ -767,8 +792,216 @@ final class MockCore {
         'id': deviceId,
         'heatingSuspended': device['heatingSuspended'],
         'dryRun': device['dryRun'],
+        if (device.containsKey('roomId')) 'roomId': device['roomId'],
       }),
     );
+  }
+
+  // --- Rooms and automations (v1.1) ---------------------------------------
+
+  /// The rooms, seeded from the recorded list on first use.
+  late final List<Map<String, Object?>> _rooms = [
+    for (final row
+        in (fixtures.success('RoomsController_list') as List?) ?? const [])
+      if (row is Map<String, Object?>) row,
+  ];
+
+  /// The rules, seeded from the recorded list (the hand-written
+  /// `rules_handwritten` case) on first use.
+  late final List<Map<String, Object?>> _automations = [
+    for (final row
+        in (fixtures.json['AutomationsController_list']?['rules_handwritten']
+                as List?) ??
+            const [])
+      if (row is Map<String, Object?>) Map<String, Object?>.of(row),
+  ];
+
+  List<Map<String, Object?>> _sortedRooms() => [..._rooms]
+    ..sort((a, b) {
+      final byOrder = (a['sortOrder']! as int).compareTo(
+        b['sortOrder']! as int,
+      );
+      return byOrder != 0
+          ? byOrder
+          : (a['name']! as String).compareTo(b['name']! as String);
+    });
+
+  static String? Function(Object?) _roomName(String name) =>
+      (value) =>
+          value is String &&
+              value.trim().isNotEmpty &&
+              value.trim().length <= 120
+          ? null
+          : '$name must be between 1 and 120 characters';
+
+  static String? _roomDescription(Object? value) =>
+      value == null || (value is String && value.trim().length <= 500)
+      ? null
+      : 'description must be at most 500 characters';
+
+  static String? _roomSortOrder(Object? value) =>
+      value is int && value >= 0 && value <= 10000
+      ? null
+      : 'sortOrder must be an integer within 0 and 10000';
+
+  Future<Response> _createRoom(Request request, String requestId) async {
+    final body = await _typedBody(
+      request,
+      requestId,
+      valid: {
+        'name': _roomName('name'),
+        'description': (v) =>
+            v == null ? 'description must be a string' : _roomDescription(v),
+        'sortOrder': _roomSortOrder,
+      },
+      required: const ['name'],
+    );
+    final name = (body['name']! as String).trim();
+    if (_rooms.any((r) => r['name'] == name)) {
+      return _error(
+        request,
+        requestId,
+        409,
+        'ROOM_NAME_EXISTS',
+        'Room name exists.',
+      );
+    }
+    final description = (body['description'] as String?)?.trim();
+    final stamp = _now().toUtc().toIso8601String();
+    final row = <String, Object?>{
+      'id': _uuid(),
+      'name': name,
+      'description': description == null || description.isEmpty
+          ? null
+          : description,
+      'sortOrder': body['sortOrder'] ?? 0,
+      'createdAt': stamp,
+      'updatedAt': stamp,
+    };
+    _rooms.add(row);
+    return _json(row, status: 201);
+  }
+
+  Future<Response> _updateRoom(
+    Request request,
+    String requestId,
+    String id,
+  ) async {
+    if (!_uuidPattern.hasMatch(id)) {
+      return _error(
+        request,
+        requestId,
+        400,
+        'HTTP_400',
+        'Validation failed (uuid is expected)',
+      );
+    }
+    final body = await _typedBody(
+      request,
+      requestId,
+      valid: {
+        'name': _roomName('name'),
+        'description': _roomDescription,
+        'sortOrder': _roomSortOrder,
+      },
+    );
+    final room = _rooms.where((r) => r['id'] == id).firstOrNull;
+    if (room == null) {
+      return _error(
+        request,
+        requestId,
+        404,
+        'ROOM_NOT_FOUND',
+        'Room not found.',
+      );
+    }
+    final name = (body['name'] as String?)?.trim();
+    if (name != null && _rooms.any((r) => r['name'] == name && r['id'] != id)) {
+      return _error(
+        request,
+        requestId,
+        409,
+        'ROOM_NAME_EXISTS',
+        'Room name exists.',
+      );
+    }
+    if (name != null) room['name'] = name;
+    if (body.containsKey('description')) {
+      final text = (body['description'] as String?)?.trim();
+      room['description'] = text == null || text.isEmpty ? null : text;
+    }
+    if (body.containsKey('sortOrder')) room['sortOrder'] = body['sortOrder'];
+    room['updatedAt'] = _now().toUtc().toIso8601String();
+    return _json(room);
+  }
+
+  Future<Response> _setAutomationEnabled(
+    Request request,
+    String requestId,
+    String id,
+  ) async {
+    final body = await _typedBody(
+      request,
+      requestId,
+      valid: {'enabled': _boolean('enabled')},
+      required: const ['enabled'],
+    );
+    final rule = _automations.where((r) => r['id'] == id).firstOrNull;
+    if (rule == null) {
+      return _error(
+        request,
+        requestId,
+        404,
+        'AUTOMATION_NOT_FOUND',
+        'Automation not found.',
+      );
+    }
+    rule
+      ..['enabled'] = body['enabled']
+      ..['lastError'] = null
+      ..['updatedAt'] = _now().toUtc().toIso8601String();
+    // Core's update has no `include`: no executions.
+    return _json({
+      for (final MapEntry(:key, :value) in rule.entries)
+        if (key != 'executions') key: value,
+    });
+  }
+
+  Response _deleteAutomation(Request request, String requestId, String id) {
+    final rule = _automations.where((r) => r['id'] == id).firstOrNull;
+    if (rule == null) {
+      return _error(
+        request,
+        requestId,
+        404,
+        'AUTOMATION_NOT_FOUND',
+        'Automation not found.',
+      );
+    }
+    _automations.remove(rule);
+    return _json({'deleted': true});
+  }
+
+  /// The `PATCH /devices/{id}` `roomId` field: a UUID or null.
+  static String? _roomIdField(Object? value) =>
+      value == null || (value is String && _uuidPattern.hasMatch(value))
+      ? null
+      : 'roomId must be a UUID';
+
+  /// The device list with the rooms assigned by `PATCH /devices/{id}`.
+  Object? _withRoomIds(Object? list) {
+    if (list is! Map<String, Object?> || list['items'] is! List) return list;
+    return {
+      ...list,
+      'items': [
+        for (final item in list['items']! as List)
+          if (item is Map<String, Object?> &&
+              _changed[item['id']]?.containsKey('roomId') == true)
+            {...item, 'roomId': _changed[item['id']]!['roomId']}
+          else
+            item,
+      ],
+    };
   }
 
   Future<Response> _updateControlStrategy(

@@ -6,6 +6,10 @@
 /// the user types in the demo stays as typed.
 const _english = <String, String>{
   'Kocioł': 'Boiler',
+  'Kocioł po zmianie zasilania': 'Boiler after supply change',
+  'Pompa przy gorącym zasilaniu': 'Pump on hot supply',
+  'Reguła niestandardowa': 'Custom rule',
+  'Wyłącz światło przy niskiej temperaturze': 'Light off at low temperature',
   'Oświetlenie kotłowni': 'Boiler-room light',
   'Pompa obiegowa': 'Circulation pump',
   'Temperatura': 'Temperature',

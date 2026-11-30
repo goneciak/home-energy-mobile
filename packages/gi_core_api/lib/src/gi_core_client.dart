@@ -18,6 +18,7 @@ import 'package:gi_core_api/src/http/interceptors.dart';
 import 'package:gi_core_api/src/http/response_decoding.dart';
 import 'package:gi_core_api/src/models/account_models.dart';
 import 'package:gi_core_api/src/models/auth_models.dart';
+import 'package:gi_core_api/src/models/automation.dart';
 import 'package:gi_core_api/src/models/device_commands.dart';
 import 'package:gi_core_api/src/models/device_detail.dart';
 import 'package:gi_core_api/src/models/device_list_item.dart';
@@ -402,6 +403,107 @@ final class GiCoreClient {
     data: {'heatingSuspended': suspended},
   );
 
+  /// `GET /automations` (OWNER, ADMIN): a plain array, no pagination. Never
+  /// call it for a USER account (403).
+  Future<List<Automation>> automations() => _call(
+    GiEndpoints.automationsList,
+    (json) => [
+      for (final row in asJsonList(json))
+        Automation.fromJson(asJsonObject(row)),
+    ],
+    (rows) => [for (final row in rows) row.toJson()],
+  );
+
+  /// `PATCH /automations/:id/enabled` with exactly `{"enabled": enabled}`
+  /// (OWNER, ADMIN). The answer is the authoritative updated rule (without
+  /// its executions). Enabling a rule can switch heating relays later; the
+  /// caller confirms that with the user first. Never retried automatically.
+  Future<Automation> setAutomationEnabled(String id, {required bool enabled}) =>
+      _call(
+        GiEndpoints.automationsSetEnabled,
+        (json) => Automation.fromJson(asJsonObject(json)),
+        (rule) => rule.toJson(),
+        pathParams: {'id': id},
+        data: {'enabled': enabled},
+      );
+
+  /// `DELETE /automations/:id` (OWNER, ADMIN): answers 200
+  /// `{"deleted": true}`; anything else is an unexpected shape. Irreversible
+  /// and never retried automatically.
+  Future<void> deleteAutomation(String id) => _call<void>(
+    GiEndpoints.automationsDelete,
+    (json) {
+      final result = AutomationDeleteResult.fromJson(asJsonObject(json));
+      if (!result.deleted) {
+        throw const FormatException('the server did not confirm the delete');
+      }
+    },
+    (_) => null,
+    pathParams: {'id': id},
+  );
+
+  /// `POST /rooms` (OWNER, ADMIN): 201 with the new room. Only the keys that
+  /// are set are sent. [name] is trimmed and must be 1-120 characters,
+  /// [description] at most 500 and [sortOrder] 0-10000, otherwise an
+  /// [ArgumentError] is thrown before anything is sent. A name that is taken
+  /// answers 409 `ROOM_NAME_EXISTS`. Never retried automatically.
+  Future<Room> createRoom(String name, {String? description, int? sortOrder}) {
+    final body = _roomRequestBody(
+      name: name,
+      description: description,
+      sortOrder: sortOrder,
+    );
+    return _call(
+      GiEndpoints.roomsCreate,
+      (json) => Room.fromJson(asJsonObject(json)),
+      (room) => room.toJson(),
+      data: body,
+    );
+  }
+
+  /// `PATCH /rooms/:id` (OWNER, ADMIN): sends only the keys that are given.
+  /// [clearDescription] sends `"description": null`; it excludes
+  /// [description]. Never retried automatically.
+  Future<Room> updateRoom(
+    String id, {
+    String? name,
+    String? description,
+    bool clearDescription = false,
+    int? sortOrder,
+  }) {
+    if (clearDescription && description != null) {
+      throw ArgumentError('description and clearDescription are exclusive');
+    }
+    final body = _roomRequestBody(
+      name: name,
+      description: description,
+      clearDescription: clearDescription,
+      sortOrder: sortOrder,
+    );
+    return _call(
+      GiEndpoints.roomsUpdate,
+      (json) => Room.fromJson(asJsonObject(json)),
+      (room) => room.toJson(),
+      pathParams: {'id': id},
+      data: body,
+    );
+  }
+
+  /// `PATCH /devices/:deviceId` with ONLY `{"roomId": roomId}` (OWNER,
+  /// ADMIN); a `null` [roomId] unassigns the device. The body is built by
+  /// hand on purpose: the server rejects every other key it does not
+  /// whitelist (400 `VALIDATION_FAILED`) and accepts many that must never
+  /// be sent from here. Returns the list-item shape. Never retried
+  /// automatically.
+  Future<DeviceListItem> setDeviceRoom(String deviceId, String? roomId) =>
+      _call(
+        GiEndpoints.updateDevice,
+        (json) => DeviceListItem.fromJson(asJsonObject(json)),
+        (device) => device.toJson(),
+        pathParams: {'id': deviceId},
+        data: <String, Object?>{'roomId': roomId},
+      );
+
   /// `PATCH /devices/:deviceId/control-strategy` (OWNER, ADMIN; plan
   /// §12.5). All three fields are sent; [targetTemperatureCelsius] must be
   /// within 0–100, [hysteresisCelsius] within 1–20 and [mode] a known mode,
@@ -733,4 +835,32 @@ final class GiCoreClient {
 
   static Duration _defaultBackoff(int attempt) =>
       Duration(milliseconds: 500 * (attempt * 2 + 1));
+}
+
+/// Request body of `POST` and `PATCH /rooms`: only the keys that are set,
+/// validated like the server does.
+Map<String, Object?> _roomRequestBody({
+  String? name,
+  String? description,
+  bool clearDescription = false,
+  int? sortOrder,
+}) {
+  final trimmedName = name?.trim();
+  if (trimmedName != null &&
+      (trimmedName.isEmpty || trimmedName.length > 120)) {
+    throw ArgumentError.value(name, 'name', 'must be 1-120 characters');
+  }
+  final trimmedDescription = description?.trim();
+  if (trimmedDescription != null && trimmedDescription.length > 500) {
+    throw ArgumentError.value(description, 'description', 'at most 500');
+  }
+  if (sortOrder != null && (sortOrder < 0 || sortOrder > 10000)) {
+    throw ArgumentError.value(sortOrder, 'sortOrder', 'must be 0-10000');
+  }
+  return {
+    'name': ?trimmedName,
+    if (clearDescription) 'description': null,
+    'description': ?trimmedDescription,
+    'sortOrder': ?sortOrder,
+  };
 }

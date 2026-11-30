@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gi_home/src/core/l10n/l10n.dart';
 import 'package:gi_home/src/features/account/presentation/account_prompt_host.dart';
 import 'package:gi_home/src/features/attention/application/attention_feed_notifier.dart';
+import 'package:gi_home/src/features/settings/application/settings_providers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,8 +38,8 @@ class AppShell extends StatelessWidget {
             label: l10n.navAttention,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.settings_outlined),
-            selectedIcon: const Icon(Icons.settings),
+            icon: const SettingsTabIcon(selected: false),
+            selectedIcon: const SettingsTabIcon(selected: true),
             label: l10n.navSettings,
           ),
         ],
@@ -68,6 +69,27 @@ class AttentionTabIcon extends ConsumerWidget {
         label: Text(count > 99 ? '99+' : '$count'),
         child: icon,
       ),
+    );
+  }
+}
+
+/// The "Ustawienia" tab icon with a dot while an appliance update is
+/// available (OWNER/ADMIN only). Quiet while the status loads and when it
+/// cannot be read: no dot is never a claim that all is up to date.
+class SettingsTabIcon extends ConsumerWidget {
+  const new({required this.selected, super.key});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final icon = Icon(selected ? Icons.settings : Icons.settings_outlined);
+    final available =
+        ref.watch(updateBadgeStateProvider).value?.isAvailable ?? false;
+    if (!available) return icon;
+    return Semantics(
+      label: context.l10n.updatesAvailable,
+      child: Badge(key: const ValueKey('settings-update-badge'), child: icon),
     );
   }
 }

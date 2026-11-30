@@ -120,6 +120,114 @@ abstract class _$LanguagePreference extends $Notifier<Locale?> {
   }
 }
 
+/// `GET /appliance/updates/status`, read-only, for OWNER/ADMIN only so that
+/// other roles never cause a 403 (`null` for them). Failures are thrown:
+/// the callers decide how quiet to be. Only a read; the app never starts a
+/// check or an installation.
+
+@ProviderFor(applianceUpdateStatus)
+final applianceUpdateStatusProvider = ApplianceUpdateStatusProvider._();
+
+/// `GET /appliance/updates/status`, read-only, for OWNER/ADMIN only so that
+/// other roles never cause a 403 (`null` for them). Failures are thrown:
+/// the callers decide how quiet to be. Only a read; the app never starts a
+/// check or an installation.
+
+final class ApplianceUpdateStatusProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ApplianceUpdateStatus?>,
+          ApplianceUpdateStatus?,
+          FutureOr<ApplianceUpdateStatus?>
+        >
+    with
+        $FutureModifier<ApplianceUpdateStatus?>,
+        $FutureProvider<ApplianceUpdateStatus?> {
+  /// `GET /appliance/updates/status`, read-only, for OWNER/ADMIN only so that
+  /// other roles never cause a 403 (`null` for them). Failures are thrown:
+  /// the callers decide how quiet to be. Only a read; the app never starts a
+  /// check or an installation.
+  ApplianceUpdateStatusProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'applianceUpdateStatusProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$applianceUpdateStatusHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<ApplianceUpdateStatus?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ApplianceUpdateStatus?> create(Ref ref) {
+    return applianceUpdateStatus(ref);
+  }
+}
+
+String _$applianceUpdateStatusHash() =>
+    r'85f176dd8d965a1918821c3a83e872b8d02ead21';
+
+/// What the last update check found, for the Settings card and the badge on
+/// its tab; `null` for roles that may not read it. Errors surface as an
+/// error state (the card offers a retry); the badge ignores them.
+
+@ProviderFor(updateBadgeState)
+final updateBadgeStateProvider = UpdateBadgeStateProvider._();
+
+/// What the last update check found, for the Settings card and the badge on
+/// its tab; `null` for roles that may not read it. Errors surface as an
+/// error state (the card offers a retry); the badge ignores them.
+
+final class UpdateBadgeStateProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<UpdateBadgeState?>,
+          UpdateBadgeState?,
+          FutureOr<UpdateBadgeState?>
+        >
+    with
+        $FutureModifier<UpdateBadgeState?>,
+        $FutureProvider<UpdateBadgeState?> {
+  /// What the last update check found, for the Settings card and the badge on
+  /// its tab; `null` for roles that may not read it. Errors surface as an
+  /// error state (the card offers a retry); the badge ignores them.
+  UpdateBadgeStateProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'updateBadgeStateProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$updateBadgeStateHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<UpdateBadgeState?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<UpdateBadgeState?> create(Ref ref) {
+    return updateBadgeState(ref);
+  }
+}
+
+String _$updateBadgeStateHash() => r'56f04e669595ceb10d493109a598bfc61e5c4516';
+
 /// Best-effort running GI Core version from `GET /appliance/updates/status`
 /// (plan §16), for OWNER/ADMIN only, so other roles never cause a 403.
 /// `null` when unknown: another role, no check yet, or any failure. Nothing
@@ -169,7 +277,7 @@ final class ApplianceRunningVersionProvider
 }
 
 String _$applianceRunningVersionHash() =>
-    r'74858327add0fe38401bd0772b2ff89bf78575be';
+    r'85f26b7c875fb88c1305c9695d5454ba41cbb021';
 
 /// `GET /settings/system` (device name, time zone) for OWNER/ADMIN/SERVICE,
 /// or `null` for other roles and on any failure: Settings then just leave

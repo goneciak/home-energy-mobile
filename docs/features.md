@@ -123,3 +123,120 @@ flutter drive --profile --flavor dev --dart-define-from-file=config/dev.json `
 
 Wynik z fizycznego telefonu średniej klasy nie jest jeszcze zebrany.
 
+
+# Funkcje v1.1: zarządzanie
+
+## Automatyzacje
+
+Ekran **Ustawienia → Automatyzacje** (tylko właściciel i administrator; dla
+roli USER kafelek jest ukryty, trasa przekierowuje, a aplikacja nie wysyła
+żadnego zapytania do `/automations`). Pokazuje reguły z `GET /automations`:
+nazwę, opis słowny zbudowany z JSON-a reguły ("Gdy …, jeśli …, wtedy …";
+Core nie zwraca podsumowań), ostatnie uruchomienie, błąd wymagający uwagi
+oraz trzy ostatnie wykonania. Reguł nie tworzy się ani nie edytuje w
+aplikacji; służy do tego panel webowy.
+
+- **Włączenie** reguły zmienia sterowanie ogrzewaniem, więc przechodzi przez
+  `ConfirmationPolicy` (arkusz z konsekwencjami: reguła sama przełącza
+  przekaźniki, w tym kotła i pompy; polecenia nie są potwierdzane fizycznie;
+  tryb testowy GI Edge zostawia wyjścia wyłączone, a starsze urządzenia
+  ESPHome przełączają się naprawdę; wstrzymane ogrzewanie blokuje włączanie,
+  ale nie wyłączanie). **Wyłączenie** nie wymaga potwierdzenia.
+- Przełącznik zawsze pokazuje stan z serwera. W trakcie zapisu zastępuje go
+  wskaźnik postępu; stan zmienia dopiero odpowiedź `PATCH`, a wiersz z
+  odpowiedzi zachowuje historię wykonań. Zapisy nie są ponawiane ani
+  kolejkowane.
+- **Usunięcie** wymaga potwierdzenia (operacja jest nieodwracalna i usuwa
+  historię wykonań). `404 AUTOMATION_NOT_FOUND` oznacza, że reguły już nie ma:
+  lista jest wczytywana ponownie.
+- Wykonanie zakończone sukcesem jest opisane jako "Polecenie wysłane", nigdy
+  jako zmiana stanu przekaźnika. Nieznane typy wyzwalaczy, warunków i akcji
+  dają opis "Reguła niestandardowa".
+
+## Pomieszczenia
+
+Ekran **Ustawienia → Pomieszczenia** pokazuje pomieszczenia z `GET /rooms`
+(nazwa i opis). Czytają go wszystkie role; **tworzyć, zmieniać nazwę i
+przenosić urządzenia** mogą tylko właściciel i administrator. Dla roli USER
+nie ma żadnej kontrolki edycji i aplikacja nie wysyła `POST` ani `PATCH`.
+W aplikacji używamy słowa "pomieszczenie", tak jak panel webowy (plan pisze
+"pokoje"). Pomieszczeń nie można usuwać z aplikacji.
+
+- **Formularz** (dodawanie i edycja): nazwa po przycięciu ma 1-120 znaków,
+  opis najwyżej 500; podpowiedzi nazw (Salon, Kuchnia, Sypialnia, Łazienka,
+  Garaż, Pomieszczenie gospodarcze) są tylko przy tworzeniu. Aplikacja nie
+  wysyła `sortOrder`, więc kolejność istniejącego pomieszczenia zostaje.
+  `409 ROOM_NAME_EXISTS` (unikalność rozróżnia wielkość liter) pokazuje błąd
+  przy polu, inne odrzucenia jeden komunikat w formularzu; zapis jest
+  zablokowany do czasu odpowiedzi, więc nie da się go wysłać dwa razy.
+  `404 ROOM_NOT_FOUND` zamyka formularz i odświeża listę.
+- **Przeniesienie urządzenia**: wiersz "Pomieszczenie" na ekranie urządzenia
+  (dla właściciela i administratora) otwiera wybór z opcją "Nieprzypisane".
+  Do `PATCH /devices/:id` trafia wyłącznie `{"roomId": …}` (ciało budowane
+  ręcznie; serwer odrzuca nieznane pola, a przyjmuje wiele, których stąd nie
+  wolno wysłać). Nic nie jest optymistyczne: arkusz zamyka się po odpowiedzi
+  2xx, a lista urządzeń i pomieszczeń jest wczytywana z serwera. Zmiana
+  pomieszczenia nie wpływa na sterowanie ogrzewaniem, więc nie ma osobnego
+  potwierdzenia.
+- **Na ekranie głównym**, gdy nie ma żadnych pomieszczeń, właściciel i
+  administrator widzą kartę "Utwórz pomieszczenie".
+- Zapisy nie są ponawiane ani kolejkowane; błąd zostawia stan bez zmian.
+
+## Plakietka aktualizacji
+
+Karta **Ustawienia → Aktualizacje** (tylko właściciel i administrator; dla
+pozostałych ról aplikacja nie wywołuje `GET /appliance/updates/status`)
+pokazuje, czy ostatnie sprawdzenie znalazło aktualizację appliance'u, które
+usługi jej dotyczą (np. "gi-core: wersja 1.4.0 → 1.5.0") i kiedy sprawdzenie
+się odbyło. Stan jest tylko do odczytu: aplikacja nie sprawdza ani nie
+instaluje aktualizacji, to robi panel webowy.
+
+- Aktualizacja jest "dostępna" wyłącznie wtedy, gdy `lastCheck.updateAvailable`
+  ma wartość `true`. Pole `lastError` to wolny tekst, który może być
+  nieaktualny, więc o stanie nie decyduje; jest tylko wyświetlane.
+- Core aktualizuje ten status co 15 minut i tylko na urządzeniu ze
+  skonfigurowanym właścicielem appliance'u (`configured`). Bez tego, a także
+  przed pierwszym sprawdzeniem, karta pokazuje stan "nieznany".
+- Status jest wczytywany ponownie przy każdym otwarciu Ustawień. Błąd
+  wczytania daje komunikat z przyciskiem ponowienia.
+
+## Role w funkcjach v1.1
+
+| Funkcja | OWNER, ADMIN | USER, SERVICE |
+|---|---|---|
+| Automatyzacje: lista, włączanie, wyłączanie, usuwanie | tak | kafelek ukryty, trasa przekierowuje, brak zapytań |
+| Pomieszczenia: podgląd | tak | tak |
+| Pomieszczenia: tworzenie, zmiana nazwy, przenoszenie urządzeń | tak | brak kontrolek, brak zapytań `POST` i `PATCH` |
+| Plakietka aktualizacji | tak | brak karty, brak zapytania |
+
+Role wynikają z katalogu endpointów, tak jak w M2.
+
+## Tryb demo w v1.1
+
+Demo obsługuje każdy z nowych ekranów w pamięci: lista automatyzacji ze
+stanem (włączanie, wyłączanie i usuwanie działają na kopii danych),
+pomieszczenia z tworzeniem i zmianą nazwy oraz przenoszenie urządzeń, a karta
+aktualizacji pokazuje stan "nieznany" (z wariantem "dostępna aktualizacja"
+dla testów). Nazwy z danych demo są tłumaczone zgodnie z językiem aplikacji.
+Dane odświeżają się przy ponownym uruchomieniu demo.
+
+## Testy kontraktowe v1.1
+
+`management_contract_test.dart` działa na stosie kontraktowym jako
+właściciel: tworzy pomieszczenie o unikalnej nazwie, zmienia ją, przenosi do
+niego urządzenie i z powrotem, po czym usuwa pomieszczenie. Dla automatyzacji
+zakłada wyłączoną regułę z nieistniejącym kodem roli i akcją wyłączającą,
+która nie może się wykonać, sprawdza listę, włączanie, wyłączanie i
+usuwanie, a na końcu sprząta. Aplikacja nie ma wywołań tworzenia automatyzacji
+ani usuwania pomieszczeń; te wywołania istnieją tylko w teście.
+Stos kontraktowy nie ma skonfigurowanego appliance'u, więc status
+aktualizacji sprawdza się na żywo tylko w postaci "niekonfigurowany", a
+wariant "dostępna aktualizacja" pokrywają testy jednostkowe, demo i mock.
+
+```powershell
+.\tools\dev-up.ps1 -Contract -RunId m5 -Seed
+cd packages\gi_core_api
+$env:GI_CORE_URL='<z dev-up>'; $env:FAKE_ESPHOME_URL='<z dev-up>'
+dart test -t contract -j 1 test/contract/management_contract_test.dart
+cd ..\..; .\tools\dev-up.ps1 -Contract -RunId m5 -Down
+```

@@ -36,6 +36,7 @@ export 'src/http/response_decoding.dart' show DecodeMode, unknownJsonFields;
 export 'src/http/transport_policy.dart';
 export 'src/models/account_models.dart';
 export 'src/models/auth_models.dart';
+export 'src/models/automation.dart';
 export 'src/models/device_commands.dart';
 export 'src/models/device_detail.dart';
 export 'src/models/device_list_item.dart';
