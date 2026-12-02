@@ -1,0 +1,8 @@
+{
+  "statusCode": 404,
+  "code": "HTTP_404",
+  "message": "Cannot POST /api/v1/device-pairing",
+  "path": "/api/v1/device-pairing",
+  "requestId": "e82b45e2-3338-47a7-8113-bf1b81112bc1",
+  "timestamp": "2026-12-02T10:00:00.000Z"
+}

@@ -13,7 +13,7 @@ Wpisy katalogu `GiEndpoints.all` (`packages/gi_core_api/lib/src/catalog/endpoint
 |---|---|---|---|---|---|---|---|---|---|
 | `HealthController_live` | GET | `/health/live` | publiczny | — | M1 | `connect` | `read` | `ok` | `appliance_fingerprint_contract_test.dart`, `auth_flow_contract_test.dart` |
 | `SetupController_getStatus` | GET | `/setup/status` | publiczny | — | M1 | `connect` | `read`, 2 ponowienia | `initialized`, `uninitialized` | `appliance_fingerprint_contract_test.dart`, `auth_flow_contract_test.dart`, `core_quirks_contract_test.dart`, `session_rotation_contract_test.dart` |
-| `AuthController_login` | POST | `/auth/login` | publiczny | — | M1 | `auth` | `write` | `error_invalid_credentials`, `error_validation`, `ok`, `ok.set-cookie.txt` | `appliance_fingerprint_contract_test.dart`, `auth_flow_contract_test.dart`, `capability_probe_contract_test.dart`, `core_quirks_contract_test.dart`, `devices_contract_test.dart`, `homes_contract_test.dart`, `management_contract_test.dart`, `session_rotation_contract_test.dart` |
+| `AuthController_login` | POST | `/auth/login` | publiczny | — | M1 | `auth` | `write` | `error_invalid_credentials`, `error_validation`, `ok`, `ok.set-cookie.txt` | `appliance_fingerprint_contract_test.dart`, `auth_flow_contract_test.dart`, `capability_probe_contract_test.dart`, `core_quirks_contract_test.dart`, `devices_contract_test.dart`, `homes_contract_test.dart`, `management_contract_test.dart`, `pairing_contract_test.dart`, `session_rotation_contract_test.dart` |
 | `AuthController_refresh` | POST | `/auth/refresh` | token refresh | — | M1 | `session` | `refresh` | `ok`, `ok.set-cookie.txt` | `appliance_fingerprint_contract_test.dart`, `auth_flow_contract_test.dart`, `session_rotation_contract_test.dart` |
 | `AuthController_logout` | POST | `/auth/logout` | Bearer, każda rola | — | M1 | `settings` | `write` | `ok.set-cookie.txt` | `auth_flow_contract_test.dart` |
 | `AuthController_getMe` | GET | `/auth/me` | Bearer, każda rola | — | M1 | `session` | `read`, 2 ponowienia | `error_unauthorized`, `owner` | `auth_flow_contract_test.dart`, `session_rotation_contract_test.dart` |
@@ -51,6 +51,10 @@ Wpisy katalogu `GiEndpoints.all` (`packages/gi_core_api/lib/src/catalog/endpoint
 | `HomesController_remove` | DELETE | `/homes/{homeId}/members/{userId}` | Bearer, każda rola | — | M4 | `homes` | `write` | `last_owner_handwritten` | zwolniony (niżej) |
 | `HomesController_rename` | PATCH | `/homes/{homeId}` | Bearer, każda rola | — | M4 | `homes` | `write` | `home_forbidden_handwritten` | `homes_contract_test.dart` |
 | `HomesController_moveDevice` | PUT | `/homes/devices/{deviceId}/home` | Bearer, każda rola | body | M4 | `homes` | `write` | `home_forbidden_handwritten` | `homes_contract_test.dart` |
+| `DevicePairingController_claim` | POST | `/device-pairing` | Bearer: OWNER, ADMIN | body | M4 | `pairing` | `write` | `error_code_invalid_handwritten`, `ok_handwritten` | `pairing_contract_test.dart` |
+| `DevicePairingController_status` | GET | `/device-pairing/{pairingId}` | Bearer: OWNER, ADMIN | — | M4 | `pairing` | `read` | `ok_handwritten` | `pairing_contract_test.dart` |
+| `DevicePairingController_cancel` | DELETE | `/device-pairing/{pairingId}` | Bearer: OWNER, ADMIN | — | M4 | `pairing` | `write` | `ok_handwritten` | `pairing_contract_test.dart` |
+| `DevicePairingController_unpair` | POST | `/device-pairing/devices/{deviceId}/unpair` | Bearer: OWNER, ADMIN | — | M4 | `pairing` | `write` | `ok_handwritten` | `pairing_contract_test.dart` |
 | `HistoryController_getEntityHistory` | GET | `/devices/{id}/entities/{entityId}/history` | Bearer, każda rola | — | M3 | `history` | `read`, 2 ponowienia | `error_entity_not_found`, `error_entity_not_found_handwritten`, `error_range_invalid`, `error_range_invalid_handwritten`, `error_validation`, `mixed_kinds_handwritten`, `relay`, `switch_handwritten`, `temperature_empty` | `environment_history_contract_test.dart` |
 | `AuthController_listSessions` | GET | `/auth/sessions` | Bearer, każda rola | — | M3 | `sessions` | `read`, 2 ponowienia | `owner` | `account_contract_test.dart` |
 | `AuthController_revokeSession` | DELETE | `/auth/sessions/{sessionId}` | Bearer, każda rola | — | M3 | `sessions` | `write` | `error_forbidden_handwritten`, `error_not_found`, `error_not_found_handwritten` | `account_contract_test.dart` |
@@ -72,6 +76,10 @@ Starsze wersje odpowiadają `HTTP_404`; aplikacja traktuje to jako brak funkcji.
 - `HomesController_remove`: od `0690b4f`
 - `HomesController_rename`: od `0690b4f`
 - `HomesController_moveDevice`: od `0690b4f`
+- `DevicePairingController_claim`: od `8644a96`
+- `DevicePairingController_status`: od `8644a96`
+- `DevicePairingController_cancel`: od `8644a96`
+- `DevicePairingController_unpair`: od `8644a96`
 
 ## Zwolnienia z testu na żywo
 

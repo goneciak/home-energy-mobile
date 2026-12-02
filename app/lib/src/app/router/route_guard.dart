@@ -60,6 +60,10 @@ abstract final class AppRoutes {
   /// Regenerating the recovery code, under [account].
   static const accountRecoveryCode = '$account/recovery-code';
 
+  /// "Add device" (pairing by code), nested under Home. The code is never
+  /// part of a route.
+  static const addDevice = '$home/add-device';
+
   /// "Pogoda i słońce" (plan §4.2), nested under Home.
   static const weather = '$home/weather';
 

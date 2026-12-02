@@ -27,6 +27,7 @@ import 'package:gi_core_api/src/models/device_commands.dart';
 import 'package:gi_core_api/src/models/device_detail.dart';
 import 'package:gi_core_api/src/models/device_events.dart';
 import 'package:gi_core_api/src/models/device_list_item.dart';
+import 'package:gi_core_api/src/models/device_pairing.dart';
 import 'package:gi_core_api/src/models/enums.dart';
 import 'package:gi_core_api/src/models/environment_models.dart';
 import 'package:gi_core_api/src/models/heating_schedule.dart';
@@ -922,6 +923,65 @@ final class GiCoreClient {
       noContent: true,
     );
   }
+
+  /// `POST /device-pairing`: claims the device that shows [code] for the home
+  /// [homeId], optionally into its room [roomId]. [code] is as
+  /// [normalizePairingCode] returns it; it is only sent in the body. A code
+  /// or name GI Core would refuse is an [ArgumentError] before anything is
+  /// sent (the error does not repeat the code). Never retried.
+  Future<DevicePairing> claimPairing({
+    required String code,
+    required String name,
+    required String homeId,
+    String? roomId,
+  }) {
+    if (!isPairingCodeComplete(code)) {
+      throw ArgumentError('the pairing code is incomplete');
+    }
+    if (!isValidPairingName(name)) {
+      throw ArgumentError.value(name, 'name', 'must be 1-80 characters');
+    }
+    final body = {
+      'code': code,
+      'name': name.trim(),
+      'homeId': _checkedHomeId(homeId),
+      'roomId': ?roomId,
+    };
+    return _call(
+      GiEndpoints.devicePairingClaim,
+      (json) => DevicePairing.fromJson(asJsonObject(json)),
+      (pairing) => pairing.toJson(),
+      data: body,
+    );
+  }
+
+  /// `GET /device-pairing/:id`.
+  Future<DevicePairing> pairingStatus(
+    String pairingId, {
+    CancelToken? cancelToken,
+  }) => _call(
+    GiEndpoints.devicePairingStatus,
+    (json) => DevicePairing.fromJson(asJsonObject(json)),
+    (pairing) => pairing.toJson(),
+    pathParams: {'pairingId': pairingId},
+    cancelToken: cancelToken,
+  );
+
+  /// `DELETE /device-pairing/:id`. A finished pairing is answered as it is.
+  Future<DevicePairing> cancelPairing(String pairingId) => _call(
+    GiEndpoints.devicePairingCancel,
+    (json) => DevicePairing.fromJson(asJsonObject(json)),
+    (pairing) => pairing.toJson(),
+    pathParams: {'pairingId': pairingId},
+  );
+
+  /// `POST /device-pairing/devices/:deviceId/unpair`. Never retried.
+  Future<DeviceUnpairResult> unpairDevice(String deviceId) => _call(
+    GiEndpoints.deviceUnpair,
+    (json) => DeviceUnpairResult.fromJson(asJsonObject(json)),
+    (result) => result.toJson(),
+    pathParams: {'deviceId': deviceId},
+  );
 
   /// `PUT /homes/devices/:deviceId/home`: 204. Moves the device to
   /// [targetHomeId] and takes it out of its room. The user must own both

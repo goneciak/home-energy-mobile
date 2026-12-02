@@ -3799,4 +3799,205 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get homesHomeGone => 'Nie masz już dostępu do tego domu.';
+
+  @override
+  String get pairingTitle => 'Dodaj urządzenie';
+
+  @override
+  String get pairingSubtitle => 'Sparuj urządzenie GI Home kodem z jego ekranu';
+
+  @override
+  String get pairingOpenTitle => 'Parowanie w toku';
+
+  @override
+  String get pairingOpenSubtitle => 'Otwórz, aby zobaczyć, na czym stoi';
+
+  @override
+  String get pairingDoneTitle => 'Urządzenie sparowane';
+
+  @override
+  String get pairingDoneSubtitle => 'Otwórz, aby zobaczyć nowe urządzenie';
+
+  @override
+  String get pairingEndedTitle => 'Parowanie zakończone';
+
+  @override
+  String get pairingEndedSubtitle => 'Otwórz, aby zobaczyć powód';
+
+  @override
+  String get pairingIntro =>
+      'Na urządzeniu wybierz Menu → System → Sparuj z GI Home i przepisz kod z jego ekranu.';
+
+  @override
+  String get pairingDemoHint =>
+      'Tryb demo: działa dowolny pełny kod poza 0000-0000. Potwierdzenie na urządzeniu jest symulowane po kilku sekundach.';
+
+  @override
+  String pairingHomeLabel(String home) {
+    return 'Dom: $home';
+  }
+
+  @override
+  String get pairingHomeHint =>
+      'Urządzenie trafi do wybranego teraz domu. Inny dom wybierzesz na ekranie Dom.';
+
+  @override
+  String get pairingCodeLabel => 'Kod parowania';
+
+  @override
+  String get pairingCodeHint =>
+      '8 znaków, np. XXXX-XXXX. Litery O, I, L są czytane jako 0, 1, 1.';
+
+  @override
+  String get pairingNameLabel => 'Nazwa urządzenia';
+
+  @override
+  String get pairingRoomLabel => 'Pomieszczenie (opcjonalnie)';
+
+  @override
+  String get pairingNoRoom => 'Bez pomieszczenia';
+
+  @override
+  String get pairingSubmit => 'Sparuj urządzenie';
+
+  @override
+  String get pairingSubmitting => 'Wysyłanie…';
+
+  @override
+  String get pairingConfirmTitle => 'Potwierdź na urządzeniu';
+
+  @override
+  String pairingConfirmBody(String home) {
+    return 'Sprawdź, czy urządzenie pokazuje dom „$home”, i przytrzymaj na nim przycisk Potwierdź przez około 2 sekundy. Tego nie da się zrobić z telefonu.';
+  }
+
+  @override
+  String get pairingFinishingTitle => 'Potwierdzono, kończymy';
+
+  @override
+  String get pairingFinishingBody =>
+      'GI Home zapisuje urządzenie i przekazuje mu dane dostępu. Zostaw urządzenie włączone.';
+
+  @override
+  String get pairingExpiryNote =>
+      'Kod z urządzenia jest ważny 10 minut. Po tym czasie wygeneruj nowy.';
+
+  @override
+  String get pairingKeepOpenNote =>
+      'Możesz przejść na inny ekran. Parowanie postępuje tylko wtedy, gdy GI Home jest otwarta i wybrany jest ten dom.';
+
+  @override
+  String get pairingPollFailed =>
+      'Nie udało się sprawdzić stanu. Próbujemy dalej.';
+
+  @override
+  String get pairingCancel => 'Anuluj parowanie';
+
+  @override
+  String get pairingCancelFailed =>
+      'Nie udało się anulować. Parowanie może nadal trwać.';
+
+  @override
+  String get pairingAgain => 'Zacznij od nowa';
+
+  @override
+  String get pairingErrorCode =>
+      'Kod jest błędny, wygasł lub został już użyty.';
+
+  @override
+  String get pairingErrorTooMany =>
+      'Zbyt wiele prób. Spróbuj ponownie za kilkanaście minut.';
+
+  @override
+  String get pairingErrorNotLinked =>
+      'Ta instalacja GI Home nie jest połączona z GI Cloud, więc nie może parować urządzeń.';
+
+  @override
+  String get pairingErrorCloud =>
+      'GI Home nie może teraz połączyć się z GI Cloud. Sprawdź internet w domu i wyślij kod ponownie.';
+
+  @override
+  String get pairingErrorElsewhere =>
+      'To urządzenie jest sparowane z innym domem. Najpierw je tam rozparuj.';
+
+  @override
+  String get pairingErrorType =>
+      'Ta wersja GI Home nie obsługuje tego typu urządzenia.';
+
+  @override
+  String get pairingErrorRoom =>
+      'Pomieszczenie nie należy do tego domu. Wybierz inne i pobierz nowy kod na urządzeniu.';
+
+  @override
+  String get pairingErrorName => 'Podaj nazwę urządzenia (do 80 znaków).';
+
+  @override
+  String get pairingErrorForbidden =>
+      'Nie masz uprawnień do dodawania urządzeń w tym domu.';
+
+  @override
+  String get pairingErrorCoreTooOld =>
+      'Ten GI Home nie obsługuje parowania kodem. Zaktualizuj go.';
+
+  @override
+  String get pairingErrorUnreachable =>
+      'Nie można połączyć się z GI Home. Kod nie został wysłany.';
+
+  @override
+  String get pairingErrorUnknown =>
+      'Nie przyszła odpowiedź i nie wiadomo, czy kod został przyjęty. Możesz wysłać ten sam kod ponownie: nie utworzy to drugiego parowania.';
+
+  @override
+  String get pairingErrorOtherHome =>
+      'Ten kod jest już parowany z innym Twoim domem. Przełącz się na tamten dom, aby dokończyć lub anulować.';
+
+  @override
+  String get pairingErrorGeneric =>
+      'Parowanie nie powiodło się. Spróbuj ponownie z nowym kodem.';
+
+  @override
+  String get pairingEndExpired =>
+      'Kod wygasł lub sesja parowania już nie istnieje. Pobierz nowy kod na urządzeniu.';
+
+  @override
+  String get pairingEndRefused =>
+      'Parowanie odrzucono lub przerwano na urządzeniu.';
+
+  @override
+  String get pairingEndCancelled => 'Parowanie anulowano.';
+
+  @override
+  String get pairingEndGone =>
+      'Nie można już śledzić tego parowania. Sprawdź listę urządzeń.';
+
+  @override
+  String get deviceAwaitingFirstReport =>
+      'Urządzenie jest dodane i czekamy na jego pierwsze dane. Odczyty pojawią się, gdy się połączy.';
+
+  @override
+  String get unpairAction => 'Rozparuj urządzenie';
+
+  @override
+  String get unpairSubtitle => 'Odbiera urządzeniu dostęp do tego domu';
+
+  @override
+  String unpairConfirmTitle(String device) {
+    return 'Rozparować urządzenie $device?';
+  }
+
+  @override
+  String get unpairConfirmBody =>
+      '• Dane dostępu urządzenia zostaną unieważnione od razu i przestanie ono łączyć się z tym domem.\n• Wpis urządzenia i jego historia zostają; urządzenie będzie widoczne jako offline.\n• Ten sam sprzęt można potem sparować ponownie, także z innym domem. Powstanie wtedy nowy wpis.\n• Na samym urządzeniu trzeba je rozparować osobno, na jego ekranie.\n\nTej operacji nie można cofnąć z aplikacji.';
+
+  @override
+  String get unpairDone =>
+      'Urządzenie rozparowane. Rozparuj je też na jego ekranie.';
+
+  @override
+  String get unpairDoneCloudPending =>
+      'Urządzenie rozparowano w domu, ale GI Cloud nie potwierdził unieważnienia jego tożsamości. Rozparuj je na jego ekranie.';
+
+  @override
+  String get unpairUnknown =>
+      'Nie wiadomo, czy urządzenie zostało rozparowane. Sprawdź jego stan, zanim spróbujesz ponownie.';
 }

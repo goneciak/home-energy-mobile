@@ -158,6 +158,10 @@ testów kontraktowych na tym commicie nie uruchomiono.
 - Dostęp: lokalnie najpierw; zapas przez Relay nie jest zaimplementowany
   ([ADR 0024](decisions/0024-local-first-lan-relay-fallback.md)).
 - Powiadomień o alarmach (push, historia) aplikacja nie ma.
+- Parowanie kodem i rozparowanie korzystają z tras `device-pairing`. Core bez
+  tych tras odpowiada `HTTP_404`, co aplikacja odróżnia od błędnego kodu
+  (`PAIRING_CODE_INVALID`) i prosi o aktualizację GI Home. Fixture'y są
+  napisane ręcznie z kodu backendu; testy kontraktowe tych tras nie istnieją.
 
 ## Zdarzenia urządzeń i członkowie domu
 

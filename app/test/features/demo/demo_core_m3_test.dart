@@ -443,6 +443,7 @@ void main() {
       'homeId': DemoCore.demoHomeId,
       'userId': 'demo-member',
       'deviceId': boilerId,
+      'pairingId': '5a1f0000-0000-4000-8000-0000000000a1',
     };
     for (final endpoint in GiEndpoints.all) {
       final fresh = DemoCore.fromJsonString(demoFixtures(), now: () => now);

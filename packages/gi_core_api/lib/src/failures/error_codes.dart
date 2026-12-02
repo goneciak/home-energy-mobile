@@ -103,6 +103,37 @@ abstract final class GiErrorCodes {
 
   /// 404: the invitation is invalid, expired or addressed to another account.
   static const inviteInvalid = 'INVITE_INVALID';
+
+  /// 404: the pairing code is wrong, expired or already used.
+  static const pairingCodeInvalid = 'PAIRING_CODE_INVALID';
+
+  /// 429: too many wrong codes.
+  static const pairingTooManyAttempts = 'PAIRING_TOO_MANY_ATTEMPTS';
+
+  /// 409: this GI Home is not linked to GI Cloud.
+  static const pairingApplianceNotLinked = 'PAIRING_APPLIANCE_NOT_LINKED';
+
+  /// 502: GI Cloud cannot be reached from this GI Home.
+  static const pairingCloudUnreachable = 'PAIRING_CLOUD_UNREACHABLE';
+
+  /// 502: GI Cloud refused for another reason.
+  static const pairingFailed = 'PAIRING_FAILED';
+
+  /// 409: the device is paired with another home.
+  static const pairingDeviceAlreadyRegistered =
+      'PAIRING_DEVICE_ALREADY_REGISTERED';
+
+  /// 422: this GI Core does not pair this type of device.
+  static const pairingDeviceTypeUnsupported = 'PAIRING_DEVICE_TYPE_UNSUPPORTED';
+
+  /// 422: the room is not part of the home.
+  static const pairingRoomInvalid = 'PAIRING_ROOM_INVALID';
+
+  /// 422: the device name is not accepted.
+  static const pairingNameInvalid = 'PAIRING_NAME_INVALID';
+
+  /// 404: no such pairing, or no access to its home.
+  static const pairingNotFound = 'PAIRING_NOT_FOUND';
 }
 
 /// Home-access classification of an [ApiFailure].

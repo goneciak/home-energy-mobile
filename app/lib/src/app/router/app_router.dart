@@ -33,6 +33,7 @@ import 'package:gi_home/src/features/homes/domain/home_context.dart';
 import 'package:gi_home/src/features/homes/presentation/home_bound.dart';
 import 'package:gi_home/src/features/homes/presentation/home_gate_screens.dart';
 import 'package:gi_home/src/features/homes/presentation/homes_manage_screen.dart';
+import 'package:gi_home/src/features/pairing/presentation/add_device_screen.dart';
 import 'package:gi_home/src/features/rooms/presentation/rooms_screen.dart';
 import 'package:gi_home/src/features/schedules/presentation/schedule_editor_screen.dart';
 import 'package:gi_home/src/features/schedules/presentation/schedules_screen.dart';
@@ -139,6 +140,19 @@ GoRouter goRouter(Ref ref) {
                 path: AppRoutes.home,
                 builder: (context, state) => const HomeScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'add-device',
+                    // Without homes there is no pairing, not even by link.
+                    redirect: (context, state) =>
+                        ref.read(homeContextProvider).support ==
+                            HomeSupport.unsupported
+                        ? AppRoutes.home
+                        : null,
+                    builder: (context, state) => const HomeBound(
+                      leaveTo: AppRoutes.home,
+                      child: AddDeviceScreen(),
+                    ),
+                  ),
                   GoRoute(
                     path: 'weather',
                     builder: (context, state) => const HomeBound(

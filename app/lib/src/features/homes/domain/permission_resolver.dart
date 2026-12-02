@@ -37,6 +37,8 @@ enum HomeOperation {
   deleteAutomation(GiEndpoints.automationsDelete, HomePermission.manageDevices),
 
   renameHome(GiEndpoints.homeRename, HomePermission.adminHome),
+  pairDevice(GiEndpoints.devicePairingClaim, HomePermission.manageDevices),
+  unpairDevice(GiEndpoints.deviceUnpair, HomePermission.manageDevices),
 
   /// Moving a device to another home: asked once for the home of the device
   /// and once for the target.

@@ -14,6 +14,7 @@ import 'contract/edge_contract_test.dart' as edge;
 import 'contract/environment_history_contract_test.dart' as environment_history;
 import 'contract/homes_contract_test.dart' as homes;
 import 'contract/management_contract_test.dart' as management;
+import 'contract/pairing_contract_test.dart' as pairing;
 import 'contract/schedules_contract_test.dart' as schedules;
 import 'contract/session_rotation_contract_test.dart' as session_rotation;
 import 'contract/support/live_coverage.dart';
@@ -33,6 +34,7 @@ final Map<String, List<Endpoint>> liveCoverageByFile = {
   'environment_history_contract_test.dart': environment_history.liveCoverage,
   'homes_contract_test.dart': homes.liveCoverage,
   'management_contract_test.dart': management.liveCoverage,
+  'pairing_contract_test.dart': pairing.liveCoverage,
   'schedules_contract_test.dart': schedules.liveCoverage,
   'session_rotation_contract_test.dart': session_rotation.liveCoverage,
 };

@@ -72,6 +72,7 @@ void main() {
       expect(declaring(HomeScope.body), {
         GiEndpoints.roomsCreate,
         GiEndpoints.deviceHomeAssign,
+        GiEndpoints.devicePairingClaim,
       });
       expect(GiEndpoints.homesList.allows(UserRole.user), isTrue);
       expect(GiEndpoints.homesList.allows(UserRole.service), isTrue);

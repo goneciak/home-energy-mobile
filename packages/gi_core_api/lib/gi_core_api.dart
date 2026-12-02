@@ -45,6 +45,7 @@ export 'src/models/device_commands.dart';
 export 'src/models/device_detail.dart';
 export 'src/models/device_events.dart';
 export 'src/models/device_list_item.dart';
+export 'src/models/device_pairing.dart';
 export 'src/models/entity_value.dart';
 export 'src/models/enums.dart';
 export 'src/models/environment_models.dart';

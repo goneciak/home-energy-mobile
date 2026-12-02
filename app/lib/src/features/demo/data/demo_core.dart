@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/features/demo/data/demo_homes.dart';
+import 'package:gi_home/src/features/demo/data/demo_pairing.dart';
 import 'package:gi_home/src/features/demo/data/demo_series.dart';
 
 /// A response of [DemoCore]: status and JSON body (`null` for 204).
@@ -42,6 +43,10 @@ typedef DemoReply = ({int status, Object? body});
 /// refreshed with every heartbeat (so they stay current) and drift a little
 /// with the clock, and `GET /devices/:id/boiler/config` answers what that
 /// device would confirm. Nothing about it can be written.
+///
+/// Any complete pairing code but [DemoPairings.wrongCode] pairs a simulated
+/// GI Boiler, which confirms by itself a few seconds later ([DemoPairings]);
+/// unpairing works on any device of a home the user owns.
 ///
 /// Sessions use the mobile session mode: login and refresh answer the
 /// refresh token in the body and rotate it.
@@ -256,6 +261,22 @@ final class DemoCore {
         _demoHomes.accept(body),
         path,
       ),
+      ('POST', ['device-pairing']) => _ownerOnly(
+        path,
+        () => _claimPairing(body, path),
+      ),
+      ('GET', ['device-pairing', final id]) => _ownerOnly(
+        path,
+        () => _pairing(id, path, cancel: false),
+      ),
+      ('DELETE', ['device-pairing', final id]) => _ownerOnly(
+        path,
+        () => _pairing(id, path, cancel: true),
+      ),
+      ('POST', ['device-pairing', 'devices', final id, 'unpair']) => _ownerOnly(
+        path,
+        () => _writing(id, path, _unpair),
+      ),
       ('GET', ['rooms']) => _ok(_ofHome(_rooms(), query)),
       ('POST', ['rooms']) => _ownerOnly(path, () => _createRoom(body, path)),
       ('PATCH', ['rooms', final id]) => _ownerOnly(
@@ -449,6 +470,134 @@ final class DemoCore {
       'limit': 100,
       'total': items.length,
       'totalPages': items.isEmpty ? 0 : 1,
+    });
+  }
+
+  final _pairings = DemoPairings();
+
+  /// Devices that were unpaired: they report nothing any more.
+  final _unpaired = <String>{};
+
+  DemoReply _claimPairing(Object? body, String path) {
+    if (body case {
+      'code': final String code,
+      'name': final String name,
+      'homeId': final String homeId,
+    }) {
+      final denied = _demoHomes.move(homeId, homeId);
+      if (denied.code != null) {
+        return _error(
+          denied.status,
+          denied.status == 404 ? 'HOME_NOT_FOUND' : denied.code!,
+          path,
+        );
+      }
+      if (code == DemoPairings.wrongCode || !isPairingCodeComplete(code)) {
+        return _error(404, 'PAIRING_CODE_INVALID', path);
+      }
+      final existing = _pairings.byCode(code);
+      if (existing != null) {
+        return existing.isOpen
+            ? (status: 201, body: existing.view())
+            : _error(404, 'PAIRING_CODE_INVALID', path);
+      }
+      final roomId = body['roomId'] as String?;
+      if (roomId != null && _room(roomId)?['homeId'] != homeId) {
+        return _error(422, 'PAIRING_ROOM_INVALID', path);
+      }
+      final pairing = DemoPairing(
+        _uuid(),
+        code,
+        homeId,
+        name.trim(),
+        roomId,
+        _now().toUtc(),
+      );
+      _pairings.add(pairing);
+      return (status: 201, body: pairing.view());
+    }
+    return _error(400, 'VALIDATION_FAILED', path);
+  }
+
+  DemoReply _pairing(String id, String path, {required bool cancel}) {
+    final pairing = _pairings.byId(id);
+    if (pairing == null) return _error(404, 'PAIRING_NOT_FOUND', path);
+    _pairings.advance(pairing, _now().toUtc(), _addPaired);
+    if (cancel && pairing.isOpen) {
+      pairing
+        ..state = 'CANCELLED'
+        ..failureCode = 'CANCELLED_BY_OWNER';
+    }
+    return _ok(pairing.view());
+  }
+
+  /// The device a finished pairing adds: no entities and no report yet, and
+  /// the demo never makes one up for it.
+  String _addPaired(DemoPairing pairing) {
+    final id = _uuid();
+    final now = _now().toUtc();
+    _devices.add({
+      'id': id,
+      'name': pairing.name,
+      'description': null,
+      'serialNumber': 'DEMO-$id',
+      'manufacturer': 'GI Home',
+      'model': 'GI Boiler',
+      'firmwareVersion': null,
+      'status': 'unknown',
+      'type': 'GENERIC',
+      'roomId': pairing.roomId,
+      'homeId': pairing.homeId,
+      'createdAt': _iso(now),
+      'updatedAt': _iso(now),
+      'lastSeenAt': null,
+      'enabled': true,
+      'communicationMode': 'GI_EDGE_V1',
+      'lastConnectionError': null,
+      'lastConnectionAttemptAt': null,
+      'lastKnownIp': null,
+      'hostname': null,
+      'mac': null,
+      'heatingRelayEntityId': null,
+      'controlTemperatureEntityId': null,
+      'pumpRelayEntityId': null,
+      'pumpComparisonEntityId': null,
+      'inverterIntegrationMode': 'DISABLED',
+      'inverterVendorProfileId': null,
+      'heatingSuspended': false,
+      'fallbackThresholdMs': 120000,
+      'boilerEstimateWindowMinutes': 10,
+      'localControlTemperatureSource': 'SUPPLY',
+      'dryRun': false,
+      'capabilities': <Object?>[],
+      'connectivityState': 'UNKNOWN',
+      'diagnostics': null,
+      'controlStrategy': null,
+      'baseControlStrategy': null,
+      'configurationVersion': 1,
+      'pvHeatingConfig': null,
+      'pvProductionEntityId': null,
+      'pvConsumptionEntityId': null,
+      'pvBoostActive': false,
+      'entities': <Object?>[],
+    });
+    return id;
+  }
+
+  DemoReply _unpair(Map<String, Object?> device) {
+    final id = device['id']! as String;
+    _unpaired.add(id);
+    _pendingHeartbeat.remove(id);
+    device
+      ..['serialNumber'] = null
+      ..['status'] = 'offline'
+      ..['connectivityState'] = 'OFFLINE'
+      ..['communicationMode'] = 'LEGACY_ESPHOME'
+      ..['updatedAt'] = _iso(_now().toUtc());
+    return _ok({
+      'deviceId': id,
+      'unpaired': true,
+      'cloudIdentityRevoked': true,
     });
   }
 
@@ -1190,12 +1339,13 @@ final class DemoCore {
     final now = _now().toUtc();
     for (final device in _devices) {
       final id = device['id']! as String;
+      final last = _lastHeartbeat[id];
+      if (last == null || _unpaired.contains(id)) continue;
       final due = _pendingHeartbeat[id];
       if (due != null && !now.isBefore(due)) {
         _pendingHeartbeat.remove(id);
         _heartbeat(device, due);
-      } else if (due == null &&
-          now.difference(_lastHeartbeat[id]!) >= heartbeatInterval) {
+      } else if (due == null && now.difference(last) >= heartbeatInterval) {
         _heartbeat(device, now);
       }
     }

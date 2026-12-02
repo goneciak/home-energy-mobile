@@ -1,0 +1,8 @@
+{
+  "statusCode": 404,
+  "code": "HTTP_404",
+  "message": "Cannot GET /api/v1/device-pairing/5a1f0000-0000-4000-8000-0000000000a1",
+  "path": "/api/v1/device-pairing/5a1f0000-0000-4000-8000-0000000000a1",
+  "requestId": "e82b45e2-3338-47a7-8113-bf1b81112bc1",
+  "timestamp": "2026-12-02T10:00:00.000Z"
+}

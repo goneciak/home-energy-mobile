@@ -25,6 +25,8 @@ const Set<HomeOperation> _manage = {
   HomeOperation.editRoom,
   HomeOperation.setAutomationEnabled,
   HomeOperation.deleteAutomation,
+  HomeOperation.pairDevice,
+  HomeOperation.unpairDevice,
 };
 
 /// Operations of the members of a home: any instance role, but only an owner

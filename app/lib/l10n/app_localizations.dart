@@ -6364,6 +6364,336 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Nie masz już dostępu do tego domu.'**
   String get homesHomeGone;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dodaj urządzenie'**
+  String get pairingTitle;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Sparuj urządzenie GI Home kodem z jego ekranu'**
+  String get pairingSubtitle;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Parowanie w toku'**
+  String get pairingOpenTitle;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Otwórz, aby zobaczyć, na czym stoi'**
+  String get pairingOpenSubtitle;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Urządzenie sparowane'**
+  String get pairingDoneTitle;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Otwórz, aby zobaczyć nowe urządzenie'**
+  String get pairingDoneSubtitle;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Parowanie zakończone'**
+  String get pairingEndedTitle;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Otwórz, aby zobaczyć powód'**
+  String get pairingEndedSubtitle;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Na urządzeniu wybierz Menu → System → Sparuj z GI Home i przepisz kod z jego ekranu.'**
+  String get pairingIntro;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Tryb demo: działa dowolny pełny kod poza 0000-0000. Potwierdzenie na urządzeniu jest symulowane po kilku sekundach.'**
+  String get pairingDemoHint;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dom: {home}'**
+  String pairingHomeLabel(String home);
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Urządzenie trafi do wybranego teraz domu. Inny dom wybierzesz na ekranie Dom.'**
+  String get pairingHomeHint;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kod parowania'**
+  String get pairingCodeLabel;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'8 znaków, np. XXXX-XXXX. Litery O, I, L są czytane jako 0, 1, 1.'**
+  String get pairingCodeHint;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nazwa urządzenia'**
+  String get pairingNameLabel;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pomieszczenie (opcjonalnie)'**
+  String get pairingRoomLabel;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Bez pomieszczenia'**
+  String get pairingNoRoom;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Sparuj urządzenie'**
+  String get pairingSubmit;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wysyłanie…'**
+  String get pairingSubmitting;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Potwierdź na urządzeniu'**
+  String get pairingConfirmTitle;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Sprawdź, czy urządzenie pokazuje dom „{home}”, i przytrzymaj na nim przycisk Potwierdź przez około 2 sekundy. Tego nie da się zrobić z telefonu.'**
+  String pairingConfirmBody(String home);
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Potwierdzono, kończymy'**
+  String get pairingFinishingTitle;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'GI Home zapisuje urządzenie i przekazuje mu dane dostępu. Zostaw urządzenie włączone.'**
+  String get pairingFinishingBody;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kod z urządzenia jest ważny 10 minut. Po tym czasie wygeneruj nowy.'**
+  String get pairingExpiryNote;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Możesz przejść na inny ekran. Parowanie postępuje tylko wtedy, gdy GI Home jest otwarta i wybrany jest ten dom.'**
+  String get pairingKeepOpenNote;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się sprawdzić stanu. Próbujemy dalej.'**
+  String get pairingPollFailed;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Anuluj parowanie'**
+  String get pairingCancel;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się anulować. Parowanie może nadal trwać.'**
+  String get pairingCancelFailed;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zacznij od nowa'**
+  String get pairingAgain;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kod jest błędny, wygasł lub został już użyty.'**
+  String get pairingErrorCode;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zbyt wiele prób. Spróbuj ponownie za kilkanaście minut.'**
+  String get pairingErrorTooMany;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ta instalacja GI Home nie jest połączona z GI Cloud, więc nie może parować urządzeń.'**
+  String get pairingErrorNotLinked;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'GI Home nie może teraz połączyć się z GI Cloud. Sprawdź internet w domu i wyślij kod ponownie.'**
+  String get pairingErrorCloud;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'To urządzenie jest sparowane z innym domem. Najpierw je tam rozparuj.'**
+  String get pairingErrorElsewhere;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ta wersja GI Home nie obsługuje tego typu urządzenia.'**
+  String get pairingErrorType;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pomieszczenie nie należy do tego domu. Wybierz inne i pobierz nowy kod na urządzeniu.'**
+  String get pairingErrorRoom;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Podaj nazwę urządzenia (do 80 znaków).'**
+  String get pairingErrorName;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie masz uprawnień do dodawania urządzeń w tym domu.'**
+  String get pairingErrorForbidden;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ten GI Home nie obsługuje parowania kodem. Zaktualizuj go.'**
+  String get pairingErrorCoreTooOld;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie można połączyć się z GI Home. Kod nie został wysłany.'**
+  String get pairingErrorUnreachable;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie przyszła odpowiedź i nie wiadomo, czy kod został przyjęty. Możesz wysłać ten sam kod ponownie: nie utworzy to drugiego parowania.'**
+  String get pairingErrorUnknown;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ten kod jest już parowany z innym Twoim domem. Przełącz się na tamten dom, aby dokończyć lub anulować.'**
+  String get pairingErrorOtherHome;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Parowanie nie powiodło się. Spróbuj ponownie z nowym kodem.'**
+  String get pairingErrorGeneric;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kod wygasł lub sesja parowania już nie istnieje. Pobierz nowy kod na urządzeniu.'**
+  String get pairingEndExpired;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Parowanie odrzucono lub przerwano na urządzeniu.'**
+  String get pairingEndRefused;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Parowanie anulowano.'**
+  String get pairingEndCancelled;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie można już śledzić tego parowania. Sprawdź listę urządzeń.'**
+  String get pairingEndGone;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Urządzenie jest dodane i czekamy na jego pierwsze dane. Odczyty pojawią się, gdy się połączy.'**
+  String get deviceAwaitingFirstReport;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Rozparuj urządzenie'**
+  String get unpairAction;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Odbiera urządzeniu dostęp do tego domu'**
+  String get unpairSubtitle;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Rozparować urządzenie {device}?'**
+  String unpairConfirmTitle(String device);
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'• Dane dostępu urządzenia zostaną unieważnione od razu i przestanie ono łączyć się z tym domem.\n• Wpis urządzenia i jego historia zostają; urządzenie będzie widoczne jako offline.\n• Ten sam sprzęt można potem sparować ponownie, także z innym domem. Powstanie wtedy nowy wpis.\n• Na samym urządzeniu trzeba je rozparować osobno, na jego ekranie.\n\nTej operacji nie można cofnąć z aplikacji.'**
+  String get unpairConfirmBody;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Urządzenie rozparowane. Rozparuj je też na jego ekranie.'**
+  String get unpairDone;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Urządzenie rozparowano w domu, ale GI Cloud nie potwierdził unieważnienia jego tożsamości. Rozparuj je na jego ekranie.'**
+  String get unpairDoneCloudPending;
+
+  /// Pairing a device by code and unpairing it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie wiadomo, czy urządzenie zostało rozparowane. Sprawdź jego stan, zanim spróbujesz ponownie.'**
+  String get unpairUnknown;
 }
 
 class _AppLocalizationsDelegate

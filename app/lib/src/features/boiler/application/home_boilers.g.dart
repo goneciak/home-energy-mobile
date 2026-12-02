@@ -143,4 +143,4 @@ final class HomeBoilersProvider
   }
 }
 
-String _$homeBoilersHash() => r'6becfa5f048b42fd440eba31916506aad6b0fd81';
+String _$homeBoilersHash() => r'5b1a0488f7c100ffe20ca8a80f86386e2fe82a60';

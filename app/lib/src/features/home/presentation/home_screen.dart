@@ -31,6 +31,7 @@ import 'package:gi_home/src/features/home/presentation/widgets/heating_card.dart
 import 'package:gi_home/src/features/homes/application/home_context_notifier.dart';
 import 'package:gi_home/src/features/homes/application/permission_providers.dart';
 import 'package:gi_home/src/features/homes/presentation/home_picker.dart';
+import 'package:gi_home/src/features/pairing/presentation/add_device_entry.dart';
 import 'package:gi_home/src/features/rooms/application/room_actions.dart';
 import 'package:gi_home/src/features/rooms/presentation/room_form_dialog.dart';
 import 'package:go_router/go_router.dart';
@@ -188,12 +189,21 @@ class _Dashboard extends StatelessWidget {
             ),
           ),
         ],
+        const AddDeviceEntry(
+          key: ValueKey('home-pairing-open'),
+          shown: AddDeviceEntryShown.onlyOpen,
+        ),
         const HomeBoilerTiles(),
         if (data.value.isEmpty)
           EmptyState(
             icon: Icons.devices_other,
             title: l10n.homeEmptyTitle,
             body: l10n.homeEmptyBody,
+          ),
+        if (data.value.isEmpty)
+          const AddDeviceEntry(
+            key: ValueKey('home-add-device-empty'),
+            shown: AddDeviceEntryShown.onlyIdle,
           ),
         if (roomsFailed && data.value.isNotEmpty) ...[
           gap,
@@ -233,6 +243,11 @@ class _Dashboard extends StatelessWidget {
             ),
         ],
         gap,
+        if (data.value.isNotEmpty)
+          const AddDeviceEntry(
+            key: ValueKey('home-add-device'),
+            shown: AddDeviceEntryShown.onlyIdle,
+          ),
         ListTile(
           key: const ValueKey('home-weather'),
           leading: const Icon(Icons.wb_cloudy_outlined),

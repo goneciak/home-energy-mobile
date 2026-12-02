@@ -507,6 +507,58 @@ abstract final class GiEndpoints {
     addedIn: '0690b4f',
   );
 
+  /// `POST /device-pairing` with `{code, name, homeId, roomId?}`: 201 with
+  /// the pairing. The same code sent again for the same GI Core answers the
+  /// same pairing.
+  static const devicePairingClaim = Endpoint(
+    id: 'DevicePairingController_claim',
+    method: HttpMethod.post,
+    path: '/device-pairing',
+    roles: {UserRole.owner, UserRole.admin},
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'pairing',
+    homeScope: HomeScope.body,
+    addedIn: '8644a96',
+  );
+
+  /// `GET /device-pairing/:id`. Asking also advances the pairing on GI Core.
+  static const devicePairingStatus = Endpoint(
+    id: 'DevicePairingController_status',
+    method: HttpMethod.get,
+    path: '/device-pairing/{pairingId}',
+    roles: {UserRole.owner, UserRole.admin},
+    timeout: TimeoutClass.read,
+    milestone: Milestone.m4,
+    feature: 'pairing',
+    addedIn: '8644a96',
+  );
+
+  /// `DELETE /device-pairing/:id`: 200 with the pairing as it ended.
+  static const devicePairingCancel = Endpoint(
+    id: 'DevicePairingController_cancel',
+    method: HttpMethod.delete,
+    path: '/device-pairing/{pairingId}',
+    roles: {UserRole.owner, UserRole.admin},
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'pairing',
+    addedIn: '8644a96',
+  );
+
+  /// `POST /device-pairing/devices/:deviceId/unpair`: revokes the device's
+  /// credentials and releases its serial number.
+  static const deviceUnpair = Endpoint(
+    id: 'DevicePairingController_unpair',
+    method: HttpMethod.post,
+    path: '/device-pairing/devices/{deviceId}/unpair',
+    roles: {UserRole.owner, UserRole.admin},
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'pairing',
+    addedIn: '8644a96',
+  );
+
   /// `GET /devices/:deviceId/entities/:entityId/history?from=&to=&limit=`.
   static const entityHistory = Endpoint(
     id: 'HistoryController_getEntityHistory',
@@ -632,6 +684,10 @@ abstract final class GiEndpoints {
     memberRemove,
     homeRename,
     deviceHomeAssign,
+    devicePairingClaim,
+    devicePairingStatus,
+    devicePairingCancel,
+    deviceUnpair,
     entityHistory,
     authSessionsList,
     authSessionRevoke,
