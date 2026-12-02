@@ -13,10 +13,8 @@ void main() {
   const profileId = 'abc123';
   const key = 'p/abc123/rt';
   const accessKey = 'p/abc123/at';
-  final cookie = RefreshCookie(
-    name: 'gi_refresh_token',
+  final cookie = RefreshCredential(
     value: '11111111-1111-4111-8111-111111111111.${'A' * 43}',
-    path: '/api/v1/auth/refresh',
     obtainedAt: DateTime.utc(2026, 11, 17, 22),
     absoluteExpiry: DateTime.utc(2026, 12, 17, 22),
     generation: 3,
@@ -53,7 +51,7 @@ void main() {
             ).captured.single
             as String;
     expect(
-      RefreshCookie.fromJson(jsonDecode(stored) as Map<String, dynamic>),
+      RefreshCredential.fromJson(jsonDecode(stored) as Map<String, dynamic>),
       cookie,
     );
   });
@@ -65,7 +63,7 @@ void main() {
     final result = await vault.read();
 
     expect(result, isA<VaultPresent>());
-    expect((result as VaultPresent).cookie, cookie);
+    expect((result as VaultPresent).credential, cookie);
   });
 
   test('read reports absent when nothing is stored', () async {

@@ -458,6 +458,12 @@ abstract class AppLocalizations {
   /// **'GI Home nie przekazał danych sesji. Spróbuj zalogować się ponownie.'**
   String get errorRefreshCookieMissing;
 
+  /// No description provided for @errorSessionRenewedNotRepeated.
+  ///
+  /// In pl, this message translates to:
+  /// **'Sesja została odnowiona, ale ta czynność nie została wykonana. Sprawdź bieżący stan i w razie potrzeby powtórz ją.'**
+  String get errorSessionRenewedNotRepeated;
+
   /// No description provided for @errorVaultUnavailable.
   ///
   /// In pl, this message translates to:
@@ -703,6 +709,12 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Sesja wygasła lub została zakończona na innym urządzeniu (np. limit 10 zalogowanych urządzeń).'**
   String get sessionLostRevoked;
+
+  /// No description provided for @sessionLostReused.
+  ///
+  /// In pl, this message translates to:
+  /// **'Sesja została zakończona ze względów bezpieczeństwa, ponieważ jej dane logowania zostały użyte dwukrotnie, na przykład po przerwanym połączeniu. Zaloguj się ponownie.'**
+  String get sessionLostReused;
 
   /// No description provided for @sessionLostExpired.
   ///
@@ -1085,7 +1097,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeNoRoom.
   ///
   /// In pl, this message translates to:
-  /// **'Bez pokoju'**
+  /// **'Nieprzypisane'**
   String get homeNoRoom;
 
   /// No description provided for @homeEmptyTitle.
@@ -1517,7 +1529,7 @@ abstract class AppLocalizations {
   /// No description provided for @roomsUnavailableBanner.
   ///
   /// In pl, this message translates to:
-  /// **'Nie udało się pobrać pokoi – urządzenia pokazujemy razem.'**
+  /// **'Nie udało się pobrać pomieszczeń – urządzenia pokazujemy razem.'**
   String get roomsUnavailableBanner;
 
   /// No description provided for @deviceInfoSection.
@@ -1565,7 +1577,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceRoom.
   ///
   /// In pl, this message translates to:
-  /// **'Pokój'**
+  /// **'Pomieszczenie'**
   String get deviceRoom;
 
   /// No description provided for @deviceFaults.
@@ -4243,6 +4255,1930 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Zamknij'**
   String get connectHelpClose;
+
+  /// No description provided for @automationsTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Automatyzacje'**
+  String get automationsTitle;
+
+  /// No description provided for @automationsSubtitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Reguły reagujące na dane z podłączonych urządzeń.'**
+  String get automationsSubtitle;
+
+  /// No description provided for @automationsEmpty.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie skonfigurowano jeszcze żadnych automatyzacji. Reguły tworzy się w panelu webowym.'**
+  String get automationsEmpty;
+
+  /// No description provided for @automationsLoadError.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się wczytać automatyzacji.'**
+  String get automationsLoadError;
+
+  /// No description provided for @automationsNoAccess.
+  ///
+  /// In pl, this message translates to:
+  /// **'Automatyzacjami zarządzają tylko właściciel i administrator.'**
+  String get automationsNoAccess;
+
+  /// No description provided for @automationsEnabledBadge.
+  ///
+  /// In pl, this message translates to:
+  /// **'Włączona'**
+  String get automationsEnabledBadge;
+
+  /// No description provided for @automationsDisabledBadge.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wyłączona'**
+  String get automationsDisabledBadge;
+
+  /// No description provided for @automationsSwitchLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Automatyzacja {name}, {state}'**
+  String automationsSwitchLabel(String name, String state);
+
+  /// No description provided for @automationsStateOn.
+  ///
+  /// In pl, this message translates to:
+  /// **'włączona'**
+  String get automationsStateOn;
+
+  /// No description provided for @automationsStateOff.
+  ///
+  /// In pl, this message translates to:
+  /// **'wyłączona'**
+  String get automationsStateOff;
+
+  /// No description provided for @automationsSwitchPending.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zapisywanie zmiany…'**
+  String get automationsSwitchPending;
+
+  /// No description provided for @automationsLastRun.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ostatnie uruchomienie: {when}'**
+  String automationsLastRun(String when);
+
+  /// No description provided for @automationsNotRunYet.
+  ///
+  /// In pl, this message translates to:
+  /// **'Jeszcze nie uruchomiono'**
+  String get automationsNotRunYet;
+
+  /// No description provided for @automationsNeedsAttention.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wymaga uwagi: {reason}'**
+  String automationsNeedsAttention(String reason);
+
+  /// No description provided for @automationsErrorCode.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kod: {code}'**
+  String automationsErrorCode(String code);
+
+  /// No description provided for @automationsErrorHeatingSuspended.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ogrzewanie jest wstrzymane, włączenie zostało zablokowane.'**
+  String get automationsErrorHeatingSuspended;
+
+  /// No description provided for @automationsErrorEntityNotFound.
+  ///
+  /// In pl, this message translates to:
+  /// **'Reguła odwołuje się do elementu, którego nie ma na urządzeniu.'**
+  String get automationsErrorEntityNotFound;
+
+  /// No description provided for @automationsErrorExecutionFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się wykonać akcji reguły.'**
+  String get automationsErrorExecutionFailed;
+
+  /// No description provided for @automationsErrorDevice.
+  ///
+  /// In pl, this message translates to:
+  /// **'Urządzenie nie przyjęło polecenia lub nie odpowiedziało.'**
+  String get automationsErrorDevice;
+
+  /// No description provided for @automationsErrorOther.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ostatnie uruchomienie zakończyło się błędem.'**
+  String get automationsErrorOther;
+
+  /// No description provided for @automationsHistory.
+  ///
+  /// In pl, this message translates to:
+  /// **'Historia wykonań'**
+  String get automationsHistory;
+
+  /// No description provided for @automationsNoExecutions.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie odnotowano jeszcze żadnych wykonań.'**
+  String get automationsNoExecutions;
+
+  /// No description provided for @automationsExecutionSent.
+  ///
+  /// In pl, this message translates to:
+  /// **'Polecenie wysłane'**
+  String get automationsExecutionSent;
+
+  /// No description provided for @automationsExecutionRunning.
+  ///
+  /// In pl, this message translates to:
+  /// **'W toku'**
+  String get automationsExecutionRunning;
+
+  /// No description provided for @automationsExecutionUnknown.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nieznany wynik'**
+  String get automationsExecutionUnknown;
+
+  /// No description provided for @automationsExecutionFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie wykonano: {reason}'**
+  String automationsExecutionFailed(String reason);
+
+  /// No description provided for @automationsExecutionLine.
+  ///
+  /// In pl, this message translates to:
+  /// **'{when}: {result}'**
+  String automationsExecutionLine(String when, String result);
+
+  /// No description provided for @automationsToggledOn.
+  ///
+  /// In pl, this message translates to:
+  /// **'Automatyzacja włączona'**
+  String get automationsToggledOn;
+
+  /// No description provided for @automationsToggledOff.
+  ///
+  /// In pl, this message translates to:
+  /// **'Automatyzacja wyłączona'**
+  String get automationsToggledOff;
+
+  /// No description provided for @automationsToggleError.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się zaktualizować automatyzacji'**
+  String get automationsToggleError;
+
+  /// No description provided for @automationsGone.
+  ///
+  /// In pl, this message translates to:
+  /// **'Tej automatyzacji nie ma już na urządzeniu. Lista została odświeżona.'**
+  String get automationsGone;
+
+  /// No description provided for @automationsDeleted.
+  ///
+  /// In pl, this message translates to:
+  /// **'Automatyzacja usunięta'**
+  String get automationsDeleted;
+
+  /// No description provided for @automationsDeleteError.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się usunąć automatyzacji'**
+  String get automationsDeleteError;
+
+  /// No description provided for @automationsDeleteAction.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuń'**
+  String get automationsDeleteAction;
+
+  /// No description provided for @automationsDeleteTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usunąć tę automatyzację?'**
+  String get automationsDeleteTitle;
+
+  /// No description provided for @automationsDeleteBody.
+  ///
+  /// In pl, this message translates to:
+  /// **'„{name}” zostanie trwale usunięta razem z historią wykonań i przestanie reagować na zdarzenia urządzeń. Tej operacji nie można cofnąć.'**
+  String automationsDeleteBody(String name);
+
+  /// No description provided for @automationsDeleteConfirm.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuń automatyzację'**
+  String get automationsDeleteConfirm;
+
+  /// No description provided for @automationsEnableTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Włączyć automatyzację „{name}”?'**
+  String automationsEnableTitle(String name);
+
+  /// No description provided for @automationsEnableConfirm.
+  ///
+  /// In pl, this message translates to:
+  /// **'Włącz automatyzację'**
+  String get automationsEnableConfirm;
+
+  /// No description provided for @consequenceAutomationSwitchesRelays.
+  ///
+  /// In pl, this message translates to:
+  /// **'Po włączeniu reguła sama przełącza przekaźniki, także kotła i pompy, gdy zajdą opisane w niej zdarzenia.'**
+  String get consequenceAutomationSwitchesRelays;
+
+  /// No description provided for @consequenceAutomationDryRunDiffers.
+  ///
+  /// In pl, this message translates to:
+  /// **'W trybie testowym urządzenia GI Edge przekaźniki pozostają wyłączone, ale starsze urządzenia ESPHome przełączają się naprawdę.'**
+  String get consequenceAutomationDryRunDiffers;
+
+  /// No description provided for @consequenceAutomationSuspendedBlocksOn.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wstrzymane ogrzewanie blokuje włączanie, ale nie wyłączanie.'**
+  String get consequenceAutomationSuspendedBlocksOn;
+
+  /// No description provided for @automationDescribeWhenThen.
+  ///
+  /// In pl, this message translates to:
+  /// **'Gdy {trigger}, wtedy {actions}.'**
+  String automationDescribeWhenThen(String trigger, String actions);
+
+  /// No description provided for @automationDescribeWhenIfThen.
+  ///
+  /// In pl, this message translates to:
+  /// **'Gdy {trigger}, jeśli {conditions}, wtedy {actions}.'**
+  String automationDescribeWhenIfThen(
+    String trigger,
+    String conditions,
+    String actions,
+  );
+
+  /// No description provided for @automationCustomRule.
+  ///
+  /// In pl, this message translates to:
+  /// **'Reguła niestandardowa. Jej szczegóły są w panelu webowym.'**
+  String get automationCustomRule;
+
+  /// No description provided for @automationTriggerChanged.
+  ///
+  /// In pl, this message translates to:
+  /// **'zmieni się wartość: {target}'**
+  String automationTriggerChanged(String target);
+
+  /// No description provided for @automationTriggerThreshold.
+  ///
+  /// In pl, this message translates to:
+  /// **'{target} będzie {operator} {value}'**
+  String automationTriggerThreshold(
+    String target,
+    String operator,
+    String value,
+  );
+
+  /// No description provided for @automationConditionCompare.
+  ///
+  /// In pl, this message translates to:
+  /// **'{target} jest {operator} {value}'**
+  String automationConditionCompare(
+    String target,
+    String operator,
+    String value,
+  );
+
+  /// No description provided for @automationConditionOn.
+  ///
+  /// In pl, this message translates to:
+  /// **'{target} jest włączone'**
+  String automationConditionOn(String target);
+
+  /// No description provided for @automationConditionOff.
+  ///
+  /// In pl, this message translates to:
+  /// **'{target} jest wyłączone'**
+  String automationConditionOff(String target);
+
+  /// No description provided for @automationActionOn.
+  ///
+  /// In pl, this message translates to:
+  /// **'włącz {target}'**
+  String automationActionOn(String target);
+
+  /// No description provided for @automationActionOff.
+  ///
+  /// In pl, this message translates to:
+  /// **'wyłącz {target}'**
+  String automationActionOff(String target);
+
+  /// No description provided for @automationOpGt.
+  ///
+  /// In pl, this message translates to:
+  /// **'powyżej'**
+  String get automationOpGt;
+
+  /// No description provided for @automationOpGte.
+  ///
+  /// In pl, this message translates to:
+  /// **'co najmniej'**
+  String get automationOpGte;
+
+  /// No description provided for @automationOpLt.
+  ///
+  /// In pl, this message translates to:
+  /// **'poniżej'**
+  String get automationOpLt;
+
+  /// No description provided for @automationOpLte.
+  ///
+  /// In pl, this message translates to:
+  /// **'najwyżej'**
+  String get automationOpLte;
+
+  /// No description provided for @automationOpEq.
+  ///
+  /// In pl, this message translates to:
+  /// **'równe'**
+  String get automationOpEq;
+
+  /// No description provided for @automationOpNe.
+  ///
+  /// In pl, this message translates to:
+  /// **'inne niż'**
+  String get automationOpNe;
+
+  /// No description provided for @automationTargetUnknown.
+  ///
+  /// In pl, this message translates to:
+  /// **'nieznany element'**
+  String get automationTargetUnknown;
+
+  /// No description provided for @automationRoleCirculationPump.
+  ///
+  /// In pl, this message translates to:
+  /// **'pompa obiegowa'**
+  String get automationRoleCirculationPump;
+
+  /// No description provided for @settingsAutomationsSubtitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Włączanie, wyłączanie i usuwanie reguł'**
+  String get settingsAutomationsSubtitle;
+
+  /// No description provided for @roomsTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pomieszczenia'**
+  String get roomsTitle;
+
+  /// No description provided for @settingsRoomsSubtitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nazwy pomieszczeń i przypisanie urządzeń'**
+  String get settingsRoomsSubtitle;
+
+  /// No description provided for @roomsEmptyTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Utwórz pierwsze pomieszczenie'**
+  String get roomsEmptyTitle;
+
+  /// No description provided for @roomsEmptyBody.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pomieszczenia porządkują urządzenia na ekranie głównym.'**
+  String get roomsEmptyBody;
+
+  /// No description provided for @roomsEmptyReadOnly.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie ma jeszcze żadnych pomieszczeń. Dodaje je właściciel lub administrator.'**
+  String get roomsEmptyReadOnly;
+
+  /// No description provided for @roomsLoadError.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się wczytać pomieszczeń.'**
+  String get roomsLoadError;
+
+  /// No description provided for @roomsAdd.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dodaj pomieszczenie'**
+  String get roomsAdd;
+
+  /// No description provided for @roomsEdit.
+  ///
+  /// In pl, this message translates to:
+  /// **'Edytuj {name}'**
+  String roomsEdit(String name);
+
+  /// No description provided for @roomsNoDescription.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak opisu'**
+  String get roomsNoDescription;
+
+  /// No description provided for @roomsCreateTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Utwórz pomieszczenie'**
+  String get roomsCreateTitle;
+
+  /// No description provided for @roomsEditTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Edytuj pomieszczenie'**
+  String get roomsEditTitle;
+
+  /// No description provided for @roomsNameLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nazwa pomieszczenia'**
+  String get roomsNameLabel;
+
+  /// No description provided for @roomsNameHint.
+  ///
+  /// In pl, this message translates to:
+  /// **'Własna nazwa pomieszczenia'**
+  String get roomsNameHint;
+
+  /// No description provided for @roomsDescriptionLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Opis'**
+  String get roomsDescriptionLabel;
+
+  /// No description provided for @roomsDescriptionHint.
+  ///
+  /// In pl, this message translates to:
+  /// **'Opcjonalny opis'**
+  String get roomsDescriptionHint;
+
+  /// No description provided for @roomsPresetsLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Szybki wybór nazwy'**
+  String get roomsPresetsLabel;
+
+  /// No description provided for @roomsPresetLivingRoom.
+  ///
+  /// In pl, this message translates to:
+  /// **'Salon'**
+  String get roomsPresetLivingRoom;
+
+  /// No description provided for @roomsPresetKitchen.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kuchnia'**
+  String get roomsPresetKitchen;
+
+  /// No description provided for @roomsPresetBedroom.
+  ///
+  /// In pl, this message translates to:
+  /// **'Sypialnia'**
+  String get roomsPresetBedroom;
+
+  /// No description provided for @roomsPresetBathroom.
+  ///
+  /// In pl, this message translates to:
+  /// **'Łazienka'**
+  String get roomsPresetBathroom;
+
+  /// No description provided for @roomsPresetGarage.
+  ///
+  /// In pl, this message translates to:
+  /// **'Garaż'**
+  String get roomsPresetGarage;
+
+  /// No description provided for @roomsPresetUtility.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pomieszczenie gospodarcze'**
+  String get roomsPresetUtility;
+
+  /// No description provided for @roomsNameRequired.
+  ///
+  /// In pl, this message translates to:
+  /// **'Podaj nazwę pomieszczenia'**
+  String get roomsNameRequired;
+
+  /// No description provided for @roomsNameTooLong.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nazwa może mieć najwyżej 120 znaków'**
+  String get roomsNameTooLong;
+
+  /// No description provided for @roomsDescriptionTooLong.
+  ///
+  /// In pl, this message translates to:
+  /// **'Opis może mieć najwyżej 500 znaków'**
+  String get roomsDescriptionTooLong;
+
+  /// No description provided for @roomsNameTaken.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pomieszczenie o tej nazwie już istnieje'**
+  String get roomsNameTaken;
+
+  /// No description provided for @roomsFormInvalid.
+  ///
+  /// In pl, this message translates to:
+  /// **'Serwer odrzucił te dane. Sprawdź nazwę i opis.'**
+  String get roomsFormInvalid;
+
+  /// No description provided for @roomsSave.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zapisz'**
+  String get roomsSave;
+
+  /// No description provided for @roomsAdded.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dodano: {name}'**
+  String roomsAdded(String name);
+
+  /// No description provided for @roomsUpdated.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pomieszczenie zaktualizowane'**
+  String get roomsUpdated;
+
+  /// No description provided for @roomsGone.
+  ///
+  /// In pl, this message translates to:
+  /// **'To pomieszczenie już nie istnieje. Odświeżyliśmy listę.'**
+  String get roomsGone;
+
+  /// No description provided for @roomsMoved.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmieniono pomieszczenie urządzenia'**
+  String get roomsMoved;
+
+  /// No description provided for @roomsPickerTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pomieszczenie urządzenia'**
+  String get roomsPickerTitle;
+
+  /// No description provided for @roomsPickerNone.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak pomieszczeń do wyboru.'**
+  String get roomsPickerNone;
+
+  /// No description provided for @roomsPickerSemantics.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmień pomieszczenie, teraz: {room}'**
+  String roomsPickerSemantics(String room);
+
+  /// No description provided for @roomsCreateCta.
+  ///
+  /// In pl, this message translates to:
+  /// **'Utwórz pomieszczenie'**
+  String get roomsCreateCta;
+
+  /// No description provided for @updatesTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Aktualizacje'**
+  String get updatesTitle;
+
+  /// No description provided for @updatesApplianceHeading.
+  ///
+  /// In pl, this message translates to:
+  /// **'Appliance (Core/UI)'**
+  String get updatesApplianceHeading;
+
+  /// No description provided for @updatesAvailable.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dostępna aktualizacja'**
+  String get updatesAvailable;
+
+  /// No description provided for @updatesUpToDate.
+  ///
+  /// In pl, this message translates to:
+  /// **'Aktualne'**
+  String get updatesUpToDate;
+
+  /// No description provided for @updatesUnknown.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak danych o aktualizacjach'**
+  String get updatesUnknown;
+
+  /// No description provided for @updatesUnknownBody.
+  ///
+  /// In pl, this message translates to:
+  /// **'Urządzenie nie ma skonfigurowanego sprawdzania aktualizacji albo nie sprawdziło ich jeszcze ani razu.'**
+  String get updatesUnknownBody;
+
+  /// No description provided for @updatesServiceVersions.
+  ///
+  /// In pl, this message translates to:
+  /// **'{service}: wersja {from} → {to}'**
+  String updatesServiceVersions(String service, String from, String to);
+
+  /// No description provided for @updatesServiceNewVersion.
+  ///
+  /// In pl, this message translates to:
+  /// **'{service}: nowa wersja {to}'**
+  String updatesServiceNewVersion(String service, String to);
+
+  /// No description provided for @updatesServiceNoVersion.
+  ///
+  /// In pl, this message translates to:
+  /// **'{service}: dostępna nowa wersja'**
+  String updatesServiceNoVersion(String service);
+
+  /// No description provided for @updatesLastCheck.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ostatnie sprawdzenie: {date}'**
+  String updatesLastCheck(DateTime date);
+
+  /// No description provided for @updatesLastError.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ostatni błąd sprawdzania: {error}'**
+  String updatesLastError(String error);
+
+  /// No description provided for @updatesInstallInfo.
+  ///
+  /// In pl, this message translates to:
+  /// **'Instalacja aktualizacji odbywa się w panelu webowym.'**
+  String get updatesInstallInfo;
+
+  /// No description provided for @updatesLoadError.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się sprawdzić aktualizacji'**
+  String get updatesLoadError;
+
+  /// No description provided for @updatesRetry.
+  ///
+  /// In pl, this message translates to:
+  /// **'Spróbuj ponownie'**
+  String get updatesRetry;
+
+  /// Why a change is not offered or did not happen.
+  ///
+  /// In pl, this message translates to:
+  /// **'Twoja rola w tym domu pozwala tu tylko na podgląd.'**
+  String get viewOnlyHomeRole;
+
+  /// Why a change is not offered or did not happen.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie potwierdzono jeszcze Twoich uprawnień w tym domu, więc zmiany są wyłączone.'**
+  String get viewOnlyUnconfirmed;
+
+  /// Why a change is not offered or did not happen.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ta automatyzacja nie jest dostępna. Lista i uprawnienia zostały odświeżone.'**
+  String get automationsUnavailable;
+
+  /// A refusal about a home.
+  ///
+  /// In pl, this message translates to:
+  /// **'Twoja rola w tym domu nie pozwala na tę czynność.'**
+  String get errorHomeForbidden;
+
+  /// A refusal about a home.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ten dom nie istnieje albo nie masz już do niego dostępu.'**
+  String get errorHomeNotFound;
+
+  /// A refusal about a home.
+  ///
+  /// In pl, this message translates to:
+  /// **'GI Home nie wie, którego domu dotyczy ta czynność. Odśwież ekran i spróbuj ponownie.'**
+  String get errorHomeRequired;
+
+  /// Homes: selection, role, access changes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Właściciel domu'**
+  String get homesRoleOwner;
+
+  /// Homes: selection, role, access changes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Domownik'**
+  String get homesRoleMember;
+
+  /// Homes: selection, role, access changes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Tylko podgląd'**
+  String get homesRoleViewer;
+
+  /// Homes: selection, role, access changes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dostęp serwisowy'**
+  String get homesRoleService;
+
+  /// Homes: selection, role, access changes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Rola nieznana'**
+  String get homesRoleUnknown;
+
+  /// Homes: selection, role, access changes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Twoja rola: {role}'**
+  String homesYourRole(String role);
+
+  /// Homes: selection, role, access changes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dom'**
+  String get homesSection;
+
+  /// Homes: selection, role, access changes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmień dom'**
+  String get homesSwitch;
+
+  /// Homes: selection, role, access changes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wybierz dom'**
+  String get homesPickTitle;
+
+  /// Homes: selection, role, access changes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Masz dostęp do kilku domów. Wybierz ten, który chcesz teraz obsługiwać. Później możesz go zmienić.'**
+  String get homesPickBody;
+
+  /// Homes: selection, role, access changes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Poczekaj na wynik wysłanego polecenia, zanim zmienisz dom.'**
+  String get homesSwitchBlocked;
+
+  /// Homes: selection, role, access changes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak dostępu'**
+  String get homesNoneTitle;
+
+  /// Homes: selection, role, access changes.
+  ///
+  /// In pl, this message translates to:
+  /// **'To konto nie ma jeszcze dostępu do żadnego domu w tym urządzeniu GI Home. Dostęp musi nadać właściciel. Gdy to zrobi, odśwież ten ekran.'**
+  String get homesNoneBody;
+
+  /// Homes: selection, role, access changes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Odśwież'**
+  String get homesRefresh;
+
+  /// Homes: selection, role, access changes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ten ekran dotyczył innego domu albo domu, do którego nie masz już dostępu.'**
+  String get homesLeftScreen;
+
+  /// Homes: selection, role, access changes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dom zmienił się, zanim wynik polecenia był znany. Nie zakładaj, że zostało wykonane: sprawdź stan urządzenia w poprzednim domu.'**
+  String get homesCommandAbandoned;
+
+  /// Homes: selection, role, access changes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie wiadomo, którego domu dotyczą dane'**
+  String get homesEnvironmentRequiredTitle;
+
+  /// Homes: selection, role, access changes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Odśwież, aby ponownie odczytać swoje domy.'**
+  String get homesEnvironmentRequiredBody;
+
+  /// Homes: selection, role, access changes.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ten dom nie jest już dostępny'**
+  String get homesEnvironmentGoneTitle;
+
+  /// Title of the list of GI Home appliances saved on this phone, and the button opening it.
+  ///
+  /// In pl, this message translates to:
+  /// **'Moje GI Home'**
+  String get instancesTitle;
+
+  /// No description provided for @instancesSettingsSubtitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dodawanie, przełączanie i usuwanie urządzeń'**
+  String get instancesSettingsSubtitle;
+
+  /// Marks the saved appliance the app is using now.
+  ///
+  /// In pl, this message translates to:
+  /// **'W użyciu'**
+  String get instancesActive;
+
+  /// No description provided for @instancesAdd.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dodaj GI Home'**
+  String get instancesAdd;
+
+  /// Tooltip of the menu of one saved appliance.
+  ///
+  /// In pl, this message translates to:
+  /// **'Opcje: {name}'**
+  String instancesOptions(String name);
+
+  /// No description provided for @instancesRename.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmień nazwę'**
+  String get instancesRename;
+
+  /// No description provided for @instancesRenameTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nazwa na tym telefonie'**
+  String get instancesRenameTitle;
+
+  /// No description provided for @instancesRenameLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nazwa'**
+  String get instancesRenameLabel;
+
+  /// No description provided for @instancesRenameHelper.
+  ///
+  /// In pl, this message translates to:
+  /// **'Puste pole przywraca nazwę urządzenia.'**
+  String get instancesRenameHelper;
+
+  /// No description provided for @instancesRenameSave.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zapisz'**
+  String get instancesRenameSave;
+
+  /// No description provided for @instancesRemove.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuń z telefonu'**
+  String get instancesRemove;
+
+  /// No description provided for @instancesRemoveTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usunąć GI Home?'**
+  String get instancesRemoveTitle;
+
+  /// No description provided for @instancesRemoveBody.
+  ///
+  /// In pl, this message translates to:
+  /// **'Spowoduje wylogowanie i usunięcie danych GI Home „{name}” z tego telefonu. Pozostałe urządzenia zostają bez zmian.'**
+  String instancesRemoveBody(String name);
+
+  /// No description provided for @instancesRemoveBodyTry.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dane GI Home „{name}” zostaną usunięte z tego telefonu. Aplikacja spróbuje się wylogować; jeśli urządzenie nie odpowie, sesja pozostanie tam aktywna, dopóki nie wygaśnie. Pozostałe urządzenia zostają bez zmian.'**
+  String instancesRemoveBodyTry(String name);
+
+  /// No description provided for @instancesRemoveBodyNoLogout.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dane GI Home „{name}” zostaną usunięte z tego telefonu. Teraz nie da się wylogować na urządzeniu, więc sesja pozostanie tam aktywna, dopóki nie wygaśnie (najpóźniej po 30 dniach). Pozostałe urządzenia zostają bez zmian.'**
+  String instancesRemoveBodyNoLogout(String name);
+
+  /// No description provided for @instancesRemoving.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuwanie urządzenia…'**
+  String get instancesRemoving;
+
+  /// Shown when another appliance cannot be put in use because a command is still waiting for its answer.
+  ///
+  /// In pl, this message translates to:
+  /// **'Poczekaj na zakończenie polecenia.'**
+  String get instancesBusy;
+
+  /// No description provided for @boilerScreenTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'GI Boiler'**
+  String get boilerScreenTitle;
+
+  /// No description provided for @boilerEntryTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'GI Boiler: podgląd instalacji'**
+  String get boilerEntryTitle;
+
+  /// No description provided for @boilerEntrySubtitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Tryb obserwacji, tylko odczyt'**
+  String get boilerEntrySubtitle;
+
+  /// No description provided for @boilerObservationPill.
+  ///
+  /// In pl, this message translates to:
+  /// **'Tryb obserwacji'**
+  String get boilerObservationPill;
+
+  /// No description provided for @boilerReadOnlyPill.
+  ///
+  /// In pl, this message translates to:
+  /// **'Tylko odczyt'**
+  String get boilerReadOnlyPill;
+
+  /// Permanent banner of the GI Boiler screen; it cannot be dismissed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Tryb obserwacji — kotłem steruje dotychczasowy sterownik'**
+  String get boilerObservationBanner;
+
+  /// No description provided for @boilerWarnModeUnknown.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie potwierdzono trybu urządzenia. Ekran pozostaje tylko do odczytu.'**
+  String get boilerWarnModeUnknown;
+
+  /// No description provided for @boilerWarnModeNotShadow.
+  ///
+  /// In pl, this message translates to:
+  /// **'Urządzenie zgłasza tryb inny niż obserwacja. Ekran pozostaje tylko do odczytu, a wartości mogą nie być hipotetyczne.'**
+  String get boilerWarnModeNotShadow;
+
+  /// Wording to be agreed with the firmware author.
+  ///
+  /// In pl, this message translates to:
+  /// **'Urządzenie zgłasza uzbrojone wyjścia, więc to nie jest wyłącznie obserwacja i kocioł może być sterowany. Nic tu nie można zmienić.'**
+  String get boilerWarnArmed;
+
+  /// No description provided for @boilerWarnActuator.
+  ///
+  /// In pl, this message translates to:
+  /// **'Urządzenie podaje stan wyjść, którego ta aplikacja nie pokazuje. Ekran pozostaje tylko do odczytu.'**
+  String get boilerWarnActuator;
+
+  /// No description provided for @boilerNoDataBanner.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak aktualnych danych z urządzenia. Wartości pojawią się, gdy nadejdą nowe odczyty.'**
+  String get boilerNoDataBanner;
+
+  /// No description provided for @boilerConfigUnavailable.
+  ///
+  /// In pl, this message translates to:
+  /// **'Konfiguracja urządzenia jest niedostępna. Pokazuję tylko odczyty.'**
+  String get boilerConfigUnavailable;
+
+  /// No description provided for @boilerTileHome.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dom'**
+  String get boilerTileHome;
+
+  /// No description provided for @boilerTileOutdoor.
+  ///
+  /// In pl, this message translates to:
+  /// **'Na zewnątrz'**
+  String get boilerTileOutdoor;
+
+  /// No description provided for @boilerTileForecast.
+  ///
+  /// In pl, this message translates to:
+  /// **'Prognoza'**
+  String get boilerTileForecast;
+
+  /// No description provided for @boilerSetpointValue.
+  ///
+  /// In pl, this message translates to:
+  /// **'zadana {value}'**
+  String boilerSetpointValue(String value);
+
+  /// Shown where a value is missing or not current; never zero.
+  ///
+  /// In pl, this message translates to:
+  /// **'--'**
+  String get boilerNoValue;
+
+  /// No description provided for @boilerNoCurrentData.
+  ///
+  /// In pl, this message translates to:
+  /// **'brak aktualnych danych'**
+  String get boilerNoCurrentData;
+
+  /// No description provided for @boilerAgeSeconds.
+  ///
+  /// In pl, this message translates to:
+  /// **'{seconds} s temu'**
+  String boilerAgeSeconds(int seconds);
+
+  /// No description provided for @boilerLastReading.
+  ///
+  /// In pl, this message translates to:
+  /// **'ostatni odczyt {age}'**
+  String boilerLastReading(String age);
+
+  /// No description provided for @boilerTemperatureValue.
+  ///
+  /// In pl, this message translates to:
+  /// **'{value} °C'**
+  String boilerTemperatureValue(String value);
+
+  /// No description provided for @boilerPercentValue.
+  ///
+  /// In pl, this message translates to:
+  /// **'{value}%'**
+  String boilerPercentValue(String value);
+
+  /// No description provided for @boilerEstimateKg.
+  ///
+  /// In pl, this message translates to:
+  /// **'~ {value} kg szac.'**
+  String boilerEstimateKg(String value);
+
+  /// No description provided for @boilerMeasurementsSection.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pomiary'**
+  String get boilerMeasurementsSection;
+
+  /// No description provided for @boilerLabelBoiler.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kocioł (zasilanie)'**
+  String get boilerLabelBoiler;
+
+  /// No description provided for @boilerLabelReturn.
+  ///
+  /// In pl, this message translates to:
+  /// **'Powrót'**
+  String get boilerLabelReturn;
+
+  /// No description provided for @boilerLabelValve.
+  ///
+  /// In pl, this message translates to:
+  /// **'Za zaworem'**
+  String get boilerLabelValve;
+
+  /// No description provided for @boilerLabelDhw.
+  ///
+  /// In pl, this message translates to:
+  /// **'CWU (zasobnik)'**
+  String get boilerLabelDhw;
+
+  /// No description provided for @boilerLabelRoom.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pomieszczenie'**
+  String get boilerLabelRoom;
+
+  /// No description provided for @boilerLabelOutdoor.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zewnętrzna'**
+  String get boilerLabelOutdoor;
+
+  /// No description provided for @boilerLabelFlueSurface.
+  ///
+  /// In pl, this message translates to:
+  /// **'Temperatura czopucha'**
+  String get boilerLabelFlueSurface;
+
+  /// No description provided for @boilerLabelFlueGas.
+  ///
+  /// In pl, this message translates to:
+  /// **'Temperatura spalin'**
+  String get boilerLabelFlueGas;
+
+  /// No description provided for @boilerLabelFeeder.
+  ///
+  /// In pl, this message translates to:
+  /// **'Temperatura podajnika'**
+  String get boilerLabelFeeder;
+
+  /// No description provided for @boilerLabelFuel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Paliwo w zasobniku'**
+  String get boilerLabelFuel;
+
+  /// No description provided for @boilerOriginMeasured.
+  ///
+  /// In pl, this message translates to:
+  /// **'pomiar'**
+  String get boilerOriginMeasured;
+
+  /// No description provided for @boilerOriginSimulated.
+  ///
+  /// In pl, this message translates to:
+  /// **'symulacja'**
+  String get boilerOriginSimulated;
+
+  /// No description provided for @boilerOriginComputed.
+  ///
+  /// In pl, this message translates to:
+  /// **'obliczone, hipotetyczne'**
+  String get boilerOriginComputed;
+
+  /// No description provided for @boilerComputedSection.
+  ///
+  /// In pl, this message translates to:
+  /// **'Obliczone przez sterownik (hipotetyczne)'**
+  String get boilerComputedSection;
+
+  /// No description provided for @boilerLabelState.
+  ///
+  /// In pl, this message translates to:
+  /// **'Stan regulatora'**
+  String get boilerLabelState;
+
+  /// No description provided for @boilerLabelEffectiveSetpoint.
+  ///
+  /// In pl, this message translates to:
+  /// **'Temperatura zadana kotła (obliczona)'**
+  String get boilerLabelEffectiveSetpoint;
+
+  /// No description provided for @boilerLabelPower.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zapotrzebowanie mocy'**
+  String get boilerLabelPower;
+
+  /// No description provided for @boilerLabelFeederCmd.
+  ///
+  /// In pl, this message translates to:
+  /// **'Podajnik: polecenie obliczone'**
+  String get boilerLabelFeederCmd;
+
+  /// No description provided for @boilerLabelFanCmd.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dmuchawa: polecenie obliczone'**
+  String get boilerLabelFanCmd;
+
+  /// No description provided for @boilerLabelPumpCoCmd.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pompa CO: polecenie obliczone'**
+  String get boilerLabelPumpCoCmd;
+
+  /// No description provided for @boilerLabelPumpDhwCmd.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pompa CWU: polecenie obliczone'**
+  String get boilerLabelPumpDhwCmd;
+
+  /// No description provided for @boilerLabelValveCmd.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zawór 4-drogowy: polecenie obliczone'**
+  String get boilerLabelValveCmd;
+
+  /// No description provided for @boilerLabelWeatherTarget.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zasilanie wg pogody'**
+  String get boilerLabelWeatherTarget;
+
+  /// No description provided for @boilerCmdRequested.
+  ///
+  /// In pl, this message translates to:
+  /// **'tak (hipotet.)'**
+  String get boilerCmdRequested;
+
+  /// No description provided for @boilerCmdNotRequested.
+  ///
+  /// In pl, this message translates to:
+  /// **'nie (hipotet.)'**
+  String get boilerCmdNotRequested;
+
+  /// No description provided for @boilerValveOpen.
+  ///
+  /// In pl, this message translates to:
+  /// **'otwieranie (hipotet.)'**
+  String get boilerValveOpen;
+
+  /// No description provided for @boilerValveClose.
+  ///
+  /// In pl, this message translates to:
+  /// **'zamykanie (hipotet.)'**
+  String get boilerValveClose;
+
+  /// No description provided for @boilerValveHold.
+  ///
+  /// In pl, this message translates to:
+  /// **'bez zmiany (hipotet.)'**
+  String get boilerValveHold;
+
+  /// No description provided for @boilerStateOff.
+  ///
+  /// In pl, this message translates to:
+  /// **'wyłączony'**
+  String get boilerStateOff;
+
+  /// No description provided for @boilerStateIgnition.
+  ///
+  /// In pl, this message translates to:
+  /// **'rozpalanie'**
+  String get boilerStateIgnition;
+
+  /// No description provided for @boilerStateWorking.
+  ///
+  /// In pl, this message translates to:
+  /// **'praca'**
+  String get boilerStateWorking;
+
+  /// No description provided for @boilerStateSustain.
+  ///
+  /// In pl, this message translates to:
+  /// **'podtrzymanie'**
+  String get boilerStateSustain;
+
+  /// No description provided for @boilerStateExtinction.
+  ///
+  /// In pl, this message translates to:
+  /// **'wygaszanie'**
+  String get boilerStateExtinction;
+
+  /// No description provided for @boilerStateAlarm.
+  ///
+  /// In pl, this message translates to:
+  /// **'alarm'**
+  String get boilerStateAlarm;
+
+  /// No description provided for @boilerAlarmsSection.
+  ///
+  /// In pl, this message translates to:
+  /// **'Alarmy'**
+  String get boilerAlarmsSection;
+
+  /// No description provided for @boilerAlarmsNone.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak alarmów'**
+  String get boilerAlarmsNone;
+
+  /// No description provided for @boilerAlarmBoilerSensor.
+  ///
+  /// In pl, this message translates to:
+  /// **'Czujnik kotła'**
+  String get boilerAlarmBoilerSensor;
+
+  /// No description provided for @boilerAlarmOverheat.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przegrzanie'**
+  String get boilerAlarmOverheat;
+
+  /// No description provided for @boilerAlarmFeederOverheat.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przegrzanie podajnika'**
+  String get boilerAlarmFeederOverheat;
+
+  /// No description provided for @boilerAlarmIgnitionFailed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nieudane rozpalanie'**
+  String get boilerAlarmIgnitionFailed;
+
+  /// No description provided for @boilerAlarmHardwareNotApproved.
+  ///
+  /// In pl, this message translates to:
+  /// **'Sprzęt niezatwierdzony'**
+  String get boilerAlarmHardwareNotApproved;
+
+  /// No description provided for @boilerAlarmValveBlocked.
+  ///
+  /// In pl, this message translates to:
+  /// **'Blokada zaworu'**
+  String get boilerAlarmValveBlocked;
+
+  /// No description provided for @boilerAlarmNoFuel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak paliwa'**
+  String get boilerAlarmNoFuel;
+
+  /// No description provided for @boilerAlarmExtinguished.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wygaśnięcie'**
+  String get boilerAlarmExtinguished;
+
+  /// No description provided for @boilerAlarmHardOverheat.
+  ///
+  /// In pl, this message translates to:
+  /// **'Twarde przegrzanie (95 °C)'**
+  String get boilerAlarmHardOverheat;
+
+  /// No description provided for @boilerAlarmUnknownBit.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nieznany alarm (bit {bit})'**
+  String boilerAlarmUnknownBit(int bit);
+
+  /// No description provided for @boilerDiagnosticsSection.
+  ///
+  /// In pl, this message translates to:
+  /// **'Diagnostyka'**
+  String get boilerDiagnosticsSection;
+
+  /// No description provided for @boilerLabelSupervisor.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nadzór spalania'**
+  String get boilerLabelSupervisor;
+
+  /// No description provided for @boilerSupervisorOk.
+  ///
+  /// In pl, this message translates to:
+  /// **'w normie'**
+  String get boilerSupervisorOk;
+
+  /// No description provided for @boilerSupervisorFeedLimited.
+  ///
+  /// In pl, this message translates to:
+  /// **'ograniczone podawanie'**
+  String get boilerSupervisorFeedLimited;
+
+  /// No description provided for @boilerSupervisorSuspectedOutage.
+  ///
+  /// In pl, this message translates to:
+  /// **'podejrzenie wygaśnięcia'**
+  String get boilerSupervisorSuspectedOutage;
+
+  /// No description provided for @boilerSupervisorConfirmedOutage.
+  ///
+  /// In pl, this message translates to:
+  /// **'potwierdzone wygaśnięcie'**
+  String get boilerSupervisorConfirmedOutage;
+
+  /// No description provided for @boilerLabelConfigRevision.
+  ///
+  /// In pl, this message translates to:
+  /// **'Rewizja konfiguracji'**
+  String get boilerLabelConfigRevision;
+
+  /// No description provided for @boilerLabelConfigFresh.
+  ///
+  /// In pl, this message translates to:
+  /// **'Konfiguracja z urządzenia'**
+  String get boilerLabelConfigFresh;
+
+  /// No description provided for @boilerConfigFresh.
+  ///
+  /// In pl, this message translates to:
+  /// **'aktualna'**
+  String get boilerConfigFresh;
+
+  /// No description provided for @boilerConfigNotFresh.
+  ///
+  /// In pl, this message translates to:
+  /// **'nieaktualna'**
+  String get boilerConfigNotFresh;
+
+  /// No description provided for @boilerLabelDeviceMode.
+  ///
+  /// In pl, this message translates to:
+  /// **'Tryb urządzenia'**
+  String get boilerLabelDeviceMode;
+
+  /// No description provided for @boilerFooterNote.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wartości hipotetyczne to wynik obliczeń sterownika w trybie obserwacji. Nie opisują rzeczywistych wyjść ani pracy kotła.'**
+  String get boilerFooterNote;
+
+  /// No description provided for @boilerReadOnlyNote.
+  ///
+  /// In pl, this message translates to:
+  /// **'Tylko odczyt: ten ekran niczego nie zmienia.'**
+  String get boilerReadOnlyNote;
+
+  /// No description provided for @boilerSchemaHopper.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zasobnik'**
+  String get boilerSchemaHopper;
+
+  /// No description provided for @boilerSchemaFeeder.
+  ///
+  /// In pl, this message translates to:
+  /// **'Podajnik'**
+  String get boilerSchemaFeeder;
+
+  /// No description provided for @boilerSchemaBoiler.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kocioł'**
+  String get boilerSchemaBoiler;
+
+  /// No description provided for @boilerSchemaFan.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dmuchawa'**
+  String get boilerSchemaFan;
+
+  /// No description provided for @boilerSchemaValve.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zawór 4-dr.'**
+  String get boilerSchemaValve;
+
+  /// No description provided for @boilerSchemaPumpCo.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pompa CO'**
+  String get boilerSchemaPumpCo;
+
+  /// No description provided for @boilerSchemaDhw.
+  ///
+  /// In pl, this message translates to:
+  /// **'CWU'**
+  String get boilerSchemaDhw;
+
+  /// No description provided for @boilerSchemaReturn.
+  ///
+  /// In pl, this message translates to:
+  /// **'Powrót'**
+  String get boilerSchemaReturn;
+
+  /// No description provided for @boilerSchemaHypothetical.
+  ///
+  /// In pl, this message translates to:
+  /// **'hipotet.'**
+  String get boilerSchemaHypothetical;
+
+  /// No description provided for @boilerSchemaSemantics.
+  ///
+  /// In pl, this message translates to:
+  /// **'Schemat instalacji. Kocioł {boiler}, powrót {returnTemp}, za zaworem {valve}, CWU {dhw}. Polecenia obliczone są hipotetyczne i nie opisują rzeczywistych wyjść.'**
+  String boilerSchemaSemantics(
+    String boiler,
+    String returnTemp,
+    String valve,
+    String dhw,
+  );
+
+  /// No description provided for @boilerNotABoiler.
+  ///
+  /// In pl, this message translates to:
+  /// **'To urządzenie nie jest GI Boiler.'**
+  String get boilerNotABoiler;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zdarzenia urządzenia'**
+  String get eventsEntryTitle;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dziennik zgłaszany przez urządzenie'**
+  String get eventsEntrySubtitle;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zdarzenia'**
+  String get eventsScreenTitle;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak zapisanych zdarzeń'**
+  String get eventsEmptyTitle;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'GI Core nie otrzymał od tego urządzenia żadnych zdarzeń.'**
+  String get eventsEmptyBody;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ta wersja GI Core nie udostępnia zdarzeń urządzeń.'**
+  String get eventsUnsupported;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Najnowsze zdarzenia: {count}, od najnowszego.'**
+  String eventsShowing(int count);
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Mogą istnieć starsze zdarzenia niż pokazane.'**
+  String get eventsMayBeMore;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pokaż więcej zdarzeń'**
+  String get eventsMore;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'GI Core nie zwraca starszych zdarzeń niż te {count}.'**
+  String eventsTruncatedFinal(int count);
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Śledzenie'**
+  String get eventSeverityTrace;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Diagnostyka'**
+  String get eventSeverityDebug;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Informacja'**
+  String get eventSeverityInfo;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Uwaga'**
+  String get eventSeverityNotice;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ostrzeżenie'**
+  String get eventSeverityWarning;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Błąd'**
+  String get eventSeverityError;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Krytyczne'**
+  String get eventSeverityCritical;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Awaria'**
+  String get eventSeverityFatal;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nieznany poziom'**
+  String get eventSeverityUnknown;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Sieć'**
+  String get eventModuleNetwork;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wi-Fi'**
+  String get eventModuleWifi;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Aktualizacja (OTA)'**
+  String get eventModuleOta;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Bezpieczeństwo pracy'**
+  String get eventModuleSafety;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Watchdog'**
+  String get eventModuleWatchdog;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Czujniki'**
+  String get eventModuleSensors;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przekaźniki'**
+  String get eventModuleRelay;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Modbus'**
+  String get eventModuleModbus;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Konfiguracja'**
+  String get eventModuleConfig;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'System'**
+  String get eventModuleSystem;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ogrzewanie'**
+  String get eventModuleHeating;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Transport'**
+  String get eventModuleTransport;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pamięć'**
+  String get eventModuleStorage;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zabezpieczenia'**
+  String get eventModuleSecurity;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wpis {id}'**
+  String eventEntryId(String id);
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Odebrano {time}'**
+  String eventReceived(String time);
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'{severity}, {module}, {code}, odebrano {time}'**
+  String eventSemantics(
+    String severity,
+    String module,
+    String code,
+    String time,
+  );
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dom i członkowie'**
+  String get homesManageEntryTitle;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Członkowie, role, dołączanie do domu'**
+  String get homesManageEntrySubtitle;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dom i członkowie'**
+  String get homesManageTitle;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Twoje domy'**
+  String get homesManageYourHomes;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Bieżący dom'**
+  String get homesManageCurrent;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Członkowie: {home}'**
+  String membersSection(String home);
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Członków domu {home} widzi i zmienia tylko jego właściciel.'**
+  String membersOwnerOnly(String home);
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ty'**
+  String get membersYou;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Działania dla: {name}'**
+  String membersMenu(String name);
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmień rolę na: {role}'**
+  String membersMakeRole(String role);
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuń z domu'**
+  String get membersRemove;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usunąć: {name}?'**
+  String membersRemoveTitle(String name);
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ta osoba straci dostęp do tego domu. Wróci tylko z nowym zaproszeniem.'**
+  String get membersRemoveBody;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Usuń'**
+  String get membersRemoveConfirm;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nadać rolę właściciela: {name}?'**
+  String membersPromoteTitle(String name);
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Właściciel widzi wszystkich członków domu i może nimi zarządzać.'**
+  String get membersPromoteBody;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nadaj rolę'**
+  String get membersPromoteConfirm;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Opuść ten dom'**
+  String get membersLeave;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Jesteś jedynym właścicielem. Najpierw nadaj rolę właściciela komuś innemu.'**
+  String get membersLeaveOnlyOwner;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Opuścić dom: {home}?'**
+  String membersLeaveTitle(String home);
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Stracisz dostęp do tego domu. Wrócisz tylko z nowym zaproszeniem.'**
+  String get membersLeaveBody;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Opuść'**
+  String get membersLeaveConfirm;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Rola zmieniona.'**
+  String get membersRoleChanged;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Członek usunięty z domu.'**
+  String get membersRemoved;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Opuszczono dom.'**
+  String get membersLeft;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dom musi mieć co najmniej jednego właściciela. Najpierw nadaj rolę właściciela komuś innemu.'**
+  String get membersLastOwner;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zapraszanie osób nie jest jeszcze dostępne w aplikacji.'**
+  String get membersInviteUnavailable;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przyjmij zaproszenie'**
+  String get inviteAcceptTitle;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dołącz do domu za pomocą kodu zaproszenia'**
+  String get inviteAcceptSubtitle;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kod zaproszenia'**
+  String get inviteTokenLabel;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wklej kod od właściciela domu. Działa jednorazowo i tylko dla konta, do którego został wysłany.'**
+  String get inviteTokenHelp;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dołącz'**
+  String get inviteAcceptConfirm;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zaproszenie jest nieprawidłowe, wygasło albo zostało wysłane na inne konto.'**
+  String get inviteInvalid;
+
+  /// Device events and home members.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dołączono do domu. Twoja rola: {role}.'**
+  String inviteAccepted(String role);
 }
 
 class _AppLocalizationsDelegate

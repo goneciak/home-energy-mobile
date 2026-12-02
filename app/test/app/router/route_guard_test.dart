@@ -24,6 +24,8 @@ const List<String> allLocations = [
   AppRoutes.recover,
   AppRoutes.home,
   AppRoutes.settings,
+  AppRoutes.findAppliance,
+  AppRoutes.instances,
 ];
 
 /// Follows redirects from [location] and fails on a loop.
@@ -46,6 +48,25 @@ void main() {
       expect(resolveRedirect(state, AppRoutes.login), AppRoutes.connect);
       expect(resolveRedirect(state, AppRoutes.connect), isNull);
     });
+
+    test(
+      'the saved appliances stay open in every phase while one is saved',
+      () {
+        for (final session in SessionPhase.values) {
+          for (final initialized in [true, false]) {
+            final state = guard(session: session, initialized: initialized);
+            expect(resolveRedirect(state, AppRoutes.instances), isNull);
+          }
+        }
+        expect(
+          resolveRedirect(
+            guard(hasProfile: false, initialized: false),
+            AppRoutes.instances,
+          ),
+          AppRoutes.connect,
+        );
+      },
+    );
 
     test('password recovery stays open only while signed out', () {
       expect(

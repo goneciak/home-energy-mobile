@@ -35,6 +35,9 @@ abstract class DeviceListItem with _$DeviceListItem {
     @Default(DeviceType.unknown)
     DeviceType type,
     String? roomId,
+
+    /// The device's home; `null` from a GI Core without homes.
+    String? homeId,
     DateTime? lastSeenAt,
     @JsonKey(unknownEnumValue: CommunicationMode.unknown)
     @Default(CommunicationMode.unknown)

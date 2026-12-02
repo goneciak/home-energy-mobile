@@ -39,6 +39,9 @@ class CoreVersionChanges extends _$CoreVersionChanges {
 ///
 /// Until the probes finish, and for a probe that ended without a verdict,
 /// every feature stays visible: only a proven `HTTP_404` hides one.
+///
+/// What the appliance offers depends on the instance role alone, not on home
+/// roles.
 @Riverpod(keepAlive: true)
 Future<CoreCapabilities> coreCapabilities(Ref ref) async {
   final client = ref.watch(giCoreClientProvider);

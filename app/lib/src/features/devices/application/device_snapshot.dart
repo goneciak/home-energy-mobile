@@ -4,12 +4,15 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/core/data/fetched.dart';
+import 'package:gi_home/src/core/data/scope_key.dart';
 import 'package:gi_home/src/core/platform/platform_providers.dart';
 import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/demo/application/demo_mode.dart';
 import 'package:gi_home/src/features/devices/application/device_repositories.dart';
 import 'package:gi_home/src/features/devices/data/device_snapshot_store.dart';
+import 'package:gi_home/src/features/homes/application/home_store_provider.dart';
+import 'package:gi_home/src/features/homes/domain/one_home.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'device_snapshot.g.dart';
@@ -37,46 +40,84 @@ final class DeviceSnapshotKeeper {
   final DeviceSnapshotStore _store;
   String? _lastWritten;
 
-  /// Saves [devices] for [userId] of [profileId] unless it is what was
-  /// saved last (each poll re-sends mostly the same list).
-  Future<void> save({
-    required String profileId,
-    required String userId,
-    required Fetched<List<DeviceListItem>> devices,
-  }) async {
-    final snapshot = DeviceSnapshot(userId: userId, devices: devices);
+  /// Saves [devices] under [scope] unless it is what was saved last (each
+  /// poll re-sends mostly the same list).
+  Future<void> save(
+    ScopeKey scope,
+    Fetched<List<DeviceListItem>> devices,
+  ) async {
+    final snapshot = DeviceSnapshot(userId: scope.user, devices: devices);
     final content = jsonEncode([
-      profileId,
-      userId,
+      scope.snapshotKey,
       for (final device in devices.value) device.toJson(),
     ]);
     if (content == _lastWritten) return;
     _lastWritten = content;
-    await _store.write(profileId, snapshot);
+    await _store.write(scope, snapshot);
   }
 
-  Future<DeviceSnapshot?> restore({
-    required String profileId,
-    required String userId,
-  }) => _store.read(profileId: profileId, userId: userId);
+  /// The snapshot of [scope], or `null`. Without a home (a GI Core without
+  /// homes, or one the app still takes for it) a list that spans several
+  /// homes, saved by an older app build, is never shown: homes are not mixed.
+  Future<DeviceSnapshot?> restore(ScopeKey scope) async {
+    final snapshot = await _store.read(scope);
+    if (snapshot == null) return null;
+    try {
+      ofOneHome(
+        snapshot.devices.value,
+        homeId: scope.home,
+        homeOf: (device) => device.homeId,
+      );
+    } on ApiFailure {
+      return null;
+    }
+    return snapshot;
+  }
 
   /// Removes every snapshot of [profileId].
   Future<void> wipe(String profileId) async {
     _lastWritten = null;
     await _store.wipe(profileId);
   }
+
+  /// See [DeviceSnapshotStore.retainHomes].
+  Future<void> retainHomes({
+    required String profileId,
+    required String userId,
+    required Set<String> homes,
+  }) async {
+    _lastWritten = null;
+    await _store.retainHomes(
+      profileId: profileId,
+      userId: userId,
+      homes: homes,
+    );
+  }
 }
 
 /// The snapshot a cold start without a connection can show: the one of the
-/// profile's last signed-in user (plan §8.3), or `null`.
+/// profile's last signed-in user, in the home they had selected (plan
+/// §8.3), or `null`.
 @riverpod
 Future<DeviceSnapshot?> offlineSnapshot(Ref ref) async {
   final profile = ref.watch(applianceProfileProvider);
   final userId = profile?.lastUserId;
   if (profile == null || userId == null) return null;
+  final remembered = ref
+      .watch(homeStoreProvider)
+      .read(profileId: profile.profileId, userId: userId);
+  final hasHomes = remembered.support == HomeSupport.supported;
+  // With homes, a list that belongs to no selected home is not shown.
+  if (hasHomes && remembered.homeId == null) return null;
   return await ref
       .watch(deviceSnapshotKeeperProvider)
-      .restore(profileId: profile.profileId, userId: userId);
+      .restore(
+        ScopeKey(
+          instance: profile.profileId,
+          user: userId,
+          home: hasHomes ? remembered.homeId : null,
+        ),
+      );
 }
 
 /// The latest device list known to the app, without polling for it: set by

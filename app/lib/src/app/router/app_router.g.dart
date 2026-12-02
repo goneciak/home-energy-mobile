@@ -53,7 +53,7 @@ final class RouteGuardStateProvider
   }
 }
 
-String _$routeGuardStateHash() => r'1d0d989c5bfb5de5ff004fefa3e05da4cffe67db';
+String _$routeGuardStateHash() => r'67e2c34931caa8796871361e88ff9650d506bacd';
 
 /// The app router. It is created once; guard changes re-run the redirect
 /// through the router's `refreshListenable` instead of rebuilding it.
@@ -102,4 +102,4 @@ final class GoRouterProvider
   }
 }
 
-String _$goRouterHash() => r'131f1ca3756971ba6c0ad2e541e23cbad02c8c86';
+String _$goRouterHash() => r'b119b2340cbd4d4a2dd08c7cc8be2c909575d693';

@@ -11,6 +11,7 @@ import 'package:gi_home/src/features/settings/application/settings_providers.dar
 
 import '../../support/fake_device_source.dart';
 import '../../support/heating_fixtures.dart';
+import '../../support/home_access.dart';
 import '../../support/schedule_fixtures.dart';
 
 const deviceId = 'd1';
@@ -45,6 +46,7 @@ void main() {
         scheduleSourceProvider.overrideWithValue(schedules),
         deviceReadSourceProvider.overrideWithValue(devices),
         currentUserProvider.overrideWithValue(user(role)),
+        homesOverride(),
         systemSettingsProvider.overrideWith(
           (ref) async => timezone == null
               ? null
@@ -60,17 +62,18 @@ void main() {
   }
 
   test('OWNER and ADMIN edit, USER and SERVICE only read', () {
-    expect(container().read(canEditSchedulesProvider), isTrue);
+    expect(container().read(canEditSchedulesProvider(deviceId)), isTrue);
     expect(
-      container(role: UserRole.admin).read(canEditSchedulesProvider),
+      container(role: UserRole.admin).read(canEditSchedulesProvider(deviceId)),
       isTrue,
     );
     expect(
-      container(role: UserRole.user).read(canEditSchedulesProvider),
+      container(role: UserRole.user).read(canEditSchedulesProvider(deviceId)),
       isFalse,
     );
     expect(
-      container(role: UserRole.service).read(canEditSchedulesProvider),
+      container(role: UserRole.service)
+          .read(canEditSchedulesProvider(deviceId)),
       isFalse,
     );
   });

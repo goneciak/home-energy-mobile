@@ -1,0 +1,117 @@
+import 'package:gi_core_api/gi_core_api.dart';
+import 'package:meta/meta.dart';
+
+/// Which GI Home a saved instance is, however the phone reaches it: its
+/// stable local id (scoping everything stored for it, the selected home
+/// included), the fingerprint, the names and the remembered user.
+@immutable
+final class InstanceIdentity {
+  const new({
+    required this.profileId,
+    required this.label,
+    this.customLabel,
+    this.deviceName,
+    this.initializedAt,
+    this.lastUserEmail,
+    this.lastUserId,
+  });
+
+  /// Throws on anything that is not a stored identity.
+  factory fromJson(Map<String, Object?> json) {
+    final profileId = json['profileId']! as String;
+    if (profileId.isEmpty) throw const FormatException('empty profile id');
+    final initializedAt = json['initializedAt'] as String?;
+    return InstanceIdentity(
+      profileId: profileId,
+      label: json['label']! as String,
+      customLabel: json['customLabel'] as String?,
+      deviceName: json['deviceName'] as String?,
+      initializedAt: initializedAt == null
+          ? null
+          : DateTime.parse(initializedAt),
+      lastUserEmail: json['lastUserEmail'] as String?,
+      lastUserId: json['lastUserId'] as String?,
+    );
+  }
+
+  final String profileId;
+
+  /// The appliance's own name, or its address.
+  final String label;
+
+  /// The name the user gave it on this phone.
+  final String? customLabel;
+  final String? deviceName;
+
+  /// The fingerprint; `null` until the appliance is set up.
+  final DateTime? initializedAt;
+  final String? lastUserEmail;
+  final String? lastUserId;
+
+  Map<String, Object?> toJson() => {
+    'profileId': profileId,
+    'label': label,
+    'customLabel': ?customLabel,
+    'deviceName': ?deviceName,
+    'initializedAt': ?initializedAt?.toUtc().toIso8601String(),
+    'lastUserEmail': ?lastUserEmail,
+    'lastUserId': ?lastUserId,
+  };
+}
+
+/// How the phone reaches an instance. The only kind of path is the home
+/// network ([LanPath]).
+sealed class ConnectionPath {
+  const new();
+
+  /// Throws on anything that is not a stored path of a known kind.
+  factory fromJson(Map<String, Object?> json) => switch (json['type']) {
+    LanPath.type => LanPath.fromJson(json),
+    final other => throw FormatException('unknown path type $other'),
+  };
+
+  Map<String, Object?> toJson();
+}
+
+/// A direct connection in the home network.
+@immutable
+final class LanPath extends ConnectionPath {
+  const new({
+    required this.baseUrl,
+    required this.hosts,
+    this.cleartextNoticeShown = false,
+  });
+
+  factory fromJson(Map<String, Object?> json) {
+    final baseUrl = json['baseUrl']! as String;
+    // An address that no longer parses cannot be connected to.
+    ApplianceAddress.parse(baseUrl);
+    return LanPath(
+      baseUrl: baseUrl,
+      hosts: [
+        if (json['hosts'] case final List<Object?> hosts)
+          ...hosts.whereType<String>(),
+      ],
+      cleartextNoticeShown: json['cleartextNoticeShown'] == true,
+    );
+  }
+
+  static const type = 'lan';
+
+  /// The active origin.
+  final String baseUrl;
+
+  /// Origins the instance has answered on, most recent first.
+  final List<String> hosts;
+
+  /// Whether the "not encrypted" notice was acknowledged.
+  final bool cleartextNoticeShown;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'type': type,
+    'baseUrl': baseUrl,
+    'hosts': hosts,
+    'cleartextNoticeShown': cleartextNoticeShown,
+  };
+}

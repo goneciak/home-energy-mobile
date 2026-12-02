@@ -77,8 +77,11 @@ void main() {
         expect(request.json!.keys, unorderedEquals(['email', 'password']));
         expect(request.header('authorization'), isNull);
         expect(user.role, UserRole.owner);
-        expect(vault.cookie!.value, testCookieValue1);
-        expect(vault.cookie!.absoluteExpiry, DateTime.utc(2026, 12, 17, 12));
+        expect(vault.credential!.value, testCookieValue1);
+        expect(
+          vault.credential!.absoluteExpiry,
+          DateTime.utc(2026, 12, 17, 12),
+        );
         expect(session().state, AuthState.authenticated(user));
         expect(session().sessionExpiresAt, DateTime.utc(2026, 12, 17, 12));
         await pumpEventQueue();
@@ -93,7 +96,7 @@ void main() {
         client.login(email: 'a@b.c', password: 'pw'),
         throwsA(isA<RefreshCookieMissingFailure>()),
       );
-      expect(vault.cookie, isNull);
+      expect(vault.credential, isNull);
       expect(session().state, const AuthState.unknown());
     });
 
@@ -118,6 +121,94 @@ void main() {
     });
   });
 
+  group('credentials only go to the saved appliance', () {
+    setUp(() async {
+      await client.close();
+      client = testClient(
+        core,
+        vault: vault,
+        clock: clock,
+        expectedInitializedAt: DateTime.utc(2025),
+      );
+      core.on(
+        'GET',
+        '/setup/status',
+        (_) => FakeResponse.json(
+          fixtureObject('SetupController_getStatus/initialized.json'),
+        ),
+      );
+      serveLogin();
+    });
+
+    test('a login is not sent to another appliance', () async {
+      await expectLater(
+        client.login(email: 'a@b.c', password: 'pw'),
+        throwsA(isA<DifferentApplianceFailure>()),
+      );
+      expect(core.requestsTo('POST', '/auth/login'), isEmpty);
+    });
+
+    test('a recovery code is not sent to another appliance', () async {
+      await expectLater(
+        client.resetPasswordWithRecoveryCode(
+          const RecoveryResetRequest(
+            email: 'a@b.c',
+            recoveryCode: '3f9a 0c1d 77b2 e4a8 19cd 5b60 a2f3 8e4d',
+            newPassword: 'Secret12345',
+          ),
+        ),
+        throwsA(isA<DifferentApplianceFailure>()),
+      );
+      expect(core.requestsTo('POST', '/auth/recovery/reset'), isEmpty);
+    });
+
+    test('a reset found before a recovery reaches the observer', () async {
+      await client.close();
+      final seen = <ApiFailure>[];
+      client = testClient(
+        core,
+        vault: vault,
+        clock: clock,
+        expectedInitializedAt: DateTime.utc(2025),
+        onFailure: seen.add,
+      );
+      core.on(
+        'GET',
+        '/setup/status',
+        (_) => FakeResponse.json(
+          fixtureObject('SetupController_getStatus/uninitialized.json'),
+        ),
+      );
+
+      await expectLater(
+        client.resetPasswordWithRecoveryCode(
+          const RecoveryResetRequest(
+            email: 'a@b.c',
+            recoveryCode: '3f9a 0c1d 77b2 e4a8 19cd 5b60 a2f3 8e4d',
+            newPassword: 'Secret12345',
+          ),
+        ),
+        throwsA(isA<ApplianceResetFailure>()),
+      );
+      expect(seen, [isA<ApplianceResetFailure>()]);
+      expect(core.requestsTo('POST', '/auth/recovery/reset'), isEmpty);
+    });
+  });
+
+  test('closing during a refresh lets it finish and store the token', () async {
+    await vault.write(storedCookie());
+    serveRotatingRefresh(delay: const Duration(milliseconds: 20));
+    final refresh = session().ensureFresh();
+    await pumpEventQueue();
+
+    await client.close();
+    await session().settled();
+
+    expect(await refresh, 'access-2');
+    expect(vault.credential!.value, testCookieValue2);
+    expect(core.requestsTo('POST', '/auth/refresh'), hasLength(1));
+  });
+
   group('ensureFresh', () {
     setUp(() async {
       serveLogin();
@@ -136,7 +227,7 @@ void main() {
 
         final refresh = core.requestsTo('POST', '/auth/refresh').single;
         expect(refresh.header('cookie'), 'gi_refresh_token=$testCookieValue1');
-        expect(refresh.body, anyOf(isNull, isEmpty));
+        expect(refresh.json, {'refreshToken': testCookieValue1});
       },
     );
 
@@ -229,8 +320,8 @@ void main() {
           'gi_refresh_token=$testCookieValue1',
           'gi_refresh_token=$testCookieValue2',
         ]);
-        expect(vault.cookie!.value, testCookieValue3);
-        expect(vault.cookie!.generation, 2);
+        expect(vault.credential!.value, testCookieValue3);
+        expect(vault.credential!.generation, 2);
       },
     );
 
@@ -280,7 +371,7 @@ void main() {
           session().ensureFresh(force: true),
           throwsA(ApiFailure.sessionLost(reason: reason)),
         );
-        expect(vault.cookie, isNull);
+        expect(vault.credential, isNull);
         expect(session().state, AuthState.sessionLost(reason));
         expect(session().sessionExpiresAt, isNull);
       });
@@ -338,7 +429,7 @@ void main() {
           const ApiFailure.sessionLost(reason: SessionLostReason.protocol),
         ),
       );
-      expect(vault.cookie, isNull);
+      expect(vault.credential, isNull);
     });
 
     test('not sent: keeps the cookie and retries directly next time', () async {
@@ -348,7 +439,7 @@ void main() {
         session().ensureFresh(force: true),
         throwsA(isA<UnreachableFailure>()),
       );
-      expect(vault.cookie!.value, testCookieValue1);
+      expect(vault.credential!.value, testCookieValue1);
       expect(session().isRefreshAmbiguous, isFalse);
 
       serveRotatingRefresh();
@@ -370,7 +461,7 @@ void main() {
           throwsA(isA<TimeoutFailure>()),
         );
         expect(session().isRefreshAmbiguous, isTrue);
-        expect(vault.cookie!.value, testCookieValue1);
+        expect(vault.credential!.value, testCookieValue1);
         expect(session().state, isA<AuthAuthenticated>());
 
         core.on('GET', '/health/live', (request) => throw refused(request));
@@ -414,7 +505,7 @@ void main() {
         throwsA(isA<UnexpectedResponseFailure>()),
       );
       expect(session().isRefreshAmbiguous, isTrue);
-      expect(vault.cookie!.value, testCookieValue1);
+      expect(vault.credential!.value, testCookieValue1);
       expect(session().state, isA<AuthAuthenticated>());
     });
 
@@ -454,7 +545,7 @@ void main() {
       expect(lost.value, testCookieValue2);
       expect(released, isFalse);
       expect(core.events.where((e) => e.contains('access-2')), isEmpty);
-      expect(dying.cookie!.value, testCookieValue1);
+      expect(dying.credential!.value, testCookieValue1);
 
       // The server rotated, so the cookie left on disk is the previous one.
       core.on(
@@ -465,7 +556,7 @@ void main() {
             ? FakeResponse.error(401, 'AUTH_REFRESH_TOKEN_REUSED')
             : FakeResponse.error(401, 'AUTH_SESSION_REVOKED'),
       );
-      final disk = InMemoryTokenVault(dying.cookie);
+      final disk = InMemoryTokenVault(dying.credential);
       final restarted = testClient(core, vault: disk, clock: clock);
       addTearDown(restarted.close);
 
@@ -473,7 +564,7 @@ void main() {
         await restarted.session.restore(),
         const AuthState.sessionLost(SessionLostReason.refreshTokenReused),
       );
-      expect(disk.cookie, isNull);
+      expect(disk.credential, isNull);
       expect(
         core.requestsTo('POST', '/auth/refresh').last.header('cookie'),
         'gi_refresh_token=$testCookieValue1',
@@ -522,7 +613,7 @@ void main() {
         throwsA(isA<VaultUnavailableFailure>()),
       );
       expect(session().state, const AuthState.unknown());
-      expect(vault.cookie, isNotNull);
+      expect(vault.credential, isNotNull);
       expect(core.requests, isEmpty);
     });
 
@@ -579,7 +670,7 @@ void main() {
         core.requestsTo('GET', '/auth/me').single.header('authorization'),
         'Bearer access-2',
       );
-      expect(vault.cookie!.value, testCookieValue2);
+      expect(vault.credential!.value, testCookieValue2);
     });
 
     test('offline keeps the cookie and the unknown state', () async {
@@ -591,7 +682,7 @@ void main() {
         throwsA(isA<UnreachableFailure>()),
       );
       expect(session().state, const AuthState.unknown());
-      expect(vault.cookie, isNotNull);
+      expect(vault.credential, isNotNull);
     });
 
     test('an expired cookie is not sent and ends the session', () async {
@@ -601,7 +692,7 @@ void main() {
 
       expect(state, const AuthState.sessionLost(SessionLostReason.expired));
       expect(core.requestsTo('POST', '/auth/refresh'), isEmpty);
-      expect(vault.cookie, isNull);
+      expect(vault.credential, isNull);
     });
 
     test('a stored cookie the server rejects ends the session', () async {
@@ -619,7 +710,7 @@ void main() {
         const AuthState.sessionLost(SessionLostReason.sessionRevoked),
       );
       expect(session().state, state);
-      expect(vault.cookie, isNull);
+      expect(vault.credential, isNull);
       expect(core.requestsTo('GET', '/auth/me'), isEmpty);
     });
 
@@ -645,7 +736,7 @@ void main() {
         throwsA(isA<DifferentApplianceFailure>()),
       );
       expect(core.requestsTo('POST', '/auth/refresh'), isEmpty);
-      expect(vault.cookie, isNotNull);
+      expect(vault.credential, isNotNull);
     });
 
     test('the matching appliance is checked once per minute', () async {
@@ -706,7 +797,7 @@ void main() {
         );
         expect(core.requestsTo('POST', '/auth/refresh'), isEmpty);
         // Kept: the app decides what to do with a reset appliance.
-        expect(vault.cookie, isNotNull);
+        expect(vault.credential, isNotNull);
         expect(session().state, const AuthState.unknown());
       },
     );
@@ -792,7 +883,7 @@ void main() {
         core.requestsTo('POST', '/auth/logout').single.header('authorization'),
         'Bearer access-1',
       );
-      expect(vault.cookie, isNull);
+      expect(vault.credential, isNull);
       expect(session().state, const AuthState.unauthenticated());
     });
 
@@ -829,7 +920,7 @@ void main() {
         ['Bearer access-1', 'Bearer access-2'],
       );
       expect(core.requestsTo('POST', '/auth/refresh'), hasLength(1));
-      expect(vault.cookie, isNull);
+      expect(vault.credential, isNull);
     });
 
     test('other 401 answers are not retried', () async {
@@ -874,7 +965,7 @@ void main() {
       final result = await client.logout();
 
       expect(result.serverSessionEnded, isFalse);
-      expect(vault.cookie, isNull);
+      expect(vault.credential, isNull);
       expect(session().state, const AuthState.unauthenticated());
       await pumpEventQueue();
       expect(states, [const AuthState.unauthenticated()]);
@@ -961,7 +1052,7 @@ void main() {
           core.requestsTo('GET', '/auth/me').single.header('authorization'),
           'Bearer access-stored',
         );
-        expect(vault.cookie, storedCookie());
+        expect(vault.credential, storedCookie());
       },
     );
 
@@ -1112,7 +1203,7 @@ void main() {
           const AuthState.sessionLost(SessionLostReason.sessionRevoked),
         );
         expect(core.requestsTo('POST', '/auth/refresh'), isEmpty);
-        expect(vault.cookie, isNull);
+        expect(vault.credential, isNull);
         expect(vault.accessToken, isNull);
       },
     );
@@ -1133,7 +1224,7 @@ void main() {
         'gi_refresh_token=$testCookieValue1',
       );
       expect(core.events, isNot(contains('vault.clear')));
-      expect(vault.cookie!.value, testCookieValue2);
+      expect(vault.credential!.value, testCookieValue2);
     });
 
     test('a vault that throws on the token read is treated the same', () async {
@@ -1146,7 +1237,7 @@ void main() {
 
       expect(await session().restore(), isA<AuthAuthenticated>());
       expect(core.requestsTo('POST', '/auth/refresh'), hasLength(1));
-      expect(throwing.cookie!.value, testCookieValue2);
+      expect(throwing.credential!.value, testCookieValue2);
     });
 
     group('is removed', () {
@@ -1167,7 +1258,7 @@ void main() {
           'Bearer access-stored',
         );
         expect(vault.accessToken, isNull);
-        expect(vault.cookie, isNull);
+        expect(vault.credential, isNull);
       });
 
       test('when the session is lost', () async {
@@ -1186,7 +1277,7 @@ void main() {
         );
 
         expect(vault.accessToken, isNull);
-        expect(vault.cookie, isNull);
+        expect(vault.credential, isNull);
       });
 
       for (final (name, setup, failure) in [
@@ -1218,7 +1309,7 @@ void main() {
           expect(core.events, isNot(contains(contains('access-stored'))));
           expect(vault.accessToken, isNull);
           // The cookie stays for the app to decide (plan §9.3).
-          expect(vault.cookie, isNotNull);
+          expect(vault.credential, isNotNull);
         });
       }
     });
@@ -1268,7 +1359,7 @@ final class _ThrowingVault implements TokenVault {
   Future<VaultResult> read() => throw StateError('keystore corrupted');
 
   @override
-  Future<void> write(RefreshCookie cookie) =>
+  Future<void> write(RefreshCredential cookie) =>
       throw StateError('keystore corrupted');
 
   @override
@@ -1292,7 +1383,7 @@ final class _WipedVault implements TokenVault {
   Future<VaultResult> read() async => const VaultAbsent(wiped: true);
 
   @override
-  Future<void> write(RefreshCookie cookie) async {}
+  Future<void> write(RefreshCredential cookie) async {}
 
   @override
   Future<void> clear() async {}
@@ -1310,7 +1401,7 @@ final class _WipedVault implements TokenVault {
 /// A working cookie store whose access token entry breaks the contract and
 /// throws on read.
 final class _ThrowingAccessReadVault extends InMemoryTokenVault {
-  new([super._cookie, super._accessToken]);
+  new([super._credential, super._accessToken]);
 
   @override
   Future<PersistedAccessToken?> readAccessToken() =>
@@ -1321,10 +1412,10 @@ final class _ThrowingAccessReadVault extends InMemoryTokenVault {
 /// while writing; [dying] completes with the cookie being written.
 final class _DyingVault extends InMemoryTokenVault {
   bool dieOnNextWrite = false;
-  final dying = Completer<RefreshCookie>();
+  final dying = Completer<RefreshCredential>();
 
   @override
-  Future<void> write(RefreshCookie cookie) {
+  Future<void> write(RefreshCredential cookie) {
     if (!dieOnNextWrite) return super.write(cookie);
     dying.complete(cookie);
     return Completer<void>().future;

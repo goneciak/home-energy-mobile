@@ -3,15 +3,15 @@ import 'dart:async';
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/core/lifecycle/app_foreground.dart';
 import 'package:gi_home/src/features/account/application/account_controllers.dart';
-import 'package:gi_home/src/features/account/application/account_providers.dart';
 import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
 import 'package:gi_home/src/features/appliance/application/appliance_rebinder.dart';
 import 'package:gi_home/src/features/appliance/application/core_client_providers.dart';
-import 'package:gi_home/src/features/appliance/domain/appliance_profile.dart';
+import 'package:gi_home/src/features/appliance/application/instance_connection_manager.dart';
 import 'package:gi_home/src/features/demo/application/demo_mode.dart';
 import 'package:gi_home/src/features/devices/application/device_snapshot.dart';
 import 'package:gi_home/src/features/diagnostics/application/diagnostic_report_sharer.dart';
 import 'package:gi_home/src/features/diagnostics/application/diagnostics_providers.dart';
+import 'package:gi_home/src/features/homes/application/home_store_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'auth_session_notifier.g.dart';
@@ -47,26 +47,45 @@ class AuthSessionNotifier extends _$AuthSessionNotifier {
   Future<AuthState> build() async {
     final client = ref.watch(giCoreClientProvider);
     if (client == null) return const AuthState.unauthenticated();
-    final initialized = ref.read(applianceProfileProvider)?.isInitialized;
-    if (initialized != true) return const AuthState.unauthenticated();
+    final profile = ref.read(applianceProfileProvider);
+    if (profile == null || !profile.isInitialized) {
+      return const AuthState.unauthenticated();
+    }
+    // What this restore learns belongs to this instance, even when another
+    // one is in use by the time it ends.
+    final profileId = profile.profileId;
+    final run = ref;
+    final snapshots = ref.read(deviceSnapshotKeeperProvider);
+    final homes = ref.read(homeStoreProvider);
     try {
       final restored = await client.restoreSession();
-      if (restored case AuthAuthenticated(:final user)) _rememberUser(user);
+      // A session lost while restoring never reaches [_onSessionState]; what
+      // was cached for it goes here, also when another instance is in use by
+      // now.
+      if (restored is AuthSessionLost) {
+        unawaited(snapshots.wipe(profileId));
+        unawaited(homes.wipeCache(profileId));
+      }
+      if (restored case AuthAuthenticated(:final user) when run.mounted) {
+        _rememberUser(user, profileId);
+      }
       return restored;
     } on ApplianceResetFailure {
-      await forgetResetAppliance(ref);
+      if (run.mounted) await forgetResetAppliance(run, profileId);
       return const AuthState.unauthenticated();
     } on ApiFailure catch (failure) {
       // A new address rebuilds the client, and this provider with it, so
       // the restore runs again there; this error is then discarded.
-      if (_mayHaveMoved(failure)) await _rebindMovedAppliance();
+      if (_mayHaveMoved(failure) && run.mounted) {
+        await _rebindMovedAppliance(run);
+      }
       rethrow;
     } finally {
       // Subscribing after restore() avoids setting state during build; no
       // event can be missed because nothing awaits in between.
-      if (ref.mounted) {
+      if (run.mounted) {
         final subscription = client.session.states.listen(_onSessionState);
-        ref.onDispose(subscription.cancel);
+        run.onDispose(subscription.cancel);
         _reloadUserOnResume(client);
       }
     }
@@ -85,10 +104,10 @@ class AuthSessionNotifier extends _$AuthSessionNotifier {
   /// same fingerprint becomes the profile's address, silently and with the
   /// session kept (plan §9.3). Best effort: on any failure the original
   /// restore error stands.
-  Future<void> _rebindMovedAppliance() async {
-    await ref
+  Future<void> _rebindMovedAppliance(Ref run) async {
+    await run
         .read(applianceRebinderProvider)
-        .rebindIfMoved(stillWanted: () => ref.mounted);
+        .rebindIfMoved(stillWanted: () => run.mounted);
   }
 
   void _reloadUserOnResume(GiCoreClient client) {
@@ -116,7 +135,10 @@ class AuthSessionNotifier extends _$AuthSessionNotifier {
   void _onSessionState(AuthState next) {
     // `unknown` only precedes restore(); it never replaces a resolved state.
     if (next is AuthUnknown) return;
-    if (next case AuthAuthenticated(:final user)) _rememberUser(user);
+    if (next case AuthAuthenticated(:final user)) {
+      final profileId = ref.read(applianceProfileProvider)?.profileId;
+      if (profileId != null) _rememberUser(user, profileId);
+    }
     final wasAuthenticated = state.value is AuthAuthenticated;
     state = AsyncData(next);
     // A session lost (revoked, expired, logout-all on another phone) or
@@ -132,12 +154,15 @@ class AuthSessionNotifier extends _$AuthSessionNotifier {
     final profileId = ref.read(applianceProfileProvider)?.profileId;
     if (profileId == null) return;
     unawaited(ref.read(deviceSnapshotKeeperProvider).wipe(profileId));
+    unawaited(ref.read(homeStoreProvider).wipeCache(profileId));
   }
 
-  void _rememberUser(CurrentUser user) {
+  void _rememberUser(CurrentUser user, String profileId) {
     if (!ref.mounted) return;
     unawaited(
-      ref.read(applianceProfileProvider.notifier).rememberUserId(user.id),
+      ref
+          .read(applianceProfileProvider.notifier)
+          .rememberUserId(user.id, profileId: profileId),
     );
   }
 
@@ -155,12 +180,28 @@ class AuthSessionNotifier extends _$AuthSessionNotifier {
     required String email,
     required String password,
   }) async {
-    final user = await _client.login(email: email, password: password);
-    await ref
-        .read(applianceProfileProvider.notifier)
-        .rememberUser(email: email, userId: user.id);
+    final client = _client;
+    final profileId = ref.read(applianceProfileProvider)?.profileId;
+    final profiles = ref.read(applianceProfileProvider.notifier);
+    final CurrentUser user;
+    try {
+      user = await client.login(email: email, password: password);
+    } on ApplianceResetFailure {
+      if (ref.mounted && profileId != null) {
+        await forgetResetAppliance(ref, profileId);
+      }
+      rethrow;
+    }
+    await profiles.rememberUser(
+      email: email,
+      userId: user.id,
+      profileId: profileId,
+    );
     // Older sessions are offered for removal in the shell (plan M3.5).
-    if (ref.mounted) ref.read(accountPromptsProvider.notifier).loggedIn();
+    if (ref.mounted &&
+        ref.read(applianceProfileProvider)?.profileId == profileId) {
+      ref.read(accountPromptsProvider.notifier).loggedIn();
+    }
     return user;
   }
 
@@ -179,10 +220,14 @@ class AuthSessionNotifier extends _$AuthSessionNotifier {
     final reports = ref.read(reportDirectoryProvider);
     final snapshots = ref.read(deviceSnapshotKeeperProvider);
     final profileId = ref.read(applianceProfileProvider)?.profileId;
+    final homes = ref.read(homeStoreProvider);
     final result = await _client.logout();
     // Not awaited: secure storage must never hold up leaving the session;
     // the wipe never throws.
-    if (profileId != null) unawaited(snapshots.wipe(profileId));
+    if (profileId != null) {
+      unawaited(snapshots.wipe(profileId));
+      unawaited(homes.wipeCache(profileId));
+    }
     await diagnostics.clear();
     await DiagnosticReportSharer.deleteReports(reports);
     return result;
@@ -213,8 +258,16 @@ class AuthSessionNotifier extends _$AuthSessionNotifier {
   Future<void> Function() _sessionDataWipe() {
     final diagnostics = ref.read(diagnosticsServiceProvider);
     final reports = ref.read(reportDirectoryProvider);
+    final snapshots = ref.read(deviceSnapshotKeeperProvider);
+    final homes = ref.read(homeStoreProvider);
+    final profileId = ref.read(applianceProfileProvider)?.profileId;
     return () async {
       if (_exitDemo()) return;
+      // Also when another instance was put in use while the request ran.
+      if (profileId != null) {
+        unawaited(snapshots.wipe(profileId));
+        unawaited(homes.wipeCache(profileId));
+      }
       await diagnostics.clear();
       await DiagnosticReportSharer.deleteReports(reports);
     };
@@ -231,38 +284,15 @@ class AuthSessionNotifier extends _$AuthSessionNotifier {
     }
   }
 
-  /// Logs out (best effort) and removes the appliance and its stored
-  /// session from this phone. Without an authenticated session (restore
-  /// failed, appliance not set up) the cookie is only wiped locally.
+  /// Removes the instance in use from this phone
+  /// (`InstanceConnectionManager.remove`).
   ///
   /// In demo mode it only ends the demo.
   Future<void> forgetAppliance() async {
     if (_exitDemo()) return;
-    await _endApplianceSession();
-    await ref.read(applianceProfileProvider.notifier).forget();
-  }
-
-  /// D1 = A (plan §9.2): the confirmed appliance [probe] replaces the saved
-  /// one, after the user agreed. Like [forgetAppliance] the old session is
-  /// ended (best effort) and its cookie, access token, preferences and
-  /// diagnostics are wiped; the new profile then takes the old one's place
-  /// directly, so routing never passes through "no appliance". The caches
-  /// belong to the old client and go with it.
-  Future<void> replaceAppliance(
-    ProbeResult probe, {
-    bool cleartextNoticeShown = false,
-  }) async {
-    // A real appliance confirmed during the demo: the demo ends first, so
-    // the saved profile and its session are the ones replaced.
-    _exitDemo();
-    final profiles = ref.read(applianceProfileProvider.notifier);
-    await _endApplianceSession();
-    await profiles.replaceWith(
-      ApplianceProfile.fromProbe(
-        probe,
-        cleartextNoticeShown: cleartextNoticeShown,
-      ),
-    );
+    final profileId = ref.read(applianceProfileProvider)?.profileId;
+    if (profileId == null) return;
+    await ref.read(instanceConnectionManagerProvider).remove(profileId);
   }
 
   /// Ends demo mode; `false` when it was not on.
@@ -270,30 +300,6 @@ class AuthSessionNotifier extends _$AuthSessionNotifier {
     if (ref.read(demoModeProvider) == null) return false;
     ref.read(demoModeProvider.notifier).exit();
     return true;
-  }
-
-  Future<void> _endApplianceSession() async {
-    final diagnostics = ref.read(diagnosticsServiceProvider);
-    final reports = ref.read(reportDirectoryProvider);
-    final locales = ref.read(sessionLocaleStoreProvider);
-    final snapshots = ref.read(deviceSnapshotKeeperProvider);
-    final profileId = ref.read(applianceProfileProvider)?.profileId;
-    final client = ref.read(giCoreClientProvider);
-    if (client != null && client.session.state is AuthAuthenticated) {
-      await client.logout();
-    }
-    try {
-      await ref.read(tokenVaultProvider)?.clear();
-    } on Object {
-      // A cookie left behind is scoped to the old profile id and never read
-      // again.
-    }
-    // Not awaited: secure storage must never hold up leaving the session;
-    // the wipe never throws.
-    if (profileId != null) unawaited(snapshots.wipe(profileId));
-    await locales.clear();
-    await diagnostics.clear();
-    await DiagnosticReportSharer.deleteReports(reports);
   }
 }
 

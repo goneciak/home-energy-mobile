@@ -48,6 +48,9 @@ Future<void> main() async {
     late String relayId;
     late String sensorId;
     String? notSeeded;
+    // Set for a user with several homes: weather, solar and PV then have to
+    // name one.
+    String? userHome;
 
     Future<Response<Object?>> send(
       GiCoreClient client,
@@ -106,6 +109,7 @@ Future<void> main() async {
       final detail = await admin.device(deviceId);
       relayId = detail.heatingRelayEntityId!;
       sensorId = detail.controlTemperatureEntityId!;
+      userHome = await contractHomeId(user);
     });
 
     tearDownAll(() async {
@@ -232,23 +236,36 @@ Future<void> main() async {
           '/weather/hourly',
           '/weather/daily',
         ]) {
-          expectError(await send(user, path), 503, 'HTTP_503');
+          expectError(
+            await send(user, path, query: {'homeId': ?userHome}),
+            503,
+            'HTTP_503',
+          );
         }
-        expect(await user.weatherCurrent(), isA<EnvironmentNoData<Object?>>());
-        expect(await user.weatherHourly(), isA<EnvironmentNoData<Object?>>());
-        expect(await user.weatherDaily(), isA<EnvironmentNoData<Object?>>());
+        for (final result in [
+          await user.weatherCurrent(homeId: userHome),
+          await user.weatherHourly(homeId: userHome),
+          await user.weatherDaily(homeId: userHome),
+        ]) {
+          expect(result, isA<EnvironmentNoData<Object?>>());
+        }
       });
 
       seededTest('solar and PV forecast: 400 HTTP_400, mapped to "not '
           'configured"', () async {
-        expectError(await send(user, '/solar/current'), 400, 'HTTP_400');
-        expectError(await send(user, '/pv/forecast'), 400, 'HTTP_400');
+        for (final path in ['/solar/current', '/pv/forecast']) {
+          expectError(
+            await send(user, path, query: {'homeId': ?userHome}),
+            400,
+            'HTTP_400',
+          );
+        }
         expect(
-          await user.solarCurrent(),
+          await user.solarCurrent(homeId: userHome),
           isA<EnvironmentNotConfigured<Object?>>(),
         );
         expect(
-          await user.pvForecast(),
+          await user.pvForecast(homeId: userHome),
           isA<EnvironmentNotConfigured<Object?>>(),
         );
       });

@@ -10,8 +10,10 @@ import 'package:gi_home/src/core/theme/gi_tokens.dart';
 import 'package:gi_home/src/core/widgets/centered_form.dart';
 import 'package:gi_home/src/core/widgets/message_banner.dart';
 import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
+import 'package:gi_home/src/features/appliance/presentation/instances_button.dart';
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/auth/application/login_controller.dart';
+import 'package:gi_home/src/features/demo/application/demo_mode.dart';
 import 'package:gi_home/src/features/settings/presentation/language_selector.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -78,6 +80,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       }
     });
 
+    // Another appliance put in use: its own user, nothing typed for the
+    // previous one stays.
+    ref.listen(applianceProfileProvider.select((p) => p?.profileId), (_, _) {
+      _countdown?.cancel();
+      setState(() => _secondsLeft = 0);
+      _email.text = ref.read(applianceProfileProvider)?.lastUserEmail ?? '';
+      _password.clear();
+      ref.invalidate(loginControllerProvider);
+    });
+
     final l10n = context.l10n;
     final tokens = GiTokens.of(context);
     final textTheme = Theme.of(context).textTheme;
@@ -109,7 +121,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
           if (profile != null)
             Text(
-              l10n.loginSubtitle(profile.label),
+              l10n.loginSubtitle(profile.displayName),
               style: textTheme.titleMedium?.copyWith(color: tokens.textMuted),
               textAlign: TextAlign.center,
             ),
@@ -212,6 +224,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             onPressed: busy ? null : () => context.go(AppRoutes.recover),
             child: Text(l10n.loginForgotPassword),
           ),
+          if (!ref.watch(isDemoProvider)) InstancesButton(enabled: !busy),
         ],
       ),
     );

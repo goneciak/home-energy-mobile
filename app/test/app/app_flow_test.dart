@@ -9,6 +9,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/app/gi_home_app.dart';
+import 'package:gi_home/src/core/data/scope_key.dart';
 import 'package:gi_home/src/core/lifecycle/app_foreground.dart';
 import 'package:gi_home/src/core/platform/app_settings_opener.dart';
 import 'package:gi_home/src/core/platform/platform_providers.dart';
@@ -44,10 +45,8 @@ void main() {
   late FakeSettingsOpener settings;
 
   const seededDeviceId = '341584fe-d238-44e5-b97b-191ff594bb09';
-  final storedCookie = RefreshCookie(
-    name: 'gi_refresh_token',
+  final storedCookie = RefreshCredential(
     value: '11111111-1111-4111-8111-111111111111.${'B' * 43}',
-    path: '/api/v1/auth/refresh',
     obtainedAt: DateTime.utc(2026, 11, 17),
     absoluteExpiry: DateTime.utc(2099),
   );
@@ -60,7 +59,7 @@ void main() {
     DiagnosticsService? diagnostics,
     FlutterSecureStorage? secureStorage,
     HostResolver resolver = const StaticHostResolver({}),
-    Size physicalSize = const Size(1200, 3600),
+    Size physicalSize = const Size(1200, 6400),
   }) async {
     tester.platformDispatcher.localesTestValue = const [Locale('pl')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -106,6 +105,25 @@ void main() {
       await tester.pump();
     }
     return ProviderScope.containerOf(tester.element(find.byType(GiHomeApp)));
+  }
+
+  /// Removes the appliance in use through "Moje GI Home", up to the
+  /// confirmation.
+  Future<void> askToRemove(WidgetTester tester) async {
+    final menu = find.byKey(ValueKey('instance-menu-${testProfile.profileId}'));
+    if (menu.evaluate().isEmpty) {
+      await tester.tap(find.text('Moje GI Home'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Usuń z telefonu'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> confirmRemoval(WidgetTester tester) async {
+    await tester.tap(find.widgetWithText(FilledButton, 'Usuń z telefonu'));
+    await tester.pumpAndSettle();
   }
 
   setUp(() {
@@ -192,7 +210,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Zaloguj się'), findsOneWidget);
-    expect(vault.cookie, isNull);
+    expect(vault.credential, isNull);
 
     await tester.enterText(
       find.byType(TextFormField).first,
@@ -204,7 +222,7 @@ void main() {
 
     expectHome();
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(vault.cookie, isNotNull);
+    expect(vault.credential, isNotNull);
     expect(
       container.read(applianceProfileProvider)!.lastUserEmail,
       'owner@gihome.test',
@@ -225,7 +243,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Zaloguj się'), findsOneWidget);
-    expect(vault.cookie, isNull);
+    expect(vault.credential, isNull);
     expect(core.requestedRoutes, contains('POST /api/v1/auth/logout'));
   });
 
@@ -263,13 +281,16 @@ void main() {
       'GET /api/v1/auth/me',
     ]);
     // Home reads the list and the rooms, never details of non-heating
-    // devices; the profile (language, plan §13.2) is loaded alongside.
+    // devices; the profile (language, plan §13.2) and, for OWNER/ADMIN, the
+    // update status behind the Settings badge are loaded alongside.
     expect(core.requestedRoutes.skip(3).toSet(), {
+      'GET /api/v1/homes',
       'GET /api/v1/users/me/profile',
+      'GET /api/v1/appliance/updates/status',
       'GET /api/v1/devices',
       'GET /api/v1/rooms',
     });
-    expect(vault.cookie!.generation, 1);
+    expect(vault.credential!.generation, 1);
   });
 
   testWidgets('mustChangePassword holds the user on change password', (
@@ -324,7 +345,7 @@ void main() {
     await pumpApp(tester, profile: testProfile);
 
     expect(find.text('Nie udało się połączyć z GI Home'), findsOneWidget);
-    expect(vault.cookie, storedCookie);
+    expect(vault.credential, storedCookie);
 
     core.routes.addAll(healthyApplianceRoutes());
     await tester.tap(find.text('Spróbuj ponownie'));
@@ -364,7 +385,7 @@ void main() {
       expect(profile.profileId, testProfile.profileId);
       expect(profile.baseUrl, 'http://gi-home.local');
       expect(profile.hosts, ['http://gi-home.local', 'http://10.0.2.2:3000']);
-      expect(vault.cookie, isNotNull);
+      expect(vault.credential, isNotNull);
       expect(
         core.requests
             .where((r) => r.uri.path.endsWith('/auth/refresh'))
@@ -398,7 +419,7 @@ void main() {
       final profile = container.read(applianceProfileProvider)!;
       expect(profile.profileId, testProfile.profileId);
       expect(profile.baseUrl, testProfile.baseUrl);
-      expect(vault.cookie, storedCookie);
+      expect(vault.credential, storedCookie);
       expect(
         core.requests.where(
           (r) =>
@@ -410,7 +431,7 @@ void main() {
     });
 
     testWidgets('"Znajdź GI Home" on a failed restore lists the appliances '
-        'and replaces the profile after confirming', (tester) async {
+        'and adds the one confirmed', (tester) async {
       vault = InMemoryTokenVault(storedCookie);
       unreachableAt('10.0.2.2');
       core.routes['GET /api/v1/setup/status'] = (request) =>
@@ -438,16 +459,17 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tak, połącz'));
       await tester.pumpAndSettle();
-      // Not signed in: the session cannot be ended on the old appliance.
-      expect(find.textContaining('sesja pozostanie tam aktywna'), findsOne);
-      await tester.tap(find.widgetWithText(FilledButton, 'Zmień urządzenie'));
-      await tester.pumpAndSettle();
-
       final profile = container.read(applianceProfileProvider)!;
       expect(profile.profileId, isNot(testProfile.profileId));
       expect(profile.baseUrl, 'http://gi-home-2.local');
-      expect(vault.cookie, isNull);
-      expect(find.text('Zaloguj się'), findsWidgets);
+      // The earlier one stays saved.
+      expect(
+        container
+            .read(savedInstancesProvider)
+            .byId(testProfile.profileId)
+            ?.baseUrl,
+        testProfile.baseUrl,
+      );
     });
   });
 
@@ -558,7 +580,26 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Nie udało się połączyć z GI Home'), findsNothing);
-    expect(vault.cookie, isNull);
+    expect(vault.credential, isNull);
+  });
+
+  testWidgets('a session lost while restoring takes the cached homes and '
+      'devices with it', (tester) async {
+    final homes = ScopeKey.homesKey(testProfile.profileId);
+    final devices = ScopeKey(
+      instance: testProfile.profileId,
+      user: 'u1',
+    ).snapshotKey;
+    FlutterSecureStorage.setMockInitialValues({homes: '{}', devices: '{}'});
+    vault = InMemoryTokenVault(storedCookie);
+    core.routes['POST /api/v1/auth/refresh'] = (_) =>
+        jsonReply(errorEnvelope(401, 'AUTH_SESSION_REVOKED'), status: 401);
+
+    await pumpApp(tester, profile: testProfile);
+
+    const storage = FlutterSecureStorage();
+    expect(await storage.read(key: homes), isNull);
+    expect(await storage.read(key: devices), isNull);
   });
 
   group('appliance fingerprint (plan §9.3)', () {
@@ -576,7 +617,7 @@ void main() {
         core.requestedRoutes,
         isNot(contains('POST /api/v1/auth/refresh')),
       );
-      expect(vault.cookie, isNull);
+      expect(vault.credential, isNull);
       final profile = container.read(applianceProfileProvider)!;
       expect(profile.isInitialized, isFalse);
       expect(profile.label, testProfile.label);
@@ -611,7 +652,7 @@ void main() {
       expect(profile.initializedAt, testProfile.initializedAt);
       // Persisted, not only in memory.
       expect(
-        container.read(applianceProfileStoreProvider).read()!.label,
+        container.read(instanceStoreProvider).read().active!.label,
         'Dom nad jeziorem',
       );
     });
@@ -625,24 +666,21 @@ void main() {
     final container = await pumpApp(tester, profile: testProfile);
     expect(find.text('Nie udało się połączyć z GI Home'), findsOneWidget);
 
-    await tester.tap(find.text('Zmień urządzenie'));
-    await tester.pumpAndSettle();
-    expect(find.text('Zmienić urządzenie?'), findsOneWidget);
+    await askToRemove(tester);
+    expect(find.text('Usunąć GI Home?'), findsOneWidget);
     expect(find.textContaining('sesja pozostanie tam aktywna'), findsOneWidget);
     await tester.tap(find.text('Anuluj'));
     await tester.pumpAndSettle();
 
     expect(container.read(applianceProfileProvider), isNotNull);
-    expect(vault.cookie, storedCookie);
+    expect(vault.credential, storedCookie);
 
-    await tester.tap(find.text('Zmień urządzenie'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Zmień urządzenie'));
-    await tester.pumpAndSettle();
+    await askToRemove(tester);
+    await confirmRemoval(tester);
 
     expect(find.text('Połącz z GI Home'), findsOneWidget);
     expect(container.read(applianceProfileProvider), isNull);
-    expect(vault.cookie, isNull);
+    expect(vault.credential, isNull);
   });
 
   testWidgets('a cold start in the background refreshes only once in the '
@@ -841,16 +879,14 @@ void main() {
 
     await tester.tap(find.text('Ustawienia'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Zmień urządzenie'));
-    await tester.pumpAndSettle();
+    await askToRemove(tester);
 
-    expect(find.text('Zmienić urządzenie?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Zmień urządzenie'));
-    await tester.pumpAndSettle();
+    expect(find.text('Usunąć GI Home?'), findsOneWidget);
+    await confirmRemoval(tester);
 
     expect(find.text('Połącz z GI Home'), findsOneWidget);
     expect(container.read(applianceProfileProvider), isNull);
-    expect(vault.cookie, isNull);
+    expect(vault.credential, isNull);
     expect(core.requestedRoutes, contains('POST /api/v1/auth/logout'));
   });
   group('diagnostics', () {
@@ -967,10 +1003,8 @@ void main() {
         ..recordError(ErrorKind.zone, 'before change');
       final reports = leaveSharedReport();
 
-      await tester.tap(find.text('Zmień urządzenie'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Zmień urządzenie'));
-      await tester.pumpAndSettle();
+      await askToRemove(tester);
+      await confirmRemoval(tester);
 
       expect(find.text('Połącz z GI Home'), findsOneWidget);
       expect(diagnostics.errors, isEmpty);
@@ -1006,7 +1040,7 @@ void main() {
         container.read(diagnosticsServiceProvider).counters.localNetworkDenied,
         1,
       );
-      expect(vault.cookie, storedCookie);
+      expect(vault.credential, storedCookie);
 
       await tester.tap(find.text('Otwórz ustawienia'));
       await tester.pumpAndSettle();

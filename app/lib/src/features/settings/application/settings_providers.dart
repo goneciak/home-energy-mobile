@@ -9,6 +9,7 @@ import 'package:gi_home/src/features/appliance/application/core_client_providers
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/settings/data/language_preference_store.dart';
 import 'package:gi_home/src/features/settings/domain/session_expiry.dart';
+import 'package:gi_home/src/features/settings/domain/update_badge_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'settings_providers.g.dart';
@@ -37,13 +38,13 @@ class LanguagePreference extends _$LanguagePreference {
   }
 }
 
-/// Best-effort running GI Core version from `GET /appliance/updates/status`
-/// (plan §16), for OWNER/ADMIN only, so other roles never cause a 403.
-/// `null` when unknown: another role, no check yet, or any failure. Nothing
-/// is gated on it, but a change of version re-runs the capability probes
-/// ([coreCapabilitiesProvider]). Read each time Settings opens.
+/// `GET /appliance/updates/status`, read-only, for OWNER/ADMIN only so that
+/// other roles never cause a 403 (`null` for them). An appliance-level read:
+/// only the instance role counts, never a home role. Failures are thrown:
+/// the callers decide how quiet to be. Only a read; the app never starts a
+/// check or an installation.
 @riverpod
-Future<String?> applianceRunningVersion(Ref ref) async {
+Future<ApplianceUpdateStatus?> applianceUpdateStatus(Ref ref) async {
   final role = ref.watch(currentUserProvider.select((user) => user?.role));
   final client = ref.watch(giCoreClientProvider);
   if (role == null ||
@@ -51,8 +52,28 @@ Future<String?> applianceRunningVersion(Ref ref) async {
       !GiEndpoints.applianceUpdatesStatus.allows(role)) {
     return null;
   }
+  return await client.applianceUpdateStatus();
+}
+
+/// What the last update check found, for the Settings card and the badge on
+/// its tab; `null` for roles that may not read it. Errors surface as an
+/// error state (the card offers a retry); the badge ignores them.
+@riverpod
+Future<UpdateBadgeState?> updateBadgeState(Ref ref) async {
+  final status = await ref.watch(applianceUpdateStatusProvider.future);
+  return status == null ? null : UpdateBadgeState.from(status);
+}
+
+/// Best-effort running GI Core version from `GET /appliance/updates/status`
+/// (plan §16), for OWNER/ADMIN only, so other roles never cause a 403.
+/// `null` when unknown: another role, no check yet, or any failure. Nothing
+/// is gated on it, but a change of version re-runs the capability probes
+/// ([coreCapabilitiesProvider]). Read each time Settings opens.
+@riverpod
+Future<String?> applianceRunningVersion(Ref ref) async {
   try {
-    final status = await client.applianceUpdateStatus();
+    final status = await ref.watch(applianceUpdateStatusProvider.future);
+    if (status == null) return null;
     final version = status.runningVersion();
     if (ref.mounted) {
       ref.read(coreVersionChangesProvider.notifier).note(version);
@@ -65,7 +86,7 @@ Future<String?> applianceRunningVersion(Ref ref) async {
 
 /// `GET /settings/system` (device name, time zone) for OWNER/ADMIN/SERVICE,
 /// or `null` for other roles and on any failure: Settings then just leave
-/// those rows out.
+/// those rows out. Appliance-level, so home roles play no part.
 @riverpod
 Future<SystemSettings?> systemSettings(Ref ref) async {
   final role = ref.watch(currentUserProvider.select((user) => user?.role));

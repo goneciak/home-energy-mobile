@@ -7,6 +7,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/home_selection.dart';
+
 /// M3 heating schedules end to end against the real GI Core of a contract
 /// stack (plan §20 M3): connect → login → the fake device → schedules →
 /// create a whole-day schedule for every day → it shows as active now →
@@ -144,6 +146,7 @@ void main() {
       tester,
       find.widgetWithText(FilledButton, l10n.loginSubmit),
     );
+    await chooseSeededHome(tester);
 
     // The fake device → its schedules (none yet).
     await tapWhenVisible(tester, find.text(fakeDevice));

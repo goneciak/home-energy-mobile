@@ -1,0 +1,45 @@
+{
+  "id": "844dd29f-baa5-4dfe-ab95-e9dbdbebb75f",
+  "name": "Fake kotłownia",
+  "description": null,
+  "serialNumber": null,
+  "manufacturer": "GI Contract Fakes",
+  "model": "fake-esphome",
+  "firmwareVersion": "0.1.0-fake",
+  "status": "ONLINE",
+  "type": "ESP32",
+  "roomId": "316775bf-aa3b-444f-898f-916b2e40f3a1",
+  "homeId": "00000000-0000-4000-8000-000000000001",
+  "createdAt": "2026-11-30T17:28:14.941Z",
+  "updatedAt": "2026-11-30T17:30:43.813Z",
+  "lastSeenAt": "2026-11-30T17:30:31.017Z",
+  "enabled": true,
+  "communicationMode": "LEGACY_ESPHOME",
+  "lastConnectionError": null,
+  "lastConnectionAttemptAt": "2026-11-30T17:30:30.914Z",
+  "lastKnownIp": "fake-esphome",
+  "heatingRelayEntityId": "cmx3jki6o000a01otyst7ppne",
+  "controlTemperatureEntityId": "cmx3jki79000b01otmbk4l5dq",
+  "pumpRelayEntityId": null,
+  "pumpComparisonEntityId": null,
+  "inverterIntegrationMode": "DISABLED",
+  "inverterVendorProfileId": null,
+  "heatingSuspended": false,
+  "fallbackThresholdMs": 120000,
+  "boilerEstimateWindowMinutes": 10,
+  "localControlTemperatureSource": "SUPPLY",
+  "dryRun": false,
+  "activeFaultCount": 0,
+  "currentState": null,
+  "capabilities": [
+    {
+      "id": "4c0dc9b4-af72-4179-8a78-eb184e3739c6",
+      "type": "RELAY"
+    },
+    {
+      "id": "c201a8cf-e4ef-43ff-9b54-a2ce1eaaab13",
+      "type": "TEMPERATURE"
+    }
+  ],
+  "connectivityState": "ONLINE"
+}

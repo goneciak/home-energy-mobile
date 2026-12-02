@@ -42,6 +42,7 @@ _DeviceDetail _$DeviceDetailFromJson(
           ProductStatus.unknown,
     ),
     roomId: $checkedConvert('roomId', (v) => v as String?),
+    homeId: $checkedConvert('homeId', (v) => v as String?),
     lastSeenAt: $checkedConvert(
       'lastSeenAt',
       (v) => v == null ? null : DateTime.parse(v as String),
@@ -171,6 +172,7 @@ Map<String, dynamic> _$DeviceDetailToJson(
   'firmwareVersion': instance.firmwareVersion,
   'status': _$ProductStatusEnumMap[instance.status]!,
   'roomId': instance.roomId,
+  'homeId': instance.homeId,
   'lastSeenAt': instance.lastSeenAt?.toIso8601String(),
   'entities': instance.entities.map((e) => e.toJson()).toList(),
   'communicationMode': _$CommunicationModeEnumMap[instance.communicationMode]!,

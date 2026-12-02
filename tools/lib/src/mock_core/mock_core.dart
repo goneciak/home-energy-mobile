@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:gi_core_api/gi_core_api.dart';
+import 'package:gi_tools/src/mock_core/shadow_boiler.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 
@@ -94,6 +95,37 @@ Directory resolveFixturesDir(Directory root, String? ref) {
   return dirs.first;
 }
 
+/// Which generation of GI Core [MockCore] behaves like.
+enum MockCoreMode {
+  /// An older GI Core: the refresh token travels only as a cookie,
+  /// `X-GI-Client` is ignored and there are no homes.
+  legacy,
+
+  /// A GI Core with homes and mobile session mode.
+  current,
+}
+
+/// A home of a [MockCore] in [MockCoreMode.current]. Devices, rooms and
+/// automations no home lists belong to the first home.
+final class MockHome {
+  const new(
+    this.id,
+    this.name, {
+    this.deviceIds = const {},
+    this.roomIds = const {},
+    this.automationIds = const {},
+  });
+
+  final String id;
+  final String name;
+  final Set<String> deviceIds;
+  final Set<String> roomIds;
+  final Set<String> automationIds;
+}
+
+/// What a home role allows.
+enum _HomeAction { read, control, manageDevices }
+
 final class _Session {
   new(this.id, this.user, this.password, this.refresh, this.createdAt);
 
@@ -102,6 +134,9 @@ final class _Session {
   final Map<String, Object?> user;
   final String password;
   String refresh;
+
+  /// The token the last rotation replaced.
+  String? previousRefresh;
   bool revoked = false;
 }
 
@@ -150,6 +185,27 @@ final class _Access {
 ///   recovery regenerate/reset and the profile update act on memory. The
 ///   other M3 reads (weather, sun, PV, PV plan, history) serve fixtures.
 /// * Anything else is Core's `404 HTTP_404` envelope.
+///
+/// [mode] picks the generation of GI Core:
+///
+/// * [MockCoreMode.legacy]: cookie sessions only, `X-GI-Client` ignored,
+///   `GET /homes` is `404 HTTP_404`, `homeId` on `GET /devices` and in the
+///   `POST /rooms` body is `400 VALIDATION_FAILED`.
+/// * [MockCoreMode.current] (default): with `X-GI-Client: mobile` the refresh
+///   token travels in the body and no cookie is set; replaying the token the
+///   last rotation replaced revokes the session
+///   (`AUTH_REFRESH_TOKEN_REUSED`), an older one is
+///   `AUTH_REFRESH_TOKEN_INVALID`, as the live session rotation contract
+///   test records; a session ends [sessionTtl] after login.
+///   `GET /homes` lists the account's [homes]; devices, rooms and automations
+///   carry `homeId` and are limited to those homes, narrowed by `homeId`. The
+///   instance role and the home role both apply: a device of a home the
+///   account has no role in is `404 DEVICE_NOT_FOUND`, a role that lacks the
+///   action is `403 HOME_FORBIDDEN` (an automation: `404`), weather, sun and
+///   PV forecast need one home (`422 HOME_REQUIRED` when ambiguous,
+///   `404 HOME_NOT_FOUND` for a foreign one).
+///
+/// An account without an entry in [setMembership] owns every home.
 final class MockCore {
   new({
     required this.fixtures,
@@ -158,8 +214,90 @@ final class MockCore {
     this.freshLastSeen = true,
     DateTime Function()? now,
     Random? random,
+    this.mode = MockCoreMode.current,
+    this.homes = const [MockHome(defaultHomeId, 'Mój dom')],
+    this.sessionTtl = const Duration(days: 30),
+    this.setupOverrides = const {},
+    this.shadowBoiler = false,
   }) : _now = now ?? DateTime.now,
        _random = random ?? Random.secure();
+
+  /// Changing it models an upgrade (or rollback) of the appliance: stored
+  /// sessions stay.
+  MockCoreMode mode;
+
+  final List<MockHome> homes;
+
+  /// How long a session lives; a rotation does not extend it.
+  final Duration sessionTtl;
+
+  /// Fields replacing the recorded `/setup/status` ones, so that two mocks
+  /// can be told apart as two appliances.
+  final Map<String, Object?> setupOverrides;
+
+  /// Adds a synthetic GI Boiler in SHADOW mode ([ShadowBoiler]) to the
+  /// devices of a current-mode GI Core, with `GET .../boiler/config`.
+  final bool shadowBoiler;
+
+  static const defaultHomeId = 'd1000000-0000-4000-8000-000000000001';
+  static const secondHomeId = 'd2000000-0000-4000-8000-000000000002';
+
+  /// E-mail -> home id -> role, for the accounts [setMembership] touched.
+  final Map<String, Map<String, HomeRole>> _memberships = {};
+
+  /// E-mail -> instance role replacing the recorded one.
+  final Map<String, UserRole> _instanceRoles = {};
+
+  /// Two homes: the second one gets the last recorded device and room.
+  static List<MockHome> twoHomes(MockCoreFixtures fixtures) {
+    String? lastId(Object? rows) => rows is List && rows.isNotEmpty
+        ? (rows.last as Map<String, Object?>)['id'] as String?
+        : null;
+    final list = fixtures.success('DevicesController_list');
+    final device = lastId(list is Map<String, Object?> ? list['items'] : null);
+    final room = lastId(fixtures.success('RoomsController_list'));
+    return [
+      const MockHome(defaultHomeId, 'Mój dom'),
+      MockHome(
+        secondHomeId,
+        'Domek letniskowy',
+        deviceIds: {?device},
+        roomIds: {?room},
+      ),
+    ];
+  }
+
+  /// Gives [email] the [role] in the home [homeId]; `null` takes the
+  /// access away.
+  void setMembership(String email, String homeId, HomeRole? role) {
+    final roles = _memberships[email] ??= {
+      for (final home in homes) home.id: HomeRole.owner,
+    };
+    if (role == null) {
+      roles.remove(homeId);
+    } else {
+      roles[homeId] = role;
+    }
+  }
+
+  /// The instance role of [email] from the next request on.
+  void setInstanceRole(String email, UserRole role) {
+    _instanceRoles[email] = role;
+    for (final session in _sessions) {
+      if (session.user['email'] == email) {
+        session.user['role'] = role.name.toUpperCase();
+      }
+    }
+  }
+
+  /// Revokes the sessions of [email], or every session.
+  void revokeSessions([String? email]) {
+    for (final session in _sessions) {
+      if (email == null || session.user['email'] == email) {
+        session.revoked = true;
+      }
+    }
+  }
 
   final MockCoreFixtures fixtures;
 
@@ -210,6 +348,51 @@ final class MockCore {
 
   Handler get handler => _handle;
 
+  /// Answers one request without a socket, for the transport of a test.
+  Future<({int status, Map<String, List<String>> headers, String body})> answer(
+    String method,
+    Uri uri, {
+    Map<String, String> headers = const {},
+    String? body,
+  }) async {
+    final response = await _handle(
+      Request(method, uri, headers: headers, body: body),
+    );
+    return (
+      status: response.statusCode,
+      headers: response.headersAll,
+      body: await response.readAsString(),
+    );
+  }
+
+  /// [handler] that also takes the hooks of integration tests, as JSON:
+  /// `POST /__test/mode {mode}`, `/__test/membership {email, homeId, role}`
+  /// (`role` null removes the access) and `/__test/revoke-sessions {email?}`.
+  Handler get handlerWithTestHooks => (request) async {
+    final segments = request.url.pathSegments;
+    if (request.method != 'POST' || segments.firstOrNull != '__test') {
+      return await _handle(request);
+    }
+    final body =
+        jsonDecode(await request.readAsString()) as Map<String, Object?>;
+    switch (segments.last) {
+      case 'mode':
+        mode = MockCoreMode.values.byName(body['mode']! as String);
+      case 'membership':
+        final role = body['role'] as String?;
+        setMembership(
+          body['email']! as String,
+          body['homeId']! as String,
+          role == null ? null : HomeRole.values.byName(role),
+        );
+      case 'revoke-sessions':
+        revokeSessions(body['email'] as String?);
+      default:
+        return Response.notFound(null);
+    }
+    return Response(204);
+  };
+
   Future<Response> _handle(Request request) async {
     final requestId =
         request.headers['x-request-id'] ?? _uuid(); // Core echoes it.
@@ -235,6 +418,16 @@ final class MockCore {
       );
     }
     final (endpoint, params) = match;
+    final legacy = mode == MockCoreMode.legacy;
+    if (legacy && endpoint.id == GiEndpoints.homesList.id) {
+      return _error(
+        request,
+        requestId,
+        404,
+        'HTTP_404',
+        'Cannot ${request.method} $path',
+      );
+    }
 
     _Access? access;
     if (endpoint.requiresAuth) {
@@ -247,12 +440,39 @@ final class MockCore {
         return _error(request, requestId, 403, 'HTTP_403', 'Forbidden');
       }
     }
+    final homeId = request.url.queryParameters['homeId'];
+    if (legacy) {
+      if (homeId != null && endpoint.id == GiEndpoints.devicesList.id) {
+        return _error(
+          request,
+          requestId,
+          400,
+          'VALIDATION_FAILED',
+          'Validation failed.',
+          details: {
+            'homeId': ['property homeId should not exist'],
+          },
+        );
+      }
+    } else if (access != null) {
+      _checkAccess(request, requestId, endpoint, params, access, homeId);
+    }
+
+    if (endpoint.id == GiEndpoints.setupStatus.id &&
+        setupOverrides.isNotEmpty) {
+      return _json({
+        ...?fixtures.success(endpoint.id) as Map<String, Object?>?,
+        ...setupOverrides,
+      });
+    }
 
     switch (endpoint.id) {
+      case 'HomesController_list':
+        return _json(_homesOf(access!.session));
       case 'AuthController_login':
         return await _login(request, requestId);
       case 'AuthController_refresh':
-        return _refresh(request, requestId);
+        return await _refresh(request, requestId);
       case 'AuthController_logout':
         access!.session.revoked = true;
         return Response(204, headers: {'set-cookie': _clearCookie()});
@@ -323,6 +543,55 @@ final class MockCore {
         );
       case 'DevicesController_update':
         return await _updateDevice(request, requestId, params['id']!);
+      case 'BoilerConfigController_get' when !legacy:
+        return _boilerConfig(request, requestId, params['id']!);
+      case 'DeviceEventsController_list' when !legacy:
+        return _deviceEvents(request, requestId, params['id']!);
+      case 'HomesController_members':
+        return _members(request, requestId, access!.session, params);
+      case 'HomesController_accept':
+        return await _acceptInvitation(request, requestId, access!.session);
+      case 'HomesController_role':
+        return await _changeMemberRole(
+          request,
+          requestId,
+          access!.session,
+          params,
+        );
+      case 'HomesController_remove':
+        return _removeMember(request, requestId, access!.session, params);
+      case 'DevicesController_list':
+        final list = _withBoiler(_withRoomIds(fixtures.success(endpoint.id)));
+        return _json(
+          _freshen(
+            legacy ? list : _scopedDevices(list, access!.session, homeId),
+          ),
+        );
+      case 'RoomsController_list':
+        return _json(
+          legacy
+              ? _sortedRooms()
+              : _scoped(_sortedRooms(), access!.session, homeId, _homeOfRoom),
+        );
+      case 'RoomsController_create':
+        return await _createRoom(request, requestId, access!.session);
+      case 'RoomsController_update':
+        return await _updateRoom(request, requestId, params['id']!);
+      case 'AutomationsController_list':
+        return _json(
+          legacy
+              ? _automations
+              : _scoped(
+                  _automations,
+                  access!.session,
+                  homeId,
+                  _homeOfAutomation,
+                ),
+        );
+      case 'AutomationsController_setEnabled':
+        return await _setAutomationEnabled(request, requestId, params['id']!);
+      case 'AutomationsController_remove':
+        return _deleteAutomation(request, requestId, params['id']!);
       case 'DevicesController_updateControlStrategy':
         return await _updateControlStrategy(request, requestId, params['id']!);
     }
@@ -387,6 +656,472 @@ final class MockCore {
       );
     }
     return null;
+  }
+
+  // --- Homes ---------------------------------------------------------------
+
+  final Map<String, String> _createdRoomHomes = {};
+
+  /// Invitations a test hands out: token -> home and role. A token works
+  /// once; accepting it removes it.
+  final Map<String, ({String homeId, HomeRole role})> invitations = {};
+
+  /// The members of a home besides the signed-in accounts, by home id and
+  /// user id. Every home starts with a member and a viewer.
+  late final Map<String, Map<String, Map<String, Object?>>> _otherMembers = {
+    for (final home in homes)
+      home.id: {
+        'mock-member-${home.id}': _memberRow(
+          'mock-member-${home.id}',
+          HomeRole.member,
+          'anna@example.test',
+          'Anna',
+          'Kowalska',
+        ),
+        'mock-viewer-${home.id}': _memberRow(
+          'mock-viewer-${home.id}',
+          HomeRole.viewer,
+          'jan@example.test',
+          null,
+          null,
+        ),
+      },
+  };
+
+  static Map<String, Object?> _memberRow(
+    String userId,
+    HomeRole role,
+    String email,
+    String? firstName,
+    String? lastName,
+  ) => {
+    'userId': userId,
+    'role': role.name.toUpperCase(),
+    'email': email,
+    'firstName': firstName,
+    'lastName': lastName,
+  };
+
+  /// The rows of `GET /homes/:homeId/members`: the signed-in account and the
+  /// other members of the home.
+  List<Map<String, Object?>> _membersOf(_Session session, String homeId) {
+    final role = _roleIn(session, homeId);
+    return [
+      if (role != null)
+        _memberRow(
+          session.user['id']! as String,
+          role,
+          session.user['email']! as String,
+          session.user['firstName'] as String?,
+          session.user['lastName'] as String?,
+        ),
+      ...?_otherMembers[homeId]?.values,
+    ];
+  }
+
+  Response _members(
+    Request request,
+    String requestId,
+    _Session session,
+    Map<String, String> params,
+  ) {
+    final homeId = params['homeId']!;
+    // Only an owner manages members; in this mock that is the same check as
+    // managing devices.
+    _assertHome(request, requestId, session, homeId, _HomeAction.manageDevices);
+    return _json(_membersOf(session, homeId));
+  }
+
+  Future<Response> _acceptInvitation(
+    Request request,
+    String requestId,
+    _Session session,
+  ) async {
+    final body = await _typedBody(
+      request,
+      requestId,
+      valid: {'token': (v) => v is String ? null : 'token must be a string'},
+      required: const ['token'],
+    );
+    final invitation = invitations[body['token']];
+    if (invitation == null) {
+      return _error(
+        request,
+        requestId,
+        404,
+        'INVITE_INVALID',
+        'The invitation is invalid, expired or not addressed to you.',
+      );
+    }
+    invitations.remove(body['token']);
+    // An existing membership is never downgraded.
+    final existing = _roleIn(session, invitation.homeId);
+    if (existing == null) {
+      setMembership(
+        session.user['email']! as String,
+        invitation.homeId,
+        invitation.role,
+      );
+    }
+    return _json({
+      'homeId': invitation.homeId,
+      'role': (existing ?? invitation.role).name.toUpperCase(),
+    });
+  }
+
+  int _ownersOf(_Session session, String homeId) =>
+      _membersOf(session, homeId).where((m) => m['role'] == 'OWNER').length;
+
+  Response _memberNotFound(Request request, String requestId) =>
+      _error(request, requestId, 404, 'MEMBER_NOT_FOUND', 'Member not found.');
+
+  Response _lastOwner(Request request, String requestId) => _error(
+    request,
+    requestId,
+    409,
+    'LAST_OWNER',
+    'A home must keep at least one owner.',
+  );
+
+  Future<Response> _changeMemberRole(
+    Request request,
+    String requestId,
+    _Session session,
+    Map<String, String> params,
+  ) async {
+    final homeId = params['homeId']!;
+    final userId = params['userId']!;
+    _assertHome(request, requestId, session, homeId, _HomeAction.manageDevices);
+    final body = await _typedBody(
+      request,
+      requestId,
+      valid: {
+        'role': (v) => v == 'OWNER' || v == 'MEMBER' || v == 'VIEWER'
+            ? null
+            : 'role must be one of OWNER, MEMBER, VIEWER',
+      },
+      required: const ['role'],
+    );
+    final role = HomeRole.values.byName(
+      (body['role']! as String).toLowerCase(),
+    );
+    final target = _membersOf(
+      session,
+      homeId,
+    ).where((m) => m['userId'] == userId).firstOrNull;
+    if (target == null) return _memberNotFound(request, requestId);
+    if (target['role'] == 'OWNER' &&
+        role != HomeRole.owner &&
+        _ownersOf(session, homeId) <= 1) {
+      return _lastOwner(request, requestId);
+    }
+    if (userId == session.user['id']) {
+      setMembership(session.user['email']! as String, homeId, role);
+    } else {
+      _otherMembers[homeId]![userId]!['role'] = role.name.toUpperCase();
+    }
+    return Response(204);
+  }
+
+  Response _removeMember(
+    Request request,
+    String requestId,
+    _Session session,
+    Map<String, String> params,
+  ) {
+    final homeId = params['homeId']!;
+    final userId = params['userId']!;
+    final leaving = userId == session.user['id'];
+    if (leaving) {
+      if (_roleIn(session, homeId) == null) {
+        throw _refusal(request, requestId, 404, 'HOME_NOT_FOUND');
+      }
+    } else {
+      _assertHome(
+        request,
+        requestId,
+        session,
+        homeId,
+        _HomeAction.manageDevices,
+      );
+    }
+    final target = _membersOf(
+      session,
+      homeId,
+    ).where((m) => m['userId'] == userId).firstOrNull;
+    if (target == null) return _memberNotFound(request, requestId);
+    if (target['role'] == 'OWNER' && _ownersOf(session, homeId) <= 1) {
+      return _lastOwner(request, requestId);
+    }
+    if (leaving) {
+      setMembership(session.user['email']! as String, homeId, null);
+    } else {
+      _otherMembers[homeId]!.remove(userId);
+    }
+    return Response(204);
+  }
+
+  /// `GET /devices/{id}/events`: a deterministic journal, newest first; the
+  /// synthetic boiler has more entries than a first page holds.
+  Response _deviceEvents(Request request, String requestId, String id) {
+    if (!_deviceExists(id)) {
+      return _error(
+        request,
+        requestId,
+        404,
+        'DEVICE_NOT_FOUND',
+        'Device not found.',
+      );
+    }
+    final limit = int.tryParse(request.url.queryParameters['limit'] ?? '100');
+    if (limit == null || limit < 1 || limit > 500) {
+      return _error(
+        request,
+        requestId,
+        400,
+        'VALIDATION_FAILED',
+        'Validation failed.',
+        details: {
+          'limit': ['limit must be between 1 and 500'],
+        },
+      );
+    }
+    final total = _hasShadowBoiler && id == ShadowBoiler.id ? 160 : 12;
+    final now = _now().toUtc();
+    return _json({
+      'deviceId': id,
+      'events': [
+        for (var i = 0; i < total && i < limit; i++)
+          _eventAt(id, i, total, now),
+      ],
+    });
+  }
+
+  static const _eventKinds = [
+    ('INFO', 'NETWORK', 'WIFI_CONNECTED'),
+    ('INFO', 'SYSTEM', 'BOOT_COMPLETE'),
+    ('NOTICE', 'CONFIG', 'CONFIG_SYNCED'),
+    ('WARNING', 'SENSORS', 'SENSOR_TIMEOUT'),
+    ('INFO', 'HEATING', 'HEATING_CYCLE_STARTED'),
+    ('ERROR', 'RELAY', 'RELAY_FEEDBACK_MISMATCH'),
+  ];
+
+  static Map<String, Object?> _eventAt(
+    String deviceId,
+    int i,
+    int total,
+    DateTime now,
+  ) {
+    final (severity, module, code) = _eventKinds[i % _eventKinds.length];
+    final sourceId = total - i;
+    return {
+      'id': '$deviceId-event-$sourceId',
+      'sourceEventId': '$sourceId',
+      'deviceTimestampMs': '${sourceId * 60000}',
+      'severity': severity,
+      'module': module,
+      'code': code,
+      'payloadHex': '',
+      'receivedAt': now
+          .subtract(Duration(minutes: 7 + i * 23))
+          .toIso8601String(),
+    };
+  }
+
+  static bool _can(HomeRole? role, _HomeAction action) => switch (role) {
+    HomeRole.owner => true,
+    HomeRole.member => action != _HomeAction.manageDevices,
+    HomeRole.viewer || HomeRole.service => action == _HomeAction.read,
+    HomeRole.unknown || null => false,
+  };
+
+  HomeRole? _roleIn(_Session session, String homeId) {
+    if (!homes.any((h) => h.id == homeId)) return null;
+    final roles = _memberships[session.user['email']];
+    return roles == null ? HomeRole.owner : roles[homeId];
+  }
+
+  List<String> _homeIdsOf(_Session session, _HomeAction action) => [
+    for (final home in homes)
+      if (_can(_roleIn(session, home.id), action)) home.id,
+  ];
+
+  List<Map<String, Object?>> _homesOf(_Session session) => [
+    for (final home in homes)
+      if (_roleIn(session, home.id) case final role?)
+        {'id': home.id, 'name': home.name, 'role': role.name.toUpperCase()},
+  ]..sort((a, b) => (a['name']! as String).compareTo(b['name']! as String));
+
+  String _homeOf(Set<String> Function(MockHome home) ids, Object? id) =>
+      homes.where((h) => ids(h).contains(id)).firstOrNull?.id ?? homes.first.id;
+
+  String _homeOfDevice(String id) => _homeOf((h) => h.deviceIds, id);
+
+  String _homeOfRoom(Map<String, Object?> room) =>
+      _createdRoomHomes[room['id']] ?? _homeOf((h) => h.roomIds, room['id']);
+
+  String _homeOfAutomation(Map<String, Object?> rule) =>
+      _homeOf((h) => h.automationIds, rule['id']);
+
+  /// The rows of the homes the account can read, narrowed to [homeId], each
+  /// with its `homeId`.
+  List<Map<String, Object?>> _scoped(
+    Iterable<Map<String, Object?>> rows,
+    _Session session,
+    String? homeId,
+    String Function(Map<String, Object?> row) homeOf,
+  ) {
+    final readable = _homeIdsOf(session, _HomeAction.read);
+    return [
+      for (final row in rows)
+        if (homeOf(row) case final home
+            when readable.contains(home) && (homeId == null || home == homeId))
+          {...row, 'homeId': home},
+    ];
+  }
+
+  Object? _scopedDevices(Object? list, _Session session, String? homeId) {
+    if (list is! Map<String, Object?> || list['items'] is! List) return list;
+    final items = _scoped(
+      (list['items']! as List).cast<Map<String, Object?>>(),
+      session,
+      homeId,
+      (row) => _homeOfDevice(row['id']! as String),
+    );
+    return {
+      ...list,
+      'items': items,
+      'total': items.length,
+      'totalPages': items.isEmpty ? 0 : 1,
+    };
+  }
+
+  _Reply _refusal(Request request, String requestId, int status, String code) =>
+      _Reply(_error(request, requestId, status, code, code));
+
+  /// `404 HOME_NOT_FOUND` without a role in [homeId], `403 HOME_FORBIDDEN`
+  /// when the role lacks [action].
+  void _assertHome(
+    Request request,
+    String requestId,
+    _Session session,
+    String homeId,
+    _HomeAction action,
+  ) {
+    final role = _roleIn(session, homeId);
+    if (role == null) {
+      throw _refusal(request, requestId, 404, 'HOME_NOT_FOUND');
+    }
+    if (!_can(role, action)) {
+      throw _refusal(request, requestId, 403, 'HOME_FORBIDDEN');
+    }
+  }
+
+  /// The home a new room goes to: the named one, else the only owned one.
+  String _creationHome(
+    Request request,
+    String requestId,
+    _Session session,
+    String? requested,
+  ) {
+    if (requested != null) {
+      _assertHome(
+        request,
+        requestId,
+        session,
+        requested,
+        _HomeAction.manageDevices,
+      );
+      return requested;
+    }
+    final owned = [
+      for (final home in homes)
+        if (_roleIn(session, home.id) == HomeRole.owner) home.id,
+    ];
+    if (owned.length != 1) {
+      throw _refusal(request, requestId, 422, 'HOME_REQUIRED');
+    }
+    return owned.single;
+  }
+
+  static const List<Endpoint> _homeLevelReads = [
+    GiEndpoints.weatherCurrent,
+    GiEndpoints.weatherHourly,
+    GiEndpoints.weatherDaily,
+    GiEndpoints.solarCurrent,
+    GiEndpoints.pvForecast,
+  ];
+
+  static const _controlWrites = {
+    'DeviceEspHomeSyncController_setSwitchState',
+    'HeatingScheduleController_create',
+    'HeatingScheduleController_update',
+    'HeatingScheduleController_remove',
+  };
+
+  /// The home checks of one request, before its body is looked at.
+  void _checkAccess(
+    Request request,
+    String requestId,
+    Endpoint endpoint,
+    Map<String, String> params,
+    _Access access,
+    String? homeId,
+  ) {
+    final session = access.session;
+    if (_homeLevelReads.any((e) => e.id == endpoint.id)) {
+      if (homeId != null) {
+        _assertHome(request, requestId, session, homeId, _HomeAction.read);
+      } else if (_homeIdsOf(session, _HomeAction.read).length != 1) {
+        throw _refusal(request, requestId, 422, 'HOME_REQUIRED');
+      }
+      return;
+    }
+    if (endpoint.path.startsWith('/devices/{id}')) {
+      final id = params['id']!;
+      if (!_deviceExists(id)) return;
+      final role = _roleIn(session, _homeOfDevice(id));
+      if (role == null) {
+        throw _refusal(request, requestId, 404, 'DEVICE_NOT_FOUND');
+      }
+      final action = endpoint.method == HttpMethod.get
+          ? _HomeAction.read
+          : _controlWrites.contains(endpoint.id)
+          ? _HomeAction.control
+          : _HomeAction.manageDevices;
+      if (!_can(role, action)) {
+        throw _refusal(request, requestId, 403, 'HOME_FORBIDDEN');
+      }
+    } else if (endpoint.path.startsWith('/rooms/{id}')) {
+      final room = _rooms.where((r) => r['id'] == params['id']).firstOrNull;
+      if (room == null) return;
+      _assertHome(
+        request,
+        requestId,
+        session,
+        _homeOfRoom(room),
+        _HomeAction.manageDevices,
+      );
+    } else if (endpoint.path.startsWith('/automations/{id}')) {
+      final rule = _automations
+          .where((r) => r['id'] == params['id'])
+          .firstOrNull;
+      if (rule == null) return;
+      final role = _roleIn(session, _homeOfAutomation(rule));
+      if (!_can(role, _HomeAction.manageDevices)) {
+        throw _refusal(request, requestId, 404, 'AUTOMATION_NOT_FOUND');
+      }
+    }
+  }
+
+  bool _deviceExists(String id) {
+    if (_hasShadowBoiler && id == ShadowBoiler.id) return true;
+    final list = fixtures.success('DevicesController_list');
+    final items = list is Map<String, Object?> ? list['items'] : null;
+    return [
+      if (items is List) ...items,
+      ...fixtures.successCases('DevicesController_get'),
+    ].any((d) => d is Map<String, Object?> && d['id'] == id);
   }
 
   _Access _authenticate(Request request, String requestId) {
@@ -459,7 +1194,11 @@ final class MockCore {
     final login =
         fixtures.success('AuthController_login') as Map<String, Object?>? ??
         const {};
-    final user = {...?login['user'] as Map<String, Object?>?, 'email': email};
+    final user = {
+      ...?login['user'] as Map<String, Object?>?,
+      'email': email,
+      'role': ?_instanceRoles[email]?.name.toUpperCase(),
+    };
     final session = _Session(
       _uuid(),
       user,
@@ -469,43 +1208,77 @@ final class MockCore {
     );
     _sessions.add(session);
     _sessionsByRefresh[session.refresh] = session;
+    return _tokens(request, session, user: user);
+  }
+
+  bool _isMobile(Request request) =>
+      mode == MockCoreMode.current &&
+      request.headers['x-gi-client'] == 'mobile';
+
+  /// The answer of a login or refresh: the refresh token in the body for a
+  /// mobile client, else in the cookie.
+  Response _tokens(
+    Request request,
+    _Session session, {
+    Map<String, Object?>? user,
+  }) {
+    final mobile = _isMobile(request);
+    final left = session.createdAt.add(sessionTtl).difference(_now().toUtc());
     return _json(
       {
         'accessToken': _issueAccess(session),
         'expiresIn': accessTokenTtl.inSeconds,
-        'user': user,
+        'user': ?user,
+        if (mobile) 'refreshToken': session.refresh,
+        if (mobile)
+          'refreshExpiresIn': max(1, (left.inMilliseconds / 1000).ceil()),
       },
-      headers: {'set-cookie': _setCookie(session.refresh)},
+      headers: {if (!mobile) 'set-cookie': _setCookie(session.refresh)},
     );
   }
 
-  Response _refresh(Request request, String requestId) {
-    final value = _cookie(request.headers[HttpHeaders.cookieHeader]);
+  Future<Response> _refresh(Request request, String requestId) async {
+    String? value;
+    if (_isMobile(request)) {
+      try {
+        if (jsonDecode(await request.readAsString()) case {
+          'refreshToken': final String token,
+        }) {
+          value = token;
+        }
+      } on FormatException {
+        // No usable token.
+      }
+    } else {
+      value = _cookie(request.headers[HttpHeaders.cookieHeader]);
+    }
     final session = value == null ? null : _sessionsByRefresh[value];
     Response fail(String code, String message) =>
         _error(request, requestId, 401, code, message);
-    if (session == null) {
-      return fail('AUTH_REFRESH_TOKEN_INVALID', 'Refresh token is invalid.');
+    Response invalid() =>
+        fail('AUTH_REFRESH_TOKEN_INVALID', 'Refresh token is invalid.');
+    if (session == null) return invalid();
+    final current = mode == MockCoreMode.current;
+    if (current &&
+        !_now().toUtc().isBefore(session.createdAt.add(sessionTtl))) {
+      session.revoked = true;
     }
     if (session.revoked) {
       return fail('AUTH_SESSION_REVOKED', 'Session is no longer active.');
     }
     if (session.refresh != value) {
+      if (current && session.previousRefresh != value) return invalid();
       session.revoked = true; // Reuse revokes the whole family, as in Core.
       return fail(
         'AUTH_REFRESH_TOKEN_REUSED',
         'Refresh token has already been used.',
       );
     }
-    session.refresh = _refreshValue();
+    session
+      ..previousRefresh = session.refresh
+      ..refresh = _refreshValue();
     _sessionsByRefresh[session.refresh] = session;
-    return _json(
-      {
-        'accessToken': _issueAccess(session),
-        'expiresIn': accessTokenTtl.inSeconds,
-      },
-      headers: {'set-cookie': _setCookie(session.refresh)},
-    );
+    return _tokens(request, session);
   }
 
   Future<Response> _changePassword(
@@ -541,12 +1314,71 @@ final class MockCore {
     });
   }
 
+  /// [body] with the device's `homeId`, on a GI Core with homes.
+  Object? _withHome(Object? body, String deviceId) =>
+      mode == MockCoreMode.current && body is Map<String, Object?>
+      ? {...body, 'homeId': _homeOfDevice(deviceId)}
+      : body;
+
+  bool get _hasShadowBoiler => shadowBoiler && mode == MockCoreMode.current;
+
+  /// [list] with the synthetic boiler appended, when it is enabled.
+  Object? _withBoiler(Object? list) {
+    if (!_hasShadowBoiler || list is! Map<String, Object?>) return list;
+    final items = list['items'];
+    if (items is! List || items.isEmpty) return list;
+    return {
+      ...list,
+      'items': [
+        ...items,
+        ShadowBoiler.listItem(items.first as Map<String, Object?>, _now()),
+      ],
+    };
+  }
+
+  /// `GET /devices/{id}/boiler/config`: the synthetic boiler's, or the
+  /// answer for a device that publishes no configuration.
+  Response _boilerConfig(Request request, String requestId, String id) {
+    if (_hasShadowBoiler && id == ShadowBoiler.id) {
+      return _json(ShadowBoiler.config(_homeOfDevice(id), _now()));
+    }
+    if (!_deviceExists(id)) {
+      return _error(
+        request,
+        requestId,
+        404,
+        'DEVICE_NOT_FOUND',
+        'Device not found.',
+      );
+    }
+    return _json({
+      ...ShadowBoiler.config(_homeOfDevice(id), _now()),
+      'deviceId': id,
+      'supported': false,
+      'revision': null,
+      'syncedAt': null,
+      'deviceOnline': false,
+      'fields': <Object?>[],
+      'diagnostics': <String, Object?>{},
+      'weather': <String, Object?>{},
+    });
+  }
+
   Response _device(Request request, String requestId, String id) {
-    if (_changed[id] case final changed?) return _json(_freshen(changed));
+    Response reply(Object? body) => _json(_withHome(_freshen(body), id));
+    if (_changed[id] case final changed?) return reply(changed);
     const detailId = 'DevicesController_get';
+    if (_hasShadowBoiler && id == ShadowBoiler.id) {
+      final template =
+          fixtures.json[detailId]?['no_room_no_entities'] ??
+          fixtures.success(detailId);
+      if (template is Map<String, Object?>) {
+        return reply(ShadowBoiler.detail(template, _now()));
+      }
+    }
     for (final detail in fixtures.successCases(detailId)) {
       if (detail is Map<String, Object?> && detail['id'] == id) {
-        return _json(_freshen(detail));
+        return reply(detail);
       }
     }
     final list = fixtures.success('DevicesController_list');
@@ -561,13 +1393,11 @@ final class MockCore {
         if (item is Map<String, Object?> && item['id'] == id) {
           // Only the detail's own fields: the list has fields the detail
           // does not (strict decoding would reject them).
-          return _json(
-            _freshen({
-              for (final MapEntry(:key, :value) in template.entries)
-                key: item.containsKey(key) ? item[key] : value,
-              'entities': <Object?>[],
-            }),
-          );
+          return reply({
+            for (final MapEntry(:key, :value) in template.entries)
+              key: item.containsKey(key) ? item[key] : value,
+            'entities': <Object?>[],
+          });
         }
       }
     }
@@ -592,7 +1422,8 @@ final class MockCore {
     if (response.statusCode != 200) {
       throw _Reply(_json(body, status: response.statusCode));
     }
-    return _changed[id] = body as Map<String, Object?>;
+    // `homeId` is added to each answer, never stored.
+    return _changed[id] = (body as Map<String, Object?>)..remove('homeId');
   }
 
   /// Reads a JSON object body whose fields all pass [valid] (name -> check
@@ -738,8 +1569,25 @@ final class MockCore {
       valid: {
         'heatingSuspended': _boolean('heatingSuspended'),
         'dryRun': _boolean('dryRun'),
+        'roomId': _roomIdField,
       },
     );
+    final roomId = body['roomId'];
+    if (roomId is String &&
+        !_rooms.any(
+          (r) =>
+              r['id'] == roomId &&
+              (mode == MockCoreMode.legacy ||
+                  _homeOfRoom(r) == _homeOfDevice(deviceId)),
+        )) {
+      return _error(
+        request,
+        requestId,
+        404,
+        'ROOM_NOT_FOUND',
+        'Room not found.',
+      );
+    }
     final device = await _mutableDevice(request, requestId, deviceId);
     device.addAll(body);
     _reconcileSchedules(device);
@@ -762,13 +1610,254 @@ final class MockCore {
         listed ??
         fixtures.success('DevicesController_update')! as Map<String, Object?>;
     return _json(
-      _freshen({
-        ...item,
-        'id': deviceId,
-        'heatingSuspended': device['heatingSuspended'],
-        'dryRun': device['dryRun'],
-      }),
+      _withHome(
+        _freshen({
+          ...item,
+          'id': deviceId,
+          'heatingSuspended': device['heatingSuspended'],
+          'dryRun': device['dryRun'],
+          if (device.containsKey('roomId')) 'roomId': device['roomId'],
+        }),
+        deviceId,
+      ),
     );
+  }
+
+  // --- Rooms and automations (v1.1) ---------------------------------------
+
+  /// The rooms, seeded from the recorded list on first use.
+  late final List<Map<String, Object?>> _rooms = [
+    for (final row
+        in (fixtures.success('RoomsController_list') as List?) ?? const [])
+      if (row is Map<String, Object?>) row,
+  ];
+
+  /// The rules, seeded from the recorded list (the hand-written
+  /// `rules_handwritten` case) on first use.
+  late final List<Map<String, Object?>> _automations = [
+    for (final row
+        in (fixtures.json['AutomationsController_list']?['rules_handwritten']
+                as List?) ??
+            const [])
+      if (row is Map<String, Object?>) Map<String, Object?>.of(row),
+  ];
+
+  List<Map<String, Object?>> _sortedRooms() => [..._rooms]
+    ..sort((a, b) {
+      final byOrder = (a['sortOrder']! as int).compareTo(
+        b['sortOrder']! as int,
+      );
+      return byOrder != 0
+          ? byOrder
+          : (a['name']! as String).compareTo(b['name']! as String);
+    });
+
+  static String? Function(Object?) _roomName(String name) =>
+      (value) =>
+          value is String &&
+              value.trim().isNotEmpty &&
+              value.trim().length <= 120
+          ? null
+          : '$name must be between 1 and 120 characters';
+
+  static String? _roomDescription(Object? value) =>
+      value == null || (value is String && value.trim().length <= 500)
+      ? null
+      : 'description must be at most 500 characters';
+
+  static String? _roomSortOrder(Object? value) =>
+      value is int && value >= 0 && value <= 10000
+      ? null
+      : 'sortOrder must be an integer within 0 and 10000';
+
+  Future<Response> _createRoom(
+    Request request,
+    String requestId,
+    _Session session,
+  ) async {
+    final current = mode == MockCoreMode.current;
+    final body = await _typedBody(
+      request,
+      requestId,
+      valid: {
+        if (current)
+          'homeId': (v) => v is String ? null : 'homeId must be a UUID',
+        'name': _roomName('name'),
+        'description': (v) =>
+            v == null ? 'description must be a string' : _roomDescription(v),
+        'sortOrder': _roomSortOrder,
+      },
+      required: const ['name'],
+    );
+    final homeId = current
+        ? _creationHome(
+            request,
+            requestId,
+            session,
+            body['homeId'] as String? ?? request.url.queryParameters['homeId'],
+          )
+        : null;
+    final name = (body['name']! as String).trim();
+    if (_rooms.any(
+      (r) => r['name'] == name && (!current || _homeOfRoom(r) == homeId),
+    )) {
+      return _error(
+        request,
+        requestId,
+        409,
+        'ROOM_NAME_EXISTS',
+        'Room name exists.',
+      );
+    }
+    final description = (body['description'] as String?)?.trim();
+    final stamp = _now().toUtc().toIso8601String();
+    final row = <String, Object?>{
+      'id': _uuid(),
+      'name': name,
+      'description': description == null || description.isEmpty
+          ? null
+          : description,
+      'sortOrder': body['sortOrder'] ?? 0,
+      'createdAt': stamp,
+      'updatedAt': stamp,
+    };
+    _rooms.add(row);
+    if (homeId != null) _createdRoomHomes[row['id']! as String] = homeId;
+    return _json(current ? {...row, 'homeId': homeId} : row, status: 201);
+  }
+
+  Future<Response> _updateRoom(
+    Request request,
+    String requestId,
+    String id,
+  ) async {
+    if (!_uuidPattern.hasMatch(id)) {
+      return _error(
+        request,
+        requestId,
+        400,
+        'HTTP_400',
+        'Validation failed (uuid is expected)',
+      );
+    }
+    final body = await _typedBody(
+      request,
+      requestId,
+      valid: {
+        'name': _roomName('name'),
+        'description': _roomDescription,
+        'sortOrder': _roomSortOrder,
+      },
+    );
+    final room = _rooms.where((r) => r['id'] == id).firstOrNull;
+    if (room == null) {
+      return _error(
+        request,
+        requestId,
+        404,
+        'ROOM_NOT_FOUND',
+        'Room not found.',
+      );
+    }
+    final name = (body['name'] as String?)?.trim();
+    if (name != null &&
+        _rooms.any(
+          (r) =>
+              r['name'] == name &&
+              r['id'] != id &&
+              (mode == MockCoreMode.legacy ||
+                  _homeOfRoom(r) == _homeOfRoom(room)),
+        )) {
+      return _error(
+        request,
+        requestId,
+        409,
+        'ROOM_NAME_EXISTS',
+        'Room name exists.',
+      );
+    }
+    if (name != null) room['name'] = name;
+    if (body.containsKey('description')) {
+      final text = (body['description'] as String?)?.trim();
+      room['description'] = text == null || text.isEmpty ? null : text;
+    }
+    if (body.containsKey('sortOrder')) room['sortOrder'] = body['sortOrder'];
+    room['updatedAt'] = _now().toUtc().toIso8601String();
+    return _json(
+      mode == MockCoreMode.current
+          ? {...room, 'homeId': _homeOfRoom(room)}
+          : room,
+    );
+  }
+
+  Future<Response> _setAutomationEnabled(
+    Request request,
+    String requestId,
+    String id,
+  ) async {
+    final body = await _typedBody(
+      request,
+      requestId,
+      valid: {'enabled': _boolean('enabled')},
+      required: const ['enabled'],
+    );
+    final rule = _automations.where((r) => r['id'] == id).firstOrNull;
+    if (rule == null) {
+      return _error(
+        request,
+        requestId,
+        404,
+        'AUTOMATION_NOT_FOUND',
+        'Automation not found.',
+      );
+    }
+    rule
+      ..['enabled'] = body['enabled']
+      ..['lastError'] = null
+      ..['updatedAt'] = _now().toUtc().toIso8601String();
+    // Core's update has no `include`: no executions.
+    return _json({
+      for (final MapEntry(:key, :value) in rule.entries)
+        if (key != 'executions') key: value,
+      if (mode == MockCoreMode.current) 'homeId': _homeOfAutomation(rule),
+    });
+  }
+
+  Response _deleteAutomation(Request request, String requestId, String id) {
+    final rule = _automations.where((r) => r['id'] == id).firstOrNull;
+    if (rule == null) {
+      return _error(
+        request,
+        requestId,
+        404,
+        'AUTOMATION_NOT_FOUND',
+        'Automation not found.',
+      );
+    }
+    _automations.remove(rule);
+    return _json({'deleted': true});
+  }
+
+  /// The `PATCH /devices/{id}` `roomId` field: a UUID or null.
+  static String? _roomIdField(Object? value) =>
+      value == null || (value is String && _uuidPattern.hasMatch(value))
+      ? null
+      : 'roomId must be a UUID';
+
+  /// The device list with the rooms assigned by `PATCH /devices/{id}`.
+  Object? _withRoomIds(Object? list) {
+    if (list is! Map<String, Object?> || list['items'] is! List) return list;
+    return {
+      ...list,
+      'items': [
+        for (final item in list['items']! as List)
+          if (item is Map<String, Object?> &&
+              _changed[item['id']]?.containsKey('roomId') == true)
+            {...item, 'roomId': _changed[item['id']]!['roomId']}
+          else
+            item,
+      ],
+    };
   }
 
   Future<Response> _updateControlStrategy(
@@ -862,7 +1951,7 @@ final class MockCore {
     'id': s.id,
     'createdAt': s.createdAt.toIso8601String(),
     'lastUsedAt': null,
-    'expiresAt': s.createdAt.add(const Duration(days: 30)).toIso8601String(),
+    'expiresAt': s.createdAt.add(sessionTtl).toIso8601String(),
     'userAgent': null,
     'ipAddress': null,
     'current': current,
@@ -1258,8 +2347,9 @@ final class MockCoreServer {
     Object host = '127.0.0.1',
     int port = 3100,
     void Function(String line)? log,
+    bool testHooks = false,
   }) async {
-    var handler = core.handler;
+    var handler = testHooks ? core.handlerWithTestHooks : core.handler;
     if (log != null) {
       handler = const Pipeline()
           .addMiddleware(logRequests(logger: (message, _) => log(message)))

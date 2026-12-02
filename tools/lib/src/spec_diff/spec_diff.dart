@@ -140,6 +140,8 @@ SpecDiffReport diffSpecs({
           ),
         );
 
+    // A route newer than the pinned backend may be missing from both.
+    if (now == null && old == null && endpoint.addedIn != null) continue;
     if (now == null) {
       add(
         Severity.error,

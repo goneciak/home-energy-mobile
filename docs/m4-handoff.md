@@ -33,7 +33,7 @@ manifesty i dokumenty sklepowe ([docs/store](store/review-notes.md),
 ([release-checklist.md](release-checklist.md)), szablony w
 [docs/templates](templates/m4-exit-checklist.md).
 
-Zrzuty golden z Windowsa: [m4-golden-rerecord.md](m4-golden-rerecord.md).
+Zrzuty golden w `app/test/golden/goldens/ci/` pochodzą z Linuksa, jak w CI.
 
 ## Zablokowane (nie zmierzone)
 

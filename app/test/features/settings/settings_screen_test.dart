@@ -9,6 +9,7 @@ import 'package:gi_home/src/features/account/application/account_providers.dart'
 import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
 import 'package:gi_home/src/features/appliance/application/core_client_providers.dart';
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
+import 'package:gi_home/src/features/demo/data/demo_core.dart';
 import 'package:gi_home/src/features/diagnostics/application/diagnostics_providers.dart';
 import 'package:gi_home/src/features/settings/application/settings_providers.dart';
 import 'package:gi_home/src/features/settings/data/language_preference_store.dart';
@@ -18,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_core_adapter.dart';
 import '../../support/fixtures.dart';
+import '../../support/room_fixtures.dart';
 import '../../support/test_app.dart';
 
 /// Settings (plan §20 M2 item 6, §7.6, §13.2, §16) through the real
@@ -74,7 +76,7 @@ void main() {
 
   void tallView(WidgetTester tester) {
     tester.view
-      ..physicalSize = const Size(1200, 4200)
+      ..physicalSize = const Size(1200, 7200)
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
   }
@@ -197,6 +199,63 @@ void main() {
     }
   });
 
+  group('automations entry', () {
+    const automations = 'GET /api/v1/automations';
+    const tile = ValueKey('settings-automations');
+
+    for (final allowed in ['OWNER', 'ADMIN']) {
+      testWidgets('$allowed opens the list from Settings', (tester) async {
+        role = allowed;
+        core.routes[automations] = (_) => jsonReply(<Object>[]);
+        await openSettings(tester);
+        expect(core.requestedRoutes, isNot(contains(automations)));
+
+        await tester.tap(find.byKey(tile));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Automatyzacje'), findsOneWidget);
+        expect(find.byKey(const ValueKey('automations-empty')), findsOneWidget);
+        expect(core.requestedRoutes, contains(automations));
+      });
+    }
+
+    for (final other in ['USER', 'SERVICE']) {
+      testWidgets('$other has no tile and never asks', (tester) async {
+        role = other;
+        await openSettings(tester);
+
+        expect(find.byKey(tile), findsNothing);
+        expect(core.requestedRoutes, isNot(contains(automations)));
+      });
+    }
+  });
+
+  group('rooms entry', () {
+    const tile = ValueKey('settings-rooms');
+
+    for (final (name, canEdit) in [
+      ('OWNER', true),
+      ('ADMIN', true),
+      ('USER', false),
+    ]) {
+      testWidgets('$name opens the rooms, editing is $canEdit', (tester) async {
+        role = name;
+        core.routes['GET /api/v1/rooms'] = (_) => jsonReply(roomJsonList());
+        await openSettings(tester);
+
+        await tester.tap(find.byKey(tile));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Pomieszczenia'), findsOneWidget);
+        expect(find.text('Salon'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('rooms-add')),
+          canEdit ? findsOneWidget : findsNothing,
+        );
+      });
+    }
+  });
+
   group('logout', () {
     testWidgets('ends the session on GI Core and returns to login', (
       tester,
@@ -209,7 +268,7 @@ void main() {
       expect(core.requestedRoutes, contains(logoutRoute));
       expect(find.text('Zaloguj się'), findsOneWidget);
       expect(find.textContaining('Wylogowano z telefonu'), findsNothing);
-      expect(vault.cookie, isNull);
+      expect(vault.credential, isNull);
       expect(container.read(currentUserProvider), isNull);
     });
 
@@ -225,7 +284,7 @@ void main() {
       expect(core.requestedRoutes, contains(logoutRoute));
       expect(find.text('Zaloguj się'), findsOneWidget);
       expect(find.textContaining('Wylogowano z telefonu'), findsOneWidget);
-      expect(vault.cookie, isNull);
+      expect(vault.credential, isNull);
       expect(container.read(currentUserProvider), isNull);
     });
   });
@@ -330,5 +389,142 @@ void main() {
         expect(find.text(text), findsOneWidget);
       });
     }
+  });
+
+  group('updates', () {
+    const cardKey = ValueKey('settings-updates');
+    const badgeKey = ValueKey('settings-update-badge');
+
+    FakeHandler demoStatus({required bool available}) {
+      final demo = DemoCore.fromJsonString(
+        File('assets/demo_fixtures/demo_core.json').readAsStringSync(),
+        now: () => DateTime.utc(2026, 11, 20, 8),
+        updateAvailable: available,
+      );
+      return (_) => jsonReply(
+        demo.handle('GET', '/api/v1/appliance/updates/status', null).body,
+      );
+    }
+
+    testWidgets('OWNER sees the badge and the versions per service', (
+      tester,
+    ) async {
+      await openSettings(tester);
+
+      expect(find.byKey(badgeKey), findsOneWidget);
+      expect(find.byKey(cardKey), findsOneWidget);
+      expect(find.text('Dostępna aktualizacja'), findsWidgets);
+      expect(find.text('gi-core: wersja 1.4.2 → 1.5.0'), findsOneWidget);
+      expect(
+        find.text('Instalacja aktualizacji odbywa się w panelu webowym.'),
+        findsOneWidget,
+      );
+      expect(find.byType(OutlinedButton), findsNothing);
+    });
+
+    testWidgets('the demo variant shows the versions of the service', (
+      tester,
+    ) async {
+      core.routes[updatesStatus] = demoStatus(available: true);
+      await openSettings(tester);
+
+      expect(find.byKey(badgeKey), findsOneWidget);
+      expect(find.text('gi-core: wersja 1.4.0 → 1.5.0'), findsOneWidget);
+      expect(find.textContaining('gi-ui:'), findsNothing);
+    });
+
+    testWidgets('the demo default has no data and no badge', (tester) async {
+      core.routes[updatesStatus] = demoStatus(available: false);
+      await openSettings(tester);
+
+      expect(find.byKey(badgeKey), findsNothing);
+      expect(find.text('Brak danych o aktualizacjach'), findsOneWidget);
+    });
+
+    testWidgets('a check without an update says it is current', (tester) async {
+      core.routes[updatesStatus] = (_) => jsonReply({
+        'configured': true,
+        'lastCheck': {
+          'checkedAt': '2026-11-20T07:45:00.000Z',
+          'channel': 'stable',
+          'updateAvailable': false,
+          'services': <Object>[],
+        },
+        'lastInstall': null,
+        'lastError': 'stare ostrzeżenie',
+      });
+      await openSettings(tester);
+
+      expect(find.byKey(badgeKey), findsNothing);
+      expect(find.text('Aktualne'), findsOneWidget);
+      expect(find.textContaining('Ostatnie sprawdzenie'), findsOneWidget);
+      expect(
+        find.text('Ostatni błąd sprawdzania: stare ostrzeżenie'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a failed read shows no badge, a message and a retry', (
+      tester,
+    ) async {
+      core.routes[updatesStatus] = refuseConnection;
+      await openSettings(tester);
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(badgeKey), findsNothing);
+      expect(find.text('Nie udało się sprawdzić aktualizacji'), findsOneWidget);
+
+      core.routes[updatesStatus] = (_) => jsonReply(
+        fixtureJson(
+          'ApplianceUpdateController_getStatus/checked_handwritten.json',
+        ),
+      );
+      await tester.tap(find.text('Spróbuj ponownie'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(badgeKey), findsOneWidget);
+      expect(find.text('Nie udało się sprawdzić aktualizacji'), findsNothing);
+    });
+
+    testWidgets('a failed re-read after a success is not shown as current', (
+      tester,
+    ) async {
+      await openSettings(tester);
+      expect(find.text('gi-core: wersja 1.4.2 → 1.5.0'), findsOneWidget);
+
+      core.routes[updatesStatus] = refuseConnection;
+      ProviderScope.containerOf(tester.element(find.byKey(cardKey)))
+          .invalidate(applianceUpdateStatusProvider);
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(minutes: 1));
+      }
+      await tester.pumpAndSettle();
+
+      expect(find.text('Nie udało się sprawdzić aktualizacji'), findsOneWidget);
+      expect(find.text('gi-core: wersja 1.4.2 → 1.5.0'), findsNothing);
+    });
+
+    for (final other in ['USER', 'SERVICE']) {
+      testWidgets('$other sees neither card nor badge, no request', (
+        tester,
+      ) async {
+        role = other;
+        await openSettings(tester);
+
+        expect(find.byKey(cardKey), findsNothing);
+        expect(find.byKey(badgeKey), findsNothing);
+        expect(core.requestedRoutes, isNot(contains(updatesStatus)));
+      });
+    }
+
+    testWidgets('only the status read is ever requested', (tester) async {
+      await openSettings(tester);
+
+      expect(
+        core.requestedRoutes.where((r) => r.contains('/appliance/updates')),
+        everyElement(updatesStatus),
+      );
+    });
   });
 }

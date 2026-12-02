@@ -12,6 +12,9 @@ abstract class Room with _$Room {
     required DateTime createdAt,
     required DateTime updatedAt,
     String? description,
+
+    /// The home that owns the room; `null` from a GI Core without homes.
+    String? homeId,
     @Default(0) int sortOrder,
   }) = _Room;
 

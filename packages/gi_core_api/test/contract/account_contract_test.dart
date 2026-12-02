@@ -169,6 +169,19 @@ Future<void> main() async {
 
       await phone.revokeSession(otherId);
       await expectRevoked(otherToken);
+      // The revoked phone learns it on its next refresh and drops its token.
+      await expectLater(
+        other.session.ensureFresh(force: true),
+        throwsA(
+          const ApiFailure.sessionLost(
+            reason: SessionLostReason.sessionRevoked,
+          ),
+        ),
+      );
+      expect(
+        other.session.state,
+        const AuthState.sessionLost(SessionLostReason.sessionRevoked),
+      );
       expect(
         (await phone.authSessions()).map((s) => s.id),
         isNot(contains(otherId)),

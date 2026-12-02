@@ -1,0 +1,30 @@
+[
+  {
+    "userId": "00000000-0000-4000-8000-0000000000a1",
+    "role": "OWNER",
+    "email": "owner@example.test",
+    "firstName": "Ola",
+    "lastName": "Owner"
+  },
+  {
+    "userId": "00000000-0000-4000-8000-0000000000a2",
+    "role": "VIEWER",
+    "email": "viewer@example.test",
+    "firstName": null,
+    "lastName": null
+  },
+  {
+    "userId": "00000000-0000-4000-8000-0000000000a3",
+    "role": "SERVICE",
+    "email": "service@example.test",
+    "firstName": " ",
+    "lastName": "Serwis"
+  },
+  {
+    "userId": "00000000-0000-4000-8000-0000000000a4",
+    "role": "FUTURE_ROLE",
+    "email": "future@example.test",
+    "firstName": "",
+    "lastName": ""
+  }
+]

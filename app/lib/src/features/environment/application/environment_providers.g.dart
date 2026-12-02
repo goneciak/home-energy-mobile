@@ -61,7 +61,7 @@ final class EnvironmentSourceProvider
   }
 }
 
-String _$environmentSourceHash() => r'baa89a6482a8e0b29a273a1be5c6f0cc3c86ac4e';
+String _$environmentSourceHash() => r'dc8a1e2e2c2a4f36eb6e4c757792bbcc6a7a4710';
 
 /// The zone weather hours and sun times are shown in: the home zone from
 /// `/settings/system` when the role may read it, otherwise the phone's.
@@ -158,7 +158,7 @@ final class WeatherCurrentProvider
   }
 }
 
-String _$weatherCurrentHash() => r'e785fe0d705605702c26b5851761f63afbba075e';
+String _$weatherCurrentHash() => r'4d6b6b767b4aecacc1a6fa96a9051244c7d374f7';
 
 /// `GET /weather/hourly` (at most 72 hours, UTC).
 
@@ -211,7 +211,7 @@ final class WeatherHourlyProvider
   }
 }
 
-String _$weatherHourlyHash() => r'6724b12688daaacddb922ade1a5dd990fac84f73';
+String _$weatherHourlyHash() => r'aa4554db60f48ce62a2878b9bfde4a060c5a4ca3';
 
 /// `GET /weather/daily` (UTC days).
 
@@ -260,7 +260,7 @@ final class WeatherDailyProvider
   }
 }
 
-String _$weatherDailyHash() => r'0ee51e0135036b8224a973e5fe1c52f752e00123';
+String _$weatherDailyHash() => r'13b3f471c0c65c250f2306ecacb0dfa080ef7890';
 
 /// `GET /solar/current`.
 
@@ -306,7 +306,7 @@ final class SolarStatusProvider
   }
 }
 
-String _$solarStatusHash() => r'e9d6ea4f8f500908ce088d19dba681f46ae116e6';
+String _$solarStatusHash() => r'5b52f1dfd59c4687233294b9ad4867699ad81ba2';
 
 /// `GET /pv/forecast`.
 
@@ -352,7 +352,7 @@ final class PvForecastProvider
   }
 }
 
-String _$pvForecastHash() => r'b05b533d50180dd0ebf4f825e23036e8bb067040';
+String _$pvForecastHash() => r'a80e20d0c17b575682dad106531a0a03f4f61496';
 
 /// `GET /devices/:id/pv-heating-plan` of device [deviceId].
 
@@ -414,7 +414,7 @@ final class PvHeatingPlanProvider
   }
 }
 
-String _$pvHeatingPlanHash() => r'312c4ba0bb4d61090774d3caeb652ca8f6e5c2c1';
+String _$pvHeatingPlanHash() => r'13dfe22ecfe0a1b411e454c95399e0d8ccd7dac8';
 
 /// `GET /devices/:id/pv-heating-plan` of device [deviceId].
 

@@ -63,7 +63,7 @@ void main() {
     );
     expect(
       _top(tester, find.text('Salon')),
-      lessThan(_top(tester, find.text('Bez pokoju'))),
+      lessThan(_top(tester, find.text('Nieprzypisane'))),
     );
     expect(
       _top(tester, find.text('Kotłownia')),
@@ -73,10 +73,10 @@ void main() {
     );
     expect(
       _top(tester, find.byKey(const ValueKey('device-${_Ids.lamp}'))),
-      lessThan(_top(tester, find.text('Bez pokoju'))),
+      lessThan(_top(tester, find.text('Nieprzypisane'))),
     );
     expect(
-      _top(tester, find.text('Bez pokoju')),
+      _top(tester, find.text('Nieprzypisane')),
       lessThan(
         _top(tester, find.byKey(const ValueKey('device-${_Ids.sensor}'))),
       ),
@@ -129,7 +129,7 @@ void main() {
     final heatingTile = find.byKey(const ValueKey('device-heat'));
     Finder inHeating(String text) =>
         find.descendant(of: heatingTile, matching: find.text(text));
-    expect(inHeating('Urządzenie grzewcze · Bez pokoju'), findsOneWidget);
+    expect(inHeating('Urządzenie grzewcze · Nieprzypisane'), findsOneWidget);
     expect(inHeating('Ogrzewanie wstrzymane'), findsOneWidget);
     expect(inHeating('Tryb testowy'), findsOneWidget);
     expect(inHeating('2 usterki'), findsOneWidget);
@@ -296,9 +296,11 @@ void main() {
     await pumpHome(tester);
 
     expect(find.text('Urządzenia'), findsOneWidget);
-    expect(find.text('Bez pokoju'), findsNothing);
+    expect(find.text('Nieprzypisane'), findsNothing);
     expect(
-      find.text('Nie udało się pobrać pokoi – urządzenia pokazujemy razem.'),
+      find.text(
+        'Nie udało się pobrać pomieszczeń – urządzenia pokazujemy razem.',
+      ),
       findsOneWidget,
     );
   });

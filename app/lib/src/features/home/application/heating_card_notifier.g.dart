@@ -277,7 +277,7 @@ final class HeatingCardNotifierProvider
 }
 
 String _$heatingCardNotifierHash() =>
-    r'010c8a27063e2854ff67207704cbdf4221845e0b';
+    r'be7ef31607121e28b0d5a4d8d75180471eaea728';
 
 /// `GET /devices/:id` of one heating device shown as a card on Home, polled
 /// every 15 s (slower with more than two cards) while the card is on screen

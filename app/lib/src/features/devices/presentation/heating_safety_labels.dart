@@ -6,6 +6,8 @@ import 'package:gi_home/src/features/devices/domain/safety_policy.dart';
 String lockReasonText(AppLocalizations l10n, LockReason reason) =>
     switch (reason) {
       LockReason.notOwnerAdmin => l10n.lockNotOwnerAdmin,
+      LockReason.homeRoleForbids => l10n.viewOnlyHomeRole,
+      LockReason.homeUnconfirmed => l10n.viewOnlyUnconfirmed,
       LockReason.heatingOrPumpRelay => l10n.lockHeatingOrPumpRelay,
       LockReason.entityMissing => l10n.lockEntityMissing,
       LockReason.notWritableSwitch => l10n.lockNotWritableSwitch,
@@ -29,4 +31,10 @@ String consequenceText(AppLocalizations l10n, Consequence consequence) =>
       Consequence.leavesOffMode => l10n.consequenceLeavesOffMode,
       Consequence.aboveSafeMax => l10n.consequenceAboveSafeMax,
       Consequence.dryRunOutputsStayOff => l10n.consequenceDryRunOutputsStayOff,
+      Consequence.automationSwitchesRelays =>
+        l10n.consequenceAutomationSwitchesRelays,
+      Consequence.automationDryRunDiffers =>
+        l10n.consequenceAutomationDryRunDiffers,
+      Consequence.automationSuspendedBlocksOn =>
+        l10n.consequenceAutomationSuspendedBlocksOn,
     };

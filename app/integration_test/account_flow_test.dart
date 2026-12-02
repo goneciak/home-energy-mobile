@@ -8,6 +8,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/home_selection.dart';
+
 /// M3 account flows end to end against the real GI Core of a contract stack
 /// (plan §13.2, §20 M3.5), as the seeded owner:
 ///
@@ -123,6 +125,7 @@ void main() {
         matching: find.byType(FilledButton),
       ),
     );
+    await chooseSeededHome(tester);
     await waitFor(tester, find.byType(NavigationBar));
   }
 

@@ -17,6 +17,7 @@ import 'package:gi_home/src/features/home/application/home_dashboard.dart';
 import '../../support/fake_device_source.dart';
 import '../../support/fixtures.dart';
 import '../../support/heating_fixtures.dart';
+import '../../support/home_access.dart';
 import '../../support/switch_fixtures.dart';
 
 /// The request budget of one phone (docs/load-budget.md): what each screen
@@ -70,6 +71,7 @@ void main() {
             role: UserRole.owner,
           ),
         ),
+        homesOverride(),
         appForegroundProvider.overrideWithValue(foreground),
         clockProvider.overrideWithValue(() => start.add(async.elapsed)),
       ],

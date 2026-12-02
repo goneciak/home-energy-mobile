@@ -5,18 +5,85 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gi_core_api/gi_core_api.dart';
+import 'package:gi_home/src/core/data/fetched.dart';
 import 'package:gi_home/src/core/data/polled_data.dart';
+import 'package:gi_home/src/core/data/scope_key.dart';
 import 'package:gi_home/src/core/lifecycle/app_foreground.dart';
 import 'package:gi_home/src/core/platform/platform_providers.dart';
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/devices/application/device_detail_notifier.dart';
 import 'package:gi_home/src/features/devices/application/device_list_notifier.dart';
 import 'package:gi_home/src/features/devices/application/device_repositories.dart';
+import 'package:gi_home/src/features/devices/application/device_snapshot.dart';
 import 'package:gi_home/src/features/devices/application/rooms_notifier.dart';
+import 'package:gi_home/src/features/devices/data/device_snapshot_store.dart';
 import 'package:gi_home/src/features/devices/domain/freshness_policy.dart';
+import 'package:gi_home/src/features/homes/application/data_scope.dart';
+import 'package:gi_home/src/features/homes/application/home_context_notifier.dart';
+import 'package:gi_home/src/features/homes/domain/home_context.dart';
 
 import '../../support/fake_device_source.dart';
 import '../../support/fixtures.dart';
+
+class _CheckedHomes extends HomeContextNotifier {
+  new(this.onCheck);
+
+  final void Function() onCheck;
+
+  @override
+  HomeContext build() => const HomeContext.loading();
+
+  @override
+  void verifyAccess() => onCheck();
+}
+
+class _Scope extends Notifier<DataScope> {
+  @override
+  DataScope build() => _scopeOf('a');
+
+  void switchTo(String home) => state = _scopeOf(home);
+}
+
+DataScope _scopeOf(String home) => DataScope(
+  key: ScopeKey(instance: 'i', user: 'u', home: home),
+  homeId: home,
+);
+
+final _scopeSwitch = NotifierProvider<_Scope, DataScope>(_Scope.new);
+
+/// A snapshot store whose reads of [slow] wait for [gate].
+class _SlowStore extends Fake implements DeviceSnapshotStore {
+  new(this.slow, this.gate);
+
+  final String slow;
+  final Future<void> gate;
+  final inner = MemoryDeviceSnapshotStore();
+
+  @override
+  Future<DeviceSnapshot?> read(ScopeKey scope) async {
+    if (scope.home == slow) await gate;
+    return await inner.read(scope);
+  }
+
+  @override
+  Future<void> write(ScopeKey scope, DeviceSnapshot snapshot) =>
+      inner.write(scope, snapshot);
+}
+
+/// The first `devices()` waits for [first]; later ones never answer.
+class _FirstOnlySource extends FakeDeviceSource {
+  new(this.first, {super.deviceList});
+
+  final Future<void> first;
+  var _asked = 0;
+
+  @override
+  Future<List<DeviceListItem>> devices() async {
+    if (_asked++ > 0) return await Completer<List<DeviceListItem>>().future;
+    await first;
+    return deviceList;
+  }
+}
 
 void main() {
   late FakeDeviceSource source;
@@ -92,6 +159,40 @@ void main() {
       });
     });
 
+    test('an empty list of a home checks the access to it', () {
+      fakeAsync((async) {
+        var checks = 0;
+        final container = ProviderContainer(
+          retry: (retryCount, error) => null,
+          overrides: [
+            deviceReadSourceProvider.overrideWithValue(source),
+            currentUserProvider.overrideWithValue(null),
+            appForegroundProvider.overrideWithValue(foreground),
+            dataScopeProvider.overrideWithValue(
+              const DataScope(
+                key: ScopeKey(instance: 'i', user: 'u', home: 'h'),
+                homeId: 'h',
+              ),
+            ),
+            homeContextProvider.overrideWith(
+              () => _CheckedHomes(() => checks++),
+            ),
+            deviceSnapshotStoreProvider.overrideWithValue(
+              MemoryDeviceSnapshotStore(),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.listen(deviceListProvider, (_, _) {});
+        async.flushMicrotasks();
+        expect(checks, 0);
+
+        source.deviceList = [];
+        async.elapse(const Duration(seconds: 30));
+        expect(checks, 1);
+      });
+    });
+
     test('stops in the background and refreshes once on return', () {
       fakeAsync((async) {
         final container = createContainer(async);
@@ -154,6 +255,79 @@ void main() {
           PolledData(data: good, isRefreshing: true),
         );
         async.flushMicrotasks();
+      });
+    });
+  });
+
+  group('device list across a home switch', () {
+    ProviderContainer scoped(FakeDeviceSource src, DeviceSnapshotStore store) {
+      final container = ProviderContainer(
+        retry: (retryCount, error) => null,
+        overrides: [
+          // Like the real source: a new one (and repository) per home.
+          deviceReadSourceProvider.overrideWith((ref) {
+            ref.watch(_scopeSwitch);
+            return src;
+          }),
+          currentUserProvider.overrideWithValue(null),
+          appForegroundProvider.overrideWithValue(foreground),
+          dataScopeProvider.overrideWith((ref) => ref.watch(_scopeSwitch)),
+          deviceSnapshotStoreProvider.overrideWithValue(store),
+        ],
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    test('a slow snapshot read of the previous home is not shown', () {
+      fakeAsync((async) {
+        final gate = Completer<void>();
+        final store = _SlowStore('a', gate.future);
+        final saved = Fetched(fixtureDevices(), DateTime.utc(2026, 11));
+        store.inner.entries[const ScopeKey(
+          instance: 'i',
+          user: 'u',
+          home: 'a',
+        ).snapshotKey] = DeviceSnapshot(
+          userId: 'u',
+          devices: saved,
+        );
+        source.devicesGate = Completer<void>().future;
+        final container = scoped(source, store);
+        container.listen(deviceListProvider, (_, _) {});
+        async.flushMicrotasks();
+
+        container.read(_scopeSwitch.notifier).switchTo('b');
+        // The rebuild for the new home runs before the old answers arrive.
+        container.read(deviceListProvider);
+        async.flushMicrotasks();
+        gate.complete();
+        async.flushMicrotasks();
+
+        expect(container.read(deviceListProvider).data, isNull);
+        expect(container.read(lastDeviceListProvider), isNull);
+      });
+    });
+
+    test('a list of the previous home that arrives late is not shown', () {
+      fakeAsync((async) {
+        final gate = Completer<void>();
+        final container = scoped(
+          _FirstOnlySource(gate.future, deviceList: fixtureDevices()),
+          MemoryDeviceSnapshotStore(),
+        );
+        container.listen(deviceListProvider, (_, _) {});
+        async.flushMicrotasks();
+
+        container.read(_scopeSwitch.notifier).switchTo('b');
+        // The rebuild for the new home runs before the old answers arrive.
+        container.read(deviceListProvider);
+        async.flushMicrotasks();
+        gate.complete();
+        async.flushMicrotasks();
+
+        expect(container.read(deviceListProvider).data, isNull);
+        expect(container.read(lastDeviceListProvider), isNull);
       });
     });
   });

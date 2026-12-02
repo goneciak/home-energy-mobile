@@ -63,6 +63,11 @@
   reports communicationMode GI_EDGE_V1. The simulator container itself always
   starts with the stack; see docs/gi-edge-simulator.md.
 
+.PARAMETER MultiHome
+  With -Seed, against a GI Core with homes only: also seed a second home,
+  home memberships, an approved service access and an account without a home
+  (tools/seed_core.dart --multi-home).
+
 .PARAMETER Down
   Contract stack only: `docker compose -p gi-mobile-contract-<RunId> down -v`.
 
@@ -81,6 +86,10 @@
   .\tools\dev-up.ps1 -Contract -RunId a -Seed
   # GI_CORE_URL=http://127.0.0.1:<port>  ...
   .\tools\dev-up.ps1 -Contract -RunId a -Down
+
+.EXAMPLE
+  $env:GI_BACKEND_DIR = 'D:\src\gi-core-with-homes'
+  .\tools\dev-up.ps1 -Contract -RunId b -Seed -MultiHome
 #>
 [CmdletBinding()]
 param(
@@ -89,6 +98,7 @@ param(
   [int]$Port,
   [switch]$Seed,
   [switch]$EdgeSim,
+  [switch]$MultiHome,
   [switch]$Contract,
   [string]$RunId,
   [switch]$Down,
@@ -145,6 +155,9 @@ function Invoke-Seeder([string[]]$SeedArgs) {
   }
 }
 
+if ($MultiHome -and -not $Seed) {
+  throw '-MultiHome is a seeder option (add -Seed).'
+}
 if (($Down -or $RunId) -and -not $Contract) {
   throw '-RunId and -Down apply to the contract stack only (add -Contract).'
 }
@@ -210,6 +223,7 @@ if ($Contract) {
   if ($Seed) {
     $seedArgs = @('--base-url', $coreUrl, '--init', '--yes')
     if ($EdgeSim) { $seedArgs += @('--edge-sim', 'gi-edge-sim') }
+    if ($MultiHome) { $seedArgs += '--multi-home' }
     Invoke-Seeder $seedArgs
   }
 
@@ -267,7 +281,11 @@ Wait-Health "http://127.0.0.1:$Port/api/v1/health/live" $TimeoutSeconds `
   "The first start runs npm ci. Logs: docker logs gi-core (from $BackendDir)."
 Write-Host 'GI Core is up.'
 
-if ($Seed) { Invoke-Seeder @('--base-url', "http://127.0.0.1:$Port", '--init', '--allow-initialized') }
+if ($Seed) {
+  $seedArgs = @('--base-url', "http://127.0.0.1:$Port", '--init', '--allow-initialized')
+  if ($MultiHome) { $seedArgs += '--multi-home' }
+  Invoke-Seeder $seedArgs
+}
 
 Write-Host ''
 Write-Host 'App base URL presets:'

@@ -224,28 +224,42 @@ void main() {
       expect(core.requestsTo('GET', '/devices'), hasLength(2));
     });
 
-    test('a write is replayed once with the same body', () async {
+    test('a write is not replayed: the session is refreshed and the user '
+        'decides', () async {
       core.on('POST', '/users/me/change-password', (request) {
         return request.header('authorization') == 'Bearer access-2'
             ? FakeResponse.json({'revokedSessions': 2})
             : FakeResponse.error(401, 'AUTH_ACCESS_TOKEN_EXPIRED');
       });
 
-      final result = await client.changePassword(
-        const ChangePasswordRequest(
-          currentPassword: 'Old12345',
-          newPassword: 'New12345',
+      const request = ChangePasswordRequest(
+        currentPassword: 'Old12345',
+        newPassword: 'New12345',
+      );
+      await expectLater(
+        client.changePassword(request),
+        throwsA(
+          isA<UnauthorizedFailure>().having(
+            (f) => f.code,
+            'code',
+            GiErrorCodes.sessionRenewedActionNotRepeated,
+          ),
         ),
       );
+      expect(
+        core.requestsTo('POST', '/users/me/change-password'),
+        hasLength(1),
+      );
+      expect(core.requestsTo('POST', '/auth/refresh'), hasLength(1));
+      expect(client.session.state, isA<AuthAuthenticated>());
 
-      expect(result.revokedSessions, 2);
-      final bodies = core
-          .requestsTo('POST', '/users/me/change-password')
-          .map((r) => r.json);
-      expect(bodies, [
-        {'currentPassword': 'Old12345', 'newPassword': 'New12345'},
-        {'currentPassword': 'Old12345', 'newPassword': 'New12345'},
-      ]);
+      // The user repeats it: one more request, with the new token.
+      expect((await client.changePassword(request)).revokedSessions, 2);
+      expect(
+        core.requestsTo('POST', '/users/me/change-password'),
+        hasLength(2),
+      );
+      expect(core.requestsTo('POST', '/auth/refresh'), hasLength(1));
     });
 
     test('a revoked session ends locally without a refresh', () async {
@@ -268,7 +282,7 @@ void main() {
         client.session.state,
         const AuthState.sessionLost(SessionLostReason.sessionRevoked),
       );
-      expect(vault.cookie, isNull);
+      expect(vault.credential, isNull);
     });
 
     test('a disabled user ends the session; plain 403 does not', () async {
@@ -707,7 +721,7 @@ final class _ThrowingVault implements TokenVault {
   Future<VaultResult> read() async => VaultUnavailable(StateError('locked'));
 
   @override
-  Future<void> write(RefreshCookie cookie) async {}
+  Future<void> write(RefreshCredential cookie) async {}
 
   @override
   Future<void> clear() async {}

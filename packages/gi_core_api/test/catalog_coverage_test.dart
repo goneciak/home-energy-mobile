@@ -12,6 +12,8 @@ import 'contract/core_quirks_contract_test.dart' as core_quirks;
 import 'contract/devices_contract_test.dart' as devices;
 import 'contract/edge_contract_test.dart' as edge;
 import 'contract/environment_history_contract_test.dart' as environment_history;
+import 'contract/homes_contract_test.dart' as homes;
+import 'contract/management_contract_test.dart' as management;
 import 'contract/schedules_contract_test.dart' as schedules;
 import 'contract/session_rotation_contract_test.dart' as session_rotation;
 import 'contract/support/live_coverage.dart';
@@ -29,6 +31,8 @@ final Map<String, List<Endpoint>> liveCoverageByFile = {
   'devices_contract_test.dart': devices.liveCoverage,
   'edge_contract_test.dart': edge.liveCoverage,
   'environment_history_contract_test.dart': environment_history.liveCoverage,
+  'homes_contract_test.dart': homes.liveCoverage,
+  'management_contract_test.dart': management.liveCoverage,
   'schedules_contract_test.dart': schedules.liveCoverage,
   'session_rotation_contract_test.dart': session_rotation.liveCoverage,
 };
@@ -50,7 +54,10 @@ void main() {
   group('fixtures', () {
     for (final endpoint in GiEndpoints.all) {
       test('${endpoint.id} has a recorded fixture', () {
-        final dir = Directory('$fixturesDir/${endpoint.id}');
+        // A route the pinned backend lacks is recorded against the ref that
+        // added it.
+        final ref = endpoint.addedIn ?? backendRef;
+        final dir = Directory('$fixturesRoot/$ref/${endpoint.id}');
         final files = dir.existsSync()
             ? dir.listSync().whereType<File>().toList()
             : const <File>[];

@@ -1,0 +1,8 @@
+{
+  "statusCode": 404,
+  "code": "HOME_NOT_FOUND",
+  "message": "Home not found.",
+  "path": "/api/v1/weather/current?homeId=00000000-0000-4000-8000-000000000000",
+  "requestId": "2d07e250-b6dd-47b7-8383-416346095389",
+  "timestamp": "2026-11-30T17:35:11.747Z"
+}

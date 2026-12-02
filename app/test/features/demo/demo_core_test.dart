@@ -9,6 +9,7 @@ import 'package:gi_home/src/features/demo/data/demo_http_client_adapter.dart';
 
 const boilerId = '9d3c6a52-1f0e-4c8b-a6d2-0b7e5f4a1c01';
 const sensorId = '9d3c6a52-1f0e-4c8b-a6d2-0b7e5f4a1c02';
+const shadowBoilerId = '9d3c6a52-1f0e-4c8b-a6d2-0b7e5f4a1c04';
 const light = 'demo-relay-light';
 
 String demoFixtures() =>
@@ -59,13 +60,29 @@ void main() {
         ok(core.handle('GET', '/api/v1/setup/status', null)),
       );
       expect(setup.initialized, isTrue);
-      final list = ok(core.handle('GET', '/api/v1/devices', null));
+      final list = ok(
+        core.handle(
+          'GET',
+          '/api/v1/devices',
+          null,
+          query: const {'homeId': DemoCore.demoHomeId},
+        ),
+      );
       final items = [
         for (final item in list['items']! as List)
           DeviceListItem.fromJson(item as Map<String, dynamic>),
       ];
-      expect(items.map((d) => d.id), [boilerId, sensorId]);
-      final rooms = core.handle('GET', '/api/v1/rooms', null).body! as List;
+      expect(items.map((d) => d.id), [boilerId, sensorId, shadowBoilerId]);
+      final rooms =
+          core
+                  .handle(
+                    'GET',
+                    '/api/v1/rooms',
+                    null,
+                    query: const {'homeId': DemoCore.demoHomeId},
+                  )
+                  .body!
+              as List;
       expect(
         [for (final r in rooms) Room.fromJson(r as Map<String, dynamic>).name],
         ['Kotłownia', 'Salon'],
@@ -107,8 +124,13 @@ void main() {
         core.handle('POST', '/api/v1/auth/login', {'email': 'x'}),
       );
       expect(login['user'], isNotNull);
-      final refresh = ok(core.handle('POST', '/api/v1/auth/refresh', null));
+      final refresh = ok(
+        core.handle('POST', '/api/v1/auth/refresh', {
+          'refreshToken': login['refreshToken'],
+        }),
+      );
       expect(refresh.containsKey('user'), isFalse);
+      expect(refresh['refreshToken'], isNot(login['refreshToken']));
       expect(core.handle('POST', '/api/v1/auth/logout', null), (
         status: 204,
         body: null,
@@ -357,14 +379,29 @@ void main() {
       expect(bad.statusCode, 400);
     });
 
-    test('sets the refresh cookie on login and refresh only', () async {
-      final login = await dio.post<Object?>(
+    test('keeps the refresh token in the body and rotates it', () async {
+      final login = await dio.post<Map<String, dynamic>>(
         '/auth/login',
         data: {'email': 'a', 'password': 'b'},
       );
-      expect(login.headers['set-cookie'], [DemoCore.setCookie]);
-      final refresh = await dio.post<Object?>('/auth/refresh');
-      expect(refresh.headers['set-cookie'], isNotNull);
+      expect(login.headers['set-cookie'], isNull);
+      final first = login.data!['refreshToken'] as String;
+      expect(RefreshCredential.isUsableBodyValue(first), isTrue);
+
+      Future<Response<Map<String, dynamic>>> refreshWith(String token) =>
+          dio.post('/auth/refresh', data: {'refreshToken': token});
+      final refresh = await refreshWith(first);
+      final second = refresh.data!['refreshToken'] as String;
+      expect(second, isNot(first));
+      expect(
+        (await refreshWith('unknown')).data!['code'],
+        'AUTH_REFRESH_TOKEN_INVALID',
+      );
+      expect(
+        (await refreshWith(first)).data!['code'],
+        'AUTH_REFRESH_TOKEN_REUSED',
+      );
+      expect((await refreshWith(second)).data!['code'], 'AUTH_SESSION_REVOKED');
       final me = await dio.get<Object?>('/auth/me');
       expect(me.headers['set-cookie'], isNull);
       final logout = await dio.post<Object?>('/auth/logout');

@@ -1,0 +1,8 @@
+{
+  "statusCode": 404,
+  "code": "HTTP_404",
+  "message": "Cannot GET /api/v1/homes",
+  "path": "/api/v1/homes",
+  "requestId": "e82b45e2-3338-47a7-8113-bf1b81112bc0",
+  "timestamp": "2026-11-30T17:31:01.749Z"
+}

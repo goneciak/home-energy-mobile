@@ -120,7 +120,7 @@ final class DemoModeProvider extends $NotifierProvider<DemoMode, DemoSession?> {
   }
 }
 
-String _$demoModeHash() => r'a9147fa881a8df259dbe830e0ac231131c83eacf';
+String _$demoModeHash() => r'8dad45462883c24cad4592c26936996b6409e5fe';
 
 /// Demo mode (plan §19.5): entered with the visible "Wypróbuj wersję
 /// demonstracyjną" button on the connect screen, left with "Zakończ demo"

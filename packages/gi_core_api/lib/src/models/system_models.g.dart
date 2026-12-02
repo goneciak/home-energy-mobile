@@ -104,6 +104,21 @@ _ApplianceUpdateStatus _$ApplianceUpdateStatusFromJson(
           : UpdateInstallResult.fromJson(v as Map<String, dynamic>),
     ),
     lastError: $checkedConvert('lastError', (v) => v as String?),
+    history: $checkedConvert(
+      'history',
+      (v) => (v as List<dynamic>?)
+          ?.map((e) => UpdateHistoryEntry.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    ),
+    busy: $checkedConvert(
+      'busy',
+      (v) => $enumDecodeNullable(
+        _$UpdateOperationEnumMap,
+        v,
+        unknownValue: UpdateOperation.unknown,
+      ),
+    ),
+    updaterConfigured: $checkedConvert('updaterConfigured', (v) => v as bool?),
   );
   return val;
 });
@@ -115,7 +130,50 @@ Map<String, dynamic> _$ApplianceUpdateStatusToJson(
   'lastCheck': instance.lastCheck?.toJson(),
   'lastInstall': instance.lastInstall?.toJson(),
   'lastError': instance.lastError,
+  'history': instance.history?.map((e) => e.toJson()).toList(),
+  'busy': _$UpdateOperationEnumMap[instance.busy],
+  'updaterConfigured': instance.updaterConfigured,
 };
+
+const _$UpdateOperationEnumMap = {
+  UpdateOperation.check: 'check',
+  UpdateOperation.install: 'install',
+  UpdateOperation.unknown: 'unknown',
+};
+
+_UpdateHistoryEntry _$UpdateHistoryEntryFromJson(Map<String, dynamic> json) =>
+    $checkedCreate('_UpdateHistoryEntry', json, ($checkedConvert) {
+      final val = _UpdateHistoryEntry(
+        at: $checkedConvert('at', (v) => DateTime.parse(v as String)),
+        channel: $checkedConvert('channel', (v) => v as String),
+        durationMs: $checkedConvert('durationMs', (v) => (v as num).toInt()),
+        kind: $checkedConvert(
+          'kind',
+          (v) =>
+              $enumDecodeNullable(
+                _$UpdateOperationEnumMap,
+                v,
+                unknownValue: UpdateOperation.unknown,
+              ) ??
+              UpdateOperation.unknown,
+        ),
+        outcome: $checkedConvert('outcome', (v) => v as String?),
+        service: $checkedConvert('service', (v) => v as String?),
+        detail: $checkedConvert('detail', (v) => v as String?),
+      );
+      return val;
+    });
+
+Map<String, dynamic> _$UpdateHistoryEntryToJson(_UpdateHistoryEntry instance) =>
+    <String, dynamic>{
+      'at': instance.at.toIso8601String(),
+      'channel': instance.channel,
+      'durationMs': instance.durationMs,
+      'kind': _$UpdateOperationEnumMap[instance.kind]!,
+      'outcome': instance.outcome,
+      'service': instance.service,
+      'detail': instance.detail,
+    };
 
 _UpdateCheckResult _$UpdateCheckResultFromJson(Map<String, dynamic> json) =>
     $checkedCreate('_UpdateCheckResult', json, ($checkedConvert) {
@@ -160,6 +218,7 @@ _ServiceUpdateStatus _$ServiceUpdateStatusFromJson(
     availableImageId: $checkedConvert('availableImageId', (v) => v as String?),
     runningVersion: $checkedConvert('runningVersion', (v) => v as String?),
     availableVersion: $checkedConvert('availableVersion', (v) => v as String?),
+    notRunning: $checkedConvert('notRunning', (v) => v as bool?),
   );
   return val;
 });
@@ -174,6 +233,7 @@ Map<String, dynamic> _$ServiceUpdateStatusToJson(
   'availableImageId': instance.availableImageId,
   'runningVersion': instance.runningVersion,
   'availableVersion': instance.availableVersion,
+  'notRunning': instance.notRunning,
 };
 
 _UpdateInstallResult _$UpdateInstallResultFromJson(Map<String, dynamic> json) =>
@@ -194,6 +254,13 @@ _UpdateInstallResult _$UpdateInstallResultFromJson(Map<String, dynamic> json) =>
               (v as List<dynamic>?)?.map((e) => e as String).toList() ??
               const <String>[],
         ),
+        previousImageIds: $checkedConvert(
+          'previousImageIds',
+          (v) => (v as Map<String, dynamic>?)?.map(
+            (k, e) => MapEntry(k, e as String?),
+          ),
+        ),
+        databaseBackup: $checkedConvert('databaseBackup', (v) => v as String?),
       );
       return val;
     });
@@ -205,4 +272,6 @@ Map<String, dynamic> _$UpdateInstallResultToJson(
   'finishedAt': instance.finishedAt.toIso8601String(),
   'channel': instance.channel,
   'services': instance.services,
+  'previousImageIds': instance.previousImageIds,
+  'databaseBackup': instance.databaseBackup,
 };

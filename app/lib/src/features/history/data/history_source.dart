@@ -49,16 +49,20 @@ final class SlicedHistorySource implements HistorySource {
 
   /// Reads through [client]: pages of 5000 samples, at most [maxPages] per
   /// slice.
-  factory client(GiCoreClient client, {int maxPages = 4}) =>
-      SlicedHistorySource(
-        (deviceId, entityId, from, to) => client.entityHistoryAll(
-          deviceId,
-          entityId,
-          from: from,
-          to: to,
-          maxPages: maxPages,
-        ),
-      );
+  factory client(
+    GiCoreClient client, {
+    int maxPages = 4,
+    CancelToken? cancelToken,
+  }) => SlicedHistorySource(
+    (deviceId, entityId, from, to) => client.entityHistoryAll(
+      deviceId,
+      entityId,
+      from: from,
+      to: to,
+      maxPages: maxPages,
+      cancelToken: cancelToken,
+    ),
+  );
 
   final HistoryRangeReader _readRange;
   final Duration slice;

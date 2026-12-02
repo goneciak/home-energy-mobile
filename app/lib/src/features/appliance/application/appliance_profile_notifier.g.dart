@@ -9,72 +9,147 @@ part of 'appliance_profile_notifier.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
-@ProviderFor(applianceProfileStore)
-final applianceProfileStoreProvider = ApplianceProfileStoreProvider._();
+@ProviderFor(instanceStore)
+final instanceStoreProvider = InstanceStoreProvider._();
 
-final class ApplianceProfileStoreProvider
-    extends
-        $FunctionalProvider<
-          ApplianceProfileStore,
-          ApplianceProfileStore,
-          ApplianceProfileStore
-        >
-    with $Provider<ApplianceProfileStore> {
-  ApplianceProfileStoreProvider._()
+final class InstanceStoreProvider
+    extends $FunctionalProvider<InstanceStore, InstanceStore, InstanceStore>
+    with $Provider<InstanceStore> {
+  InstanceStoreProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'applianceProfileStoreProvider',
+        name: r'instanceStoreProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$applianceProfileStoreHash();
+  String debugGetCreateSourceHash() => _$instanceStoreHash();
 
   @$internal
   @override
-  $ProviderElement<ApplianceProfileStore> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
+  $ProviderElement<InstanceStore> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
 
   @override
-  ApplianceProfileStore create(Ref ref) {
-    return applianceProfileStore(ref);
+  InstanceStore create(Ref ref) {
+    return instanceStore(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(ApplianceProfileStore value) {
+  Override overrideWithValue(InstanceStore value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<ApplianceProfileStore>(value),
+      providerOverride: $SyncValueProvider<InstanceStore>(value),
     );
   }
 }
 
-String _$applianceProfileStoreHash() =>
-    r'd06f50a0489329bc0241c9cb2e4ac5e02babc334';
+String _$instanceStoreHash() => r'ef26c2a410a082dfc273547adb4b7e10f207e077';
 
-/// The saved appliance profile; `null` until the user connects.
+/// The saved GI Home instances. Demo mode never changes them.
+///
+/// Switching and removing go through `InstanceConnectionManager`, which also
+/// takes care of sessions and cached data.
+
+@ProviderFor(SavedInstances)
+final savedInstancesProvider = SavedInstancesProvider._();
+
+/// The saved GI Home instances. Demo mode never changes them.
+///
+/// Switching and removing go through `InstanceConnectionManager`, which also
+/// takes care of sessions and cached data.
+final class SavedInstancesProvider
+    extends $NotifierProvider<SavedInstances, InstanceRegistry> {
+  /// The saved GI Home instances. Demo mode never changes them.
+  ///
+  /// Switching and removing go through `InstanceConnectionManager`, which also
+  /// takes care of sessions and cached data.
+  SavedInstancesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'savedInstancesProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$savedInstancesHash();
+
+  @$internal
+  @override
+  SavedInstances create() => SavedInstances();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(InstanceRegistry value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<InstanceRegistry>(value),
+    );
+  }
+}
+
+String _$savedInstancesHash() => r'65fc8614b797e847e3edafd5672bfa56a441cb21';
+
+/// The saved GI Home instances. Demo mode never changes them.
+///
+/// Switching and removing go through `InstanceConnectionManager`, which also
+/// takes care of sessions and cached data.
+
+abstract class _$SavedInstances extends $Notifier<InstanceRegistry> {
+  InstanceRegistry build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<InstanceRegistry, InstanceRegistry>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<InstanceRegistry, InstanceRegistry>,
+              InstanceRegistry,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// The GI Home in use (the active one of [savedInstancesProvider]); `null`
+/// until the user connects.
 ///
 /// In demo mode it is the demo appliance's profile, held in memory: changes
-/// are never stored, and the saved profile is left as it was.
+/// are never stored, and the saved instances are left as they were.
+///
+/// Updates that answer a request name the instance it was sent to
+/// (`profileId`): after a switch they never touch the one now in use.
 
 @ProviderFor(ApplianceProfileNotifier)
 final applianceProfileProvider = ApplianceProfileNotifierProvider._();
 
-/// The saved appliance profile; `null` until the user connects.
+/// The GI Home in use (the active one of [savedInstancesProvider]); `null`
+/// until the user connects.
 ///
 /// In demo mode it is the demo appliance's profile, held in memory: changes
-/// are never stored, and the saved profile is left as it was.
+/// are never stored, and the saved instances are left as they were.
+///
+/// Updates that answer a request name the instance it was sent to
+/// (`profileId`): after a switch they never touch the one now in use.
 final class ApplianceProfileNotifierProvider
     extends $NotifierProvider<ApplianceProfileNotifier, ApplianceProfile?> {
-  /// The saved appliance profile; `null` until the user connects.
+  /// The GI Home in use (the active one of [savedInstancesProvider]); `null`
+  /// until the user connects.
   ///
   /// In demo mode it is the demo appliance's profile, held in memory: changes
-  /// are never stored, and the saved profile is left as it was.
+  /// are never stored, and the saved instances are left as they were.
+  ///
+  /// Updates that answer a request name the instance it was sent to
+  /// (`profileId`): after a switch they never touch the one now in use.
   ApplianceProfileNotifierProvider._()
     : super(
         from: null,
@@ -103,12 +178,16 @@ final class ApplianceProfileNotifierProvider
 }
 
 String _$applianceProfileNotifierHash() =>
-    r'd690fbf2e456723e92a4aa77b2977cca4d9ca964';
+    r'2c0c64943950a408be7f5bdc2bb5f18eef090536';
 
-/// The saved appliance profile; `null` until the user connects.
+/// The GI Home in use (the active one of [savedInstancesProvider]); `null`
+/// until the user connects.
 ///
 /// In demo mode it is the demo appliance's profile, held in memory: changes
-/// are never stored, and the saved profile is left as it was.
+/// are never stored, and the saved instances are left as they were.
+///
+/// Updates that answer a request name the instance it was sent to
+/// (`profileId`): after a switch they never touch the one now in use.
 
 abstract class _$ApplianceProfileNotifier extends $Notifier<ApplianceProfile?> {
   ApplianceProfile? build();

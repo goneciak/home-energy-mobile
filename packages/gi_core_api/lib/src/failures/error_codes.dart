@@ -4,10 +4,16 @@ import 'package:gi_core_api/src/failures/api_failure.dart';
 /// M2). They pass through [ApiFailure.code] unchanged; the status in each
 /// comment decides the [ApiFailure] variant.
 abstract final class GiErrorCodes {
+  /// Client code, 401: the access token of a write was refused, the session
+  /// has been refreshed and the write was not sent again.
+  static const sessionRenewedActionNotRepeated =
+      'SESSION_RENEWED_ACTION_NOT_REPEATED';
+
   /// 404: the entity is not (or no longer) part of this device.
   static const deviceEntityNotFound = 'DEVICE_ENTITY_NOT_FOUND';
 
-  /// 404: the device does not exist.
+  /// 404: the device does not exist, or (GI Core with homes) it belongs to a
+  /// home the user cannot access.
   static const deviceNotFound = 'DEVICE_NOT_FOUND';
 
   /// 409: switching ON while heating is suspended (every switch of the
@@ -41,6 +47,20 @@ abstract final class GiErrorCodes {
   /// 400: the device host resolves to a non-private address.
   static const espHomeHostForbidden = 'ESPHOME_HOST_FORBIDDEN';
 
+  /// 404: the automation rule does not exist (PATCH and DELETE
+  /// `/automations/:id`). A GI Core with homes answers the same when the user
+  /// may not do this in the rule's home.
+  static const automationNotFound = 'AUTOMATION_NOT_FOUND';
+
+  /// 404: the room does not exist (also `roomId` of `PATCH /devices/:id`).
+  static const roomNotFound = 'ROOM_NOT_FOUND';
+
+  /// 409: another room already has this name.
+  static const roomNameExists = 'ROOM_NAME_EXISTS';
+
+  /// 400: the room failed domain validation.
+  static const roomInvalid = 'ROOM_INVALID';
+
   /// 400: the request body failed validation.
   static const validationFailed = 'VALIDATION_FAILED';
 
@@ -64,8 +84,40 @@ abstract final class GiErrorCodes {
   /// `from >= to`).
   static const historyRangeInvalid = 'HISTORY_RANGE_INVALID';
 
+  /// 422: the call needs a `homeId` (the user has access to several homes,
+  /// or to none).
+  static const homeRequired = 'HOME_REQUIRED';
+
+  /// 404: the home does not exist or the user has no access to it.
+  static const homeNotFound = 'HOME_NOT_FOUND';
+
+  /// 403: the user's role in the home does not allow this action.
+  static const homeForbidden = 'HOME_FORBIDDEN';
+
   /// 429: throttled (recovery reset: 5 requests per 15 minutes).
   static const rateLimited = 'HTTP_429';
+
+  /// 409: a home must keep at least one owner (`PUT .../members/:id/role`,
+  /// `DELETE .../members/:id`).
+  static const lastOwner = 'LAST_OWNER';
+
+  /// 404: the invitation is invalid, expired or addressed to another account.
+  static const inviteInvalid = 'INVITE_INVALID';
+}
+
+/// Home-access classification of an [ApiFailure].
+extension HomeFailure on ApiFailure {
+  /// The user's access to a home is not what the app assumed
+  /// (`HOME_FORBIDDEN`, `HOME_NOT_FOUND`): read the homes again. The refused
+  /// call is not repeated.
+  bool get isHomeAccessFailure => switch (this) {
+    ForbiddenFailure(code: GiErrorCodes.homeForbidden) ||
+    NotFoundFailure(code: GiErrorCodes.homeNotFound) => true,
+    _ => false,
+  };
+
+  /// The server needs to be told which home is meant (422 `HOME_REQUIRED`).
+  bool get isHomeRequired => code == GiErrorCodes.homeRequired;
 }
 
 /// Device-command classification of an [ApiFailure].

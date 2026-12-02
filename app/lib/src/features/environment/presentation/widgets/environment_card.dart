@@ -1,3 +1,4 @@
+import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/core/errors/failure_messages.dart';
 import 'package:gi_home/src/core/l10n/l10n.dart';
 import 'package:gi_home/src/core/theme/gi_tokens.dart';
@@ -114,12 +115,30 @@ class EnvironmentFailure extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // The two answers about the home are states of their own.
+    final (icon, title, body) = switch (error) {
+      ApiFailure(isHomeRequired: true) => (
+        Icons.house_outlined,
+        l10n.homesEnvironmentRequiredTitle,
+        l10n.homesEnvironmentRequiredBody,
+      ),
+      ApiFailure(code: GiErrorCodes.homeNotFound) => (
+        Icons.no_meeting_room_outlined,
+        l10n.homesEnvironmentGoneTitle,
+        l10n.homesEnvironmentRequiredBody,
+      ),
+      _ => (
+        Icons.cloud_off_outlined,
+        failureMessage(l10n, error),
+        failureRequestIdLine(l10n, error),
+      ),
+    };
     return Semantics(
       liveRegion: true,
       child: EnvironmentNotice(
-        icon: Icons.cloud_off_outlined,
-        title: failureMessage(l10n, error),
-        body: failureRequestIdLine(l10n, error),
+        icon: icon,
+        title: title,
+        body: body,
         action: Padding(
           padding: const EdgeInsets.only(top: 8),
           child: OutlinedButton(

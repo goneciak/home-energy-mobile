@@ -3,7 +3,7 @@
 - **Status:** Przyjęta (M0). D3 = „Tak” jest wartością proponowaną planu,
   zaimplementowaną; czeka na potwierdzenie właściciela
   ([decyzje](store-and-product-decisions.md)).
-- **Data:** 2026-11-19
+- **Data:** 2026-11-19, doprecyzowana 2026-12-01
 - **Plan:** §7.1, §7.4, §8.3, §19.7 (prywatność), D3
 
 ## Kontekst
@@ -18,7 +18,8 @@ rotacja to okno ryzyka REUSED, ADR [0001](0001-cookie-refresh.md)).
 
 - `SecureTokenVault` (`app/lib/src/features/auth/data/secure_token_vault.dart`)
   na `flutter_secure_storage`, klucze per profil: `p/<profileId>/rt`
-  (ciasteczko z `generation` i `absoluteExpiry`) i `p/<profileId>/at`
+  (`RefreshCredential`: token z transportem `cookie` albo `body`,
+  `generation` i `absoluteExpiry`, ADR [0020](0020-mobile-session-mode.md)) i `p/<profileId>/at`
   (access token z wygaśnięciem według zegara ściennego, D3).
 - iOS: `KeychainAccessibility.first_unlock_this_device` (bez synchronizacji z
   iCloud i bez przywracania na innym urządzeniu,
@@ -41,6 +42,11 @@ rotacja to okno ryzyka REUSED, ADR [0001](0001-cookie-refresh.md)).
   `appPreferenceKeys` w `app/lib/src/app/preference_keys.dart`, używaną przez
   `app/lib/src/app/bootstrap.dart`; nowy klucz trzeba tam dopisać); żadnych
   sekretów.
+
+- Od [0021](0021-saved-instances.md) może istnieć kilka kompletów kluczy,
+  po jednym na instancję; od [0023](0023-data-scoping.md) pod tym samym
+  prefiksem są lista domów (`p/<profileId>/homes`) i migawki urządzeń per
+  dom.
 
 ## Konsekwencje
 

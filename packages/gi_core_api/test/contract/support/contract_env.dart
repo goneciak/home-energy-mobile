@@ -59,20 +59,36 @@ abstract final class ContractEnv {
     return (email: email, password: password);
   }
 
-  /// The seeded account with [role] (`ADMIN`, `USER`).
+  /// The seeded account with [role] (`ADMIN`, `USER`). The account without a
+  /// home of a multi-home seed (`noHome`) is never picked.
   static ({String email, String password}) seededAccount(String role) {
+    final account = _accounts().firstWhere(
+      (a) => a['role'] == role && a['noHome'] != true,
+    );
+    return (
+      email: account['email'] as String,
+      password: account['password'] as String,
+    );
+  }
+
+  /// The seeded account that belongs to no home (multi-home seeds only), or
+  /// null when the accounts file has none.
+  static ({String email, String password})? noHomeAccount() {
+    final account = _accounts().where((a) => a['noHome'] == true).firstOrNull;
+    if (account == null) return null;
+    return (
+      email: account['email'] as String,
+      password: account['password'] as String,
+    );
+  }
+
+  static List<Map<String, dynamic>> _accounts() {
     final local = File('../../tools/seed_accounts.json');
     final file = local.existsSync()
         ? local
         : File('../../tools/seed_accounts.example.json');
     final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
-    final account = (json['accounts'] as List)
-        .cast<Map<String, dynamic>>()
-        .firstWhere((a) => a['role'] == role);
-    return (
-      email: account['email'] as String,
-      password: account['password'] as String,
-    );
+    return (json['accounts'] as List).cast<Map<String, dynamic>>();
   }
 
   /// Probes [url]; null when nothing answers as GI Core.
@@ -136,6 +152,31 @@ Future<T> respectingLoginLimit<T>(Future<T> Function() login) async {
   }
 }
 
+/// Name of the second home of a multi-home seed.
+const secondHomeName = 'Domek letniskowy';
+
+/// Whether [home] is the first home, which holds the seeded devices. Its name
+/// depends on how the Core created it.
+bool isDefaultHome(HomeSummary home) => home.name != secondHomeName;
+
+/// The `homeId` [client] has to name for home data: null on a Core without
+/// homes and when the signed-in user has at most one home (the server then
+/// picks it), else the home with the seeded devices. Also tells the client
+/// whether the Core has homes, so call it before passing any `homeId`.
+Future<String?> contractHomeId(GiCoreClient client) async {
+  final found = await client.discoverHomes();
+  expect(found.support, isNot(HomeSupport.unknown), reason: '$found');
+  if (found.homes.length < 2) return null;
+  return found.homes.singleWhere(isDefaultHome).id;
+}
+
+/// Whether the Core under test has homes, as [client] finds out.
+Future<bool> coreHasHomes(GiCoreClient client) async {
+  final found = await client.discoverHomes();
+  expect(found.support, isNot(HomeSupport.unknown), reason: '$found');
+  return found.support == HomeSupport.supported;
+}
+
 /// A client in strict decoding mode: a field the models do not know fails
 /// the call (plan §6.4, §17.3).
 GiCoreClient strictClient({
@@ -154,6 +195,44 @@ GiCoreClient strictClient({
   etagCache: etagCache,
   etagScope: 'contract',
 );
+
+/// `POST /auth/refresh` with [credential] in the form the client sends it
+/// (ADR 0020): mobile mode header, cookie and body.
+Future<Response<Object?>> rawRefreshWith(
+  Dio raw,
+  RefreshCredential credential,
+) => raw.post<Object?>(
+  '/auth/refresh',
+  data: {'refreshToken': credential.value},
+  options: Options(
+    headers: {'x-gi-client': 'mobile', 'cookie': credential.cookieHeader},
+  ),
+);
+
+/// The refresh token a raw refresh [response] issued: in the body (mobile
+/// mode) or as `Set-Cookie` (older Core); null when it issued none.
+RefreshCredential? issuedBy(Response<Object?> response) {
+  final now = DateTime.now().toUtc();
+  if (response.data case {'refreshToken': final String value}) {
+    return RefreshCredential(
+      transport: RefreshTransport.body,
+      value: value,
+      obtainedAt: now,
+    );
+  }
+  final selection = RefreshCookieCodec.select(
+    response.headers['set-cookie'] ?? const [],
+    now: now,
+  );
+  return selection is RefreshCookieFound ? selection.cookie : null;
+}
+
+/// How [client]'s Core hands out refresh tokens to this app: in the body
+/// when it has mobile session mode, which came together with homes.
+Future<RefreshTransport> expectedTransport(GiCoreClient client) async =>
+    await coreHasHomes(client)
+    ? RefreshTransport.body
+    : RefreshTransport.cookie;
 
 /// A raw Dio on [address]'s API base that never throws on a status code.
 Dio rawDio(ApplianceAddress address) => Dio(

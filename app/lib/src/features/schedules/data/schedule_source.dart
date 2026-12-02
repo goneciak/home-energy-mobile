@@ -25,13 +25,16 @@ abstract interface class ScheduleSource {
 
 /// [ScheduleSource] backed by the GI Core client.
 final class GiCoreScheduleSource implements ScheduleSource {
-  const new(this._client);
+  const new(this._client, {this.cancelToken});
+
+  /// Cancels the reads when the home is left; writes are never cancelled.
+  final CancelToken? cancelToken;
 
   final GiCoreClient _client;
 
   @override
   Future<List<HeatingSchedule>> schedules(String deviceId) =>
-      _client.schedules(deviceId);
+      _client.schedules(deviceId, cancelToken: cancelToken);
 
   @override
   Future<HeatingSchedule> createSchedule(

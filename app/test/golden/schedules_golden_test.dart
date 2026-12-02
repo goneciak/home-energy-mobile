@@ -14,6 +14,7 @@ import 'package:gi_home/src/features/schedules/presentation/schedules_screen.dar
 import 'package:material_ui/material_ui.dart';
 
 import '../support/golden.dart';
+import '../support/home_access.dart';
 import '../support/schedule_fixtures.dart';
 
 /// Heating schedules (plan §20 M3): the list filled, empty and read-only
@@ -62,6 +63,7 @@ void main() {
         role: role,
       ),
     ),
+    homesOverride(),
     scheduleClockProvider.overrideWithValue(clock),
     clockProvider.overrideWithValue(() => now),
   ];

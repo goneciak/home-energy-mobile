@@ -215,6 +215,15 @@ final class DiagnosticsService {
     });
   }
 
+  /// Forgets what describes the GI Home in use (the request log and the
+  /// unexpected answers by endpoint) when another one is put in use, so a
+  /// report never mixes two.
+  void forgetInstance() {
+    _http.clear();
+    _sessionUnexpectedShape.clear();
+    _updateSuggested.value = false;
+  }
+
   /// Forgets every error and counter, in memory and on disk (logout, change
   /// of user or appliance: plan §7.3, §8.3).
   Future<void> clear() {

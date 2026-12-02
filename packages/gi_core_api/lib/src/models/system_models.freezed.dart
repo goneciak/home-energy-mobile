@@ -1132,7 +1132,11 @@ as String?,
 /// @nodoc
 mixin _$ApplianceUpdateStatus {
 
- bool get configured; UpdateCheckResult? get lastCheck; UpdateInstallResult? get lastInstall; String? get lastError;
+ bool get configured; UpdateCheckResult? get lastCheck; UpdateInstallResult? get lastInstall; String? get lastError;/// The latest update operations, newest first; `null` from a GI Core
+/// that does not record them.
+ List<UpdateHistoryEntry>? get history;/// The operation running right now; `null` when idle or not reported.
+@JsonKey(unknownEnumValue: UpdateOperation.unknown) UpdateOperation? get busy;/// Whether the updater service is set up; `null` when not reported.
+ bool? get updaterConfigured;
 /// Create a copy of ApplianceUpdateStatus
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1146,20 +1150,20 @@ $ApplianceUpdateStatusCopyWith<ApplianceUpdateStatus> get copyWith => _$Applianc
 @override
 bool operator ==(Object other) {
   final _this = this as ApplianceUpdateStatus;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApplianceUpdateStatus&&(identical(other.configured, _this.configured) || other.configured == _this.configured)&&(identical(other.lastCheck, _this.lastCheck) || other.lastCheck == _this.lastCheck)&&(identical(other.lastInstall, _this.lastInstall) || other.lastInstall == _this.lastInstall)&&(identical(other.lastError, _this.lastError) || other.lastError == _this.lastError));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApplianceUpdateStatus&&(identical(other.configured, _this.configured) || other.configured == _this.configured)&&(identical(other.lastCheck, _this.lastCheck) || other.lastCheck == _this.lastCheck)&&(identical(other.lastInstall, _this.lastInstall) || other.lastInstall == _this.lastInstall)&&(identical(other.lastError, _this.lastError) || other.lastError == _this.lastError)&&const DeepCollectionEquality().equals(other.history, _this.history)&&(identical(other.busy, _this.busy) || other.busy == _this.busy)&&(identical(other.updaterConfigured, _this.updaterConfigured) || other.updaterConfigured == _this.updaterConfigured));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ApplianceUpdateStatus;
-  return Object.hash(runtimeType,_this.configured,_this.lastCheck,_this.lastInstall,_this.lastError);
+  return Object.hash(runtimeType,_this.configured,_this.lastCheck,_this.lastInstall,_this.lastError,const DeepCollectionEquality().hash(_this.history),_this.busy,_this.updaterConfigured);
 }
 
 @override
 String toString() {
   final _this = this as ApplianceUpdateStatus;
-  return 'ApplianceUpdateStatus(configured: ${_this.configured}, lastCheck: ${_this.lastCheck}, lastInstall: ${_this.lastInstall}, lastError: ${_this.lastError})';
+  return 'ApplianceUpdateStatus(configured: ${_this.configured}, lastCheck: ${_this.lastCheck}, lastInstall: ${_this.lastInstall}, lastError: ${_this.lastError}, history: ${_this.history}, busy: ${_this.busy}, updaterConfigured: ${_this.updaterConfigured})';
 }
 
 
@@ -1170,7 +1174,7 @@ abstract mixin class $ApplianceUpdateStatusCopyWith<$Res>  {
   factory $ApplianceUpdateStatusCopyWith(ApplianceUpdateStatus value, $Res Function(ApplianceUpdateStatus) _then) = _$ApplianceUpdateStatusCopyWithImpl;
 @useResult
 $Res call({
- bool configured, UpdateCheckResult? lastCheck, UpdateInstallResult? lastInstall, String? lastError
+ bool configured, UpdateCheckResult? lastCheck, UpdateInstallResult? lastInstall, String? lastError, List<UpdateHistoryEntry>? history,@JsonKey(unknownEnumValue: UpdateOperation.unknown) UpdateOperation? busy, bool? updaterConfigured
 });
 
 
@@ -1187,13 +1191,16 @@ class _$ApplianceUpdateStatusCopyWithImpl<$Res>
 
 /// Create a copy of ApplianceUpdateStatus
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? configured = null,Object? lastCheck = freezed,Object? lastInstall = freezed,Object? lastError = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? configured = null,Object? lastCheck = freezed,Object? lastInstall = freezed,Object? lastError = freezed,Object? history = freezed,Object? busy = freezed,Object? updaterConfigured = freezed,}) {
   return _then(ApplianceUpdateStatus(
 configured: null == configured ? _self.configured : configured // ignore: cast_nullable_to_non_nullable
 as bool,lastCheck: freezed == lastCheck ? _self.lastCheck : lastCheck // ignore: cast_nullable_to_non_nullable
 as UpdateCheckResult?,lastInstall: freezed == lastInstall ? _self.lastInstall : lastInstall // ignore: cast_nullable_to_non_nullable
 as UpdateInstallResult?,lastError: freezed == lastError ? _self.lastError : lastError // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,history: freezed == history ? _self.history : history // ignore: cast_nullable_to_non_nullable
+as List<UpdateHistoryEntry>?,busy: freezed == busy ? _self.busy : busy // ignore: cast_nullable_to_non_nullable
+as UpdateOperation?,updaterConfigured: freezed == updaterConfigured ? _self.updaterConfigured : updaterConfigured // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 /// Create a copy of ApplianceUpdateStatus
@@ -1302,10 +1309,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool configured,  UpdateCheckResult? lastCheck,  UpdateInstallResult? lastInstall,  String? lastError)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool configured,  UpdateCheckResult? lastCheck,  UpdateInstallResult? lastInstall,  String? lastError,  List<UpdateHistoryEntry>? history, @JsonKey(unknownEnumValue: UpdateOperation.unknown)  UpdateOperation? busy,  bool? updaterConfigured)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ApplianceUpdateStatus() when $default != null:
-return $default(_that.configured,_that.lastCheck,_that.lastInstall,_that.lastError);case _:
+return $default(_that.configured,_that.lastCheck,_that.lastInstall,_that.lastError,_that.history,_that.busy,_that.updaterConfigured);case _:
   return orElse();
 
 }
@@ -1323,10 +1330,10 @@ return $default(_that.configured,_that.lastCheck,_that.lastInstall,_that.lastErr
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool configured,  UpdateCheckResult? lastCheck,  UpdateInstallResult? lastInstall,  String? lastError)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool configured,  UpdateCheckResult? lastCheck,  UpdateInstallResult? lastInstall,  String? lastError,  List<UpdateHistoryEntry>? history, @JsonKey(unknownEnumValue: UpdateOperation.unknown)  UpdateOperation? busy,  bool? updaterConfigured)  $default,) {final _that = this;
 switch (_that) {
 case _ApplianceUpdateStatus():
-return $default(_that.configured,_that.lastCheck,_that.lastInstall,_that.lastError);case _:
+return $default(_that.configured,_that.lastCheck,_that.lastInstall,_that.lastError,_that.history,_that.busy,_that.updaterConfigured);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1343,10 +1350,10 @@ return $default(_that.configured,_that.lastCheck,_that.lastInstall,_that.lastErr
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool configured,  UpdateCheckResult? lastCheck,  UpdateInstallResult? lastInstall,  String? lastError)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool configured,  UpdateCheckResult? lastCheck,  UpdateInstallResult? lastInstall,  String? lastError,  List<UpdateHistoryEntry>? history, @JsonKey(unknownEnumValue: UpdateOperation.unknown)  UpdateOperation? busy,  bool? updaterConfigured)?  $default,) {final _that = this;
 switch (_that) {
 case _ApplianceUpdateStatus() when $default != null:
-return $default(_that.configured,_that.lastCheck,_that.lastInstall,_that.lastError);case _:
+return $default(_that.configured,_that.lastCheck,_that.lastInstall,_that.lastError,_that.history,_that.busy,_that.updaterConfigured);case _:
   return null;
 
 }
@@ -1358,13 +1365,30 @@ return $default(_that.configured,_that.lastCheck,_that.lastInstall,_that.lastErr
 @JsonSerializable()
 
 class _ApplianceUpdateStatus extends ApplianceUpdateStatus {
-  const _ApplianceUpdateStatus({required this.configured, this.lastCheck, this.lastInstall, this.lastError}): super._();
+  const _ApplianceUpdateStatus({required this.configured, this.lastCheck, this.lastInstall, this.lastError,  List<UpdateHistoryEntry>? history, @JsonKey(unknownEnumValue: UpdateOperation.unknown) this.busy, this.updaterConfigured}): _history = history,super._();
   factory _ApplianceUpdateStatus.fromJson(Map<String, dynamic> json) => _$ApplianceUpdateStatusFromJson(json);
 
 @override final  bool configured;
 @override final  UpdateCheckResult? lastCheck;
 @override final  UpdateInstallResult? lastInstall;
 @override final  String? lastError;
+/// The latest update operations, newest first; `null` from a GI Core
+/// that does not record them.
+ final  List<UpdateHistoryEntry>? _history;
+/// The latest update operations, newest first; `null` from a GI Core
+/// that does not record them.
+@override List<UpdateHistoryEntry>? get history {
+  final value = _history;
+  if (value == null) return null;
+  if (_history is EqualUnmodifiableListView) return _history;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+/// The operation running right now; `null` when idle or not reported.
+@override@JsonKey(unknownEnumValue: UpdateOperation.unknown) final  UpdateOperation? busy;
+/// Whether the updater service is set up; `null` when not reported.
+@override final  bool? updaterConfigured;
 
 /// Create a copy of ApplianceUpdateStatus
 /// with the given fields replaced by the non-null parameter values.
@@ -1379,18 +1403,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApplianceUpdateStatus&&(identical(other.configured, configured) || other.configured == configured)&&(identical(other.lastCheck, lastCheck) || other.lastCheck == lastCheck)&&(identical(other.lastInstall, lastInstall) || other.lastInstall == lastInstall)&&(identical(other.lastError, lastError) || other.lastError == lastError));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApplianceUpdateStatus&&(identical(other.configured, configured) || other.configured == configured)&&(identical(other.lastCheck, lastCheck) || other.lastCheck == lastCheck)&&(identical(other.lastInstall, lastInstall) || other.lastInstall == lastInstall)&&(identical(other.lastError, lastError) || other.lastError == lastError)&&const DeepCollectionEquality().equals(other.history, _history)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.updaterConfigured, updaterConfigured) || other.updaterConfigured == updaterConfigured));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,configured,lastCheck,lastInstall,lastError);
+    return Object.hash(runtimeType,configured,lastCheck,lastInstall,lastError,const DeepCollectionEquality().hash(_history),busy,updaterConfigured);
 }
 
 @override
 String toString() {
-    return 'ApplianceUpdateStatus(configured: $configured, lastCheck: $lastCheck, lastInstall: $lastInstall, lastError: $lastError)';
+    return 'ApplianceUpdateStatus(configured: $configured, lastCheck: $lastCheck, lastInstall: $lastInstall, lastError: $lastError, history: $history, busy: $busy, updaterConfigured: $updaterConfigured)';
 }
 
 
@@ -1401,7 +1425,7 @@ abstract mixin class _$ApplianceUpdateStatusCopyWith<$Res> implements $Appliance
   factory _$ApplianceUpdateStatusCopyWith(_ApplianceUpdateStatus value, $Res Function(_ApplianceUpdateStatus) _then) = __$ApplianceUpdateStatusCopyWithImpl;
 @override @useResult
 $Res call({
- bool configured, UpdateCheckResult? lastCheck, UpdateInstallResult? lastInstall, String? lastError
+ bool configured, UpdateCheckResult? lastCheck, UpdateInstallResult? lastInstall, String? lastError, List<UpdateHistoryEntry>? history,@JsonKey(unknownEnumValue: UpdateOperation.unknown) UpdateOperation? busy, bool? updaterConfigured
 });
 
 
@@ -1418,13 +1442,16 @@ class __$ApplianceUpdateStatusCopyWithImpl<$Res>
 
 /// Create a copy of ApplianceUpdateStatus
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? configured = null,Object? lastCheck = freezed,Object? lastInstall = freezed,Object? lastError = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? configured = null,Object? lastCheck = freezed,Object? lastInstall = freezed,Object? lastError = freezed,Object? history = freezed,Object? busy = freezed,Object? updaterConfigured = freezed,}) {
   return _then(_ApplianceUpdateStatus(
 configured: null == configured ? _self.configured : configured // ignore: cast_nullable_to_non_nullable
 as bool,lastCheck: freezed == lastCheck ? _self.lastCheck : lastCheck // ignore: cast_nullable_to_non_nullable
 as UpdateCheckResult?,lastInstall: freezed == lastInstall ? _self.lastInstall : lastInstall // ignore: cast_nullable_to_non_nullable
 as UpdateInstallResult?,lastError: freezed == lastError ? _self.lastError : lastError // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,history: freezed == history ? _self._history : history // ignore: cast_nullable_to_non_nullable
+as List<UpdateHistoryEntry>?,busy: freezed == busy ? _self.busy : busy // ignore: cast_nullable_to_non_nullable
+as UpdateOperation?,updaterConfigured: freezed == updaterConfigured ? _self.updaterConfigured : updaterConfigured // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 
@@ -1453,6 +1480,296 @@ $UpdateInstallResultCopyWith<$Res>? get lastInstall {
     return _then(_self.copyWith(lastInstall: value));
   });
 }
+}
+
+
+/// @nodoc
+mixin _$UpdateHistoryEntry {
+
+ DateTime get at; String get channel; int get durationMs;@JsonKey(unknownEnumValue: UpdateOperation.unknown) UpdateOperation get kind;/// `ok` or `failed`.
+ String? get outcome; String? get service; String? get detail;
+/// Create a copy of UpdateHistoryEntry
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$UpdateHistoryEntryCopyWith<UpdateHistoryEntry> get copyWith => _$UpdateHistoryEntryCopyWithImpl<UpdateHistoryEntry>(this as UpdateHistoryEntry, _$identity);
+
+  /// Serializes this UpdateHistoryEntry to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as UpdateHistoryEntry;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdateHistoryEntry&&(identical(other.at, _this.at) || other.at == _this.at)&&(identical(other.channel, _this.channel) || other.channel == _this.channel)&&(identical(other.durationMs, _this.durationMs) || other.durationMs == _this.durationMs)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.outcome, _this.outcome) || other.outcome == _this.outcome)&&(identical(other.service, _this.service) || other.service == _this.service)&&(identical(other.detail, _this.detail) || other.detail == _this.detail));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as UpdateHistoryEntry;
+  return Object.hash(runtimeType,_this.at,_this.channel,_this.durationMs,_this.kind,_this.outcome,_this.service,_this.detail);
+}
+
+@override
+String toString() {
+  final _this = this as UpdateHistoryEntry;
+  return 'UpdateHistoryEntry(at: ${_this.at}, channel: ${_this.channel}, durationMs: ${_this.durationMs}, kind: ${_this.kind}, outcome: ${_this.outcome}, service: ${_this.service}, detail: ${_this.detail})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $UpdateHistoryEntryCopyWith<$Res>  {
+  factory $UpdateHistoryEntryCopyWith(UpdateHistoryEntry value, $Res Function(UpdateHistoryEntry) _then) = _$UpdateHistoryEntryCopyWithImpl;
+@useResult
+$Res call({
+ DateTime at, String channel, int durationMs,@JsonKey(unknownEnumValue: UpdateOperation.unknown) UpdateOperation kind, String? outcome, String? service, String? detail
+});
+
+
+
+
+}
+/// @nodoc
+class _$UpdateHistoryEntryCopyWithImpl<$Res>
+    implements $UpdateHistoryEntryCopyWith<$Res> {
+  _$UpdateHistoryEntryCopyWithImpl(this._self, this._then);
+
+  final UpdateHistoryEntry _self;
+  final $Res Function(UpdateHistoryEntry) _then;
+
+/// Create a copy of UpdateHistoryEntry
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? at = null,Object? channel = null,Object? durationMs = null,Object? kind = null,Object? outcome = freezed,Object? service = freezed,Object? detail = freezed,}) {
+  return _then(UpdateHistoryEntry(
+at: null == at ? _self.at : at // ignore: cast_nullable_to_non_nullable
+as DateTime,channel: null == channel ? _self.channel : channel // ignore: cast_nullable_to_non_nullable
+as String,durationMs: null == durationMs ? _self.durationMs : durationMs // ignore: cast_nullable_to_non_nullable
+as int,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as UpdateOperation,outcome: freezed == outcome ? _self.outcome : outcome // ignore: cast_nullable_to_non_nullable
+as String?,service: freezed == service ? _self.service : service // ignore: cast_nullable_to_non_nullable
+as String?,detail: freezed == detail ? _self.detail : detail // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [UpdateHistoryEntry].
+extension UpdateHistoryEntryPatterns on UpdateHistoryEntry {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _UpdateHistoryEntry value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _UpdateHistoryEntry() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _UpdateHistoryEntry value)  $default,){
+final _that = this;
+switch (_that) {
+case _UpdateHistoryEntry():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _UpdateHistoryEntry value)?  $default,){
+final _that = this;
+switch (_that) {
+case _UpdateHistoryEntry() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime at,  String channel,  int durationMs, @JsonKey(unknownEnumValue: UpdateOperation.unknown)  UpdateOperation kind,  String? outcome,  String? service,  String? detail)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _UpdateHistoryEntry() when $default != null:
+return $default(_that.at,_that.channel,_that.durationMs,_that.kind,_that.outcome,_that.service,_that.detail);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime at,  String channel,  int durationMs, @JsonKey(unknownEnumValue: UpdateOperation.unknown)  UpdateOperation kind,  String? outcome,  String? service,  String? detail)  $default,) {final _that = this;
+switch (_that) {
+case _UpdateHistoryEntry():
+return $default(_that.at,_that.channel,_that.durationMs,_that.kind,_that.outcome,_that.service,_that.detail);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime at,  String channel,  int durationMs, @JsonKey(unknownEnumValue: UpdateOperation.unknown)  UpdateOperation kind,  String? outcome,  String? service,  String? detail)?  $default,) {final _that = this;
+switch (_that) {
+case _UpdateHistoryEntry() when $default != null:
+return $default(_that.at,_that.channel,_that.durationMs,_that.kind,_that.outcome,_that.service,_that.detail);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _UpdateHistoryEntry implements UpdateHistoryEntry {
+  const _UpdateHistoryEntry({required this.at, required this.channel, required this.durationMs, @JsonKey(unknownEnumValue: UpdateOperation.unknown) this.kind = UpdateOperation.unknown, this.outcome, this.service, this.detail});
+  factory _UpdateHistoryEntry.fromJson(Map<String, dynamic> json) => _$UpdateHistoryEntryFromJson(json);
+
+@override final  DateTime at;
+@override final  String channel;
+@override final  int durationMs;
+@override@JsonKey(unknownEnumValue: UpdateOperation.unknown) final  UpdateOperation kind;
+/// `ok` or `failed`.
+@override final  String? outcome;
+@override final  String? service;
+@override final  String? detail;
+
+/// Create a copy of UpdateHistoryEntry
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$UpdateHistoryEntryCopyWith<_UpdateHistoryEntry> get copyWith => __$UpdateHistoryEntryCopyWithImpl<_UpdateHistoryEntry>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$UpdateHistoryEntryToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdateHistoryEntry&&(identical(other.at, at) || other.at == at)&&(identical(other.channel, channel) || other.channel == channel)&&(identical(other.durationMs, durationMs) || other.durationMs == durationMs)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.outcome, outcome) || other.outcome == outcome)&&(identical(other.service, service) || other.service == service)&&(identical(other.detail, detail) || other.detail == detail));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,at,channel,durationMs,kind,outcome,service,detail);
+}
+
+@override
+String toString() {
+    return 'UpdateHistoryEntry(at: $at, channel: $channel, durationMs: $durationMs, kind: $kind, outcome: $outcome, service: $service, detail: $detail)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$UpdateHistoryEntryCopyWith<$Res> implements $UpdateHistoryEntryCopyWith<$Res> {
+  factory _$UpdateHistoryEntryCopyWith(_UpdateHistoryEntry value, $Res Function(_UpdateHistoryEntry) _then) = __$UpdateHistoryEntryCopyWithImpl;
+@override @useResult
+$Res call({
+ DateTime at, String channel, int durationMs,@JsonKey(unknownEnumValue: UpdateOperation.unknown) UpdateOperation kind, String? outcome, String? service, String? detail
+});
+
+
+
+
+}
+/// @nodoc
+class __$UpdateHistoryEntryCopyWithImpl<$Res>
+    implements _$UpdateHistoryEntryCopyWith<$Res> {
+  __$UpdateHistoryEntryCopyWithImpl(this._self, this._then);
+
+  final _UpdateHistoryEntry _self;
+  final $Res Function(_UpdateHistoryEntry) _then;
+
+/// Create a copy of UpdateHistoryEntry
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? at = null,Object? channel = null,Object? durationMs = null,Object? kind = null,Object? outcome = freezed,Object? service = freezed,Object? detail = freezed,}) {
+  return _then(_UpdateHistoryEntry(
+at: null == at ? _self.at : at // ignore: cast_nullable_to_non_nullable
+as DateTime,channel: null == channel ? _self.channel : channel // ignore: cast_nullable_to_non_nullable
+as String,durationMs: null == durationMs ? _self.durationMs : durationMs // ignore: cast_nullable_to_non_nullable
+as int,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as UpdateOperation,outcome: freezed == outcome ? _self.outcome : outcome // ignore: cast_nullable_to_non_nullable
+as String?,service: freezed == service ? _self.service : service // ignore: cast_nullable_to_non_nullable
+as String?,detail: freezed == detail ? _self.detail : detail // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
 }
 
 
@@ -1744,7 +2061,8 @@ as List<ServiceUpdateStatus>,
 /// @nodoc
 mixin _$ServiceUpdateStatus {
 
- String get service; String get channel; bool get updateAvailable; String? get runningImageId; String? get availableImageId; String? get runningVersion; String? get availableVersion;
+ String get service; String get channel; bool get updateAvailable; String? get runningImageId; String? get availableImageId; String? get runningVersion; String? get availableVersion;/// Set by newer versions when the service has no running container.
+ bool? get notRunning;
 /// Create a copy of ServiceUpdateStatus
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1758,20 +2076,20 @@ $ServiceUpdateStatusCopyWith<ServiceUpdateStatus> get copyWith => _$ServiceUpdat
 @override
 bool operator ==(Object other) {
   final _this = this as ServiceUpdateStatus;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServiceUpdateStatus&&(identical(other.service, _this.service) || other.service == _this.service)&&(identical(other.channel, _this.channel) || other.channel == _this.channel)&&(identical(other.updateAvailable, _this.updateAvailable) || other.updateAvailable == _this.updateAvailable)&&(identical(other.runningImageId, _this.runningImageId) || other.runningImageId == _this.runningImageId)&&(identical(other.availableImageId, _this.availableImageId) || other.availableImageId == _this.availableImageId)&&(identical(other.runningVersion, _this.runningVersion) || other.runningVersion == _this.runningVersion)&&(identical(other.availableVersion, _this.availableVersion) || other.availableVersion == _this.availableVersion));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServiceUpdateStatus&&(identical(other.service, _this.service) || other.service == _this.service)&&(identical(other.channel, _this.channel) || other.channel == _this.channel)&&(identical(other.updateAvailable, _this.updateAvailable) || other.updateAvailable == _this.updateAvailable)&&(identical(other.runningImageId, _this.runningImageId) || other.runningImageId == _this.runningImageId)&&(identical(other.availableImageId, _this.availableImageId) || other.availableImageId == _this.availableImageId)&&(identical(other.runningVersion, _this.runningVersion) || other.runningVersion == _this.runningVersion)&&(identical(other.availableVersion, _this.availableVersion) || other.availableVersion == _this.availableVersion)&&(identical(other.notRunning, _this.notRunning) || other.notRunning == _this.notRunning));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ServiceUpdateStatus;
-  return Object.hash(runtimeType,_this.service,_this.channel,_this.updateAvailable,_this.runningImageId,_this.availableImageId,_this.runningVersion,_this.availableVersion);
+  return Object.hash(runtimeType,_this.service,_this.channel,_this.updateAvailable,_this.runningImageId,_this.availableImageId,_this.runningVersion,_this.availableVersion,_this.notRunning);
 }
 
 @override
 String toString() {
   final _this = this as ServiceUpdateStatus;
-  return 'ServiceUpdateStatus(service: ${_this.service}, channel: ${_this.channel}, updateAvailable: ${_this.updateAvailable}, runningImageId: ${_this.runningImageId}, availableImageId: ${_this.availableImageId}, runningVersion: ${_this.runningVersion}, availableVersion: ${_this.availableVersion})';
+  return 'ServiceUpdateStatus(service: ${_this.service}, channel: ${_this.channel}, updateAvailable: ${_this.updateAvailable}, runningImageId: ${_this.runningImageId}, availableImageId: ${_this.availableImageId}, runningVersion: ${_this.runningVersion}, availableVersion: ${_this.availableVersion}, notRunning: ${_this.notRunning})';
 }
 
 
@@ -1782,7 +2100,7 @@ abstract mixin class $ServiceUpdateStatusCopyWith<$Res>  {
   factory $ServiceUpdateStatusCopyWith(ServiceUpdateStatus value, $Res Function(ServiceUpdateStatus) _then) = _$ServiceUpdateStatusCopyWithImpl;
 @useResult
 $Res call({
- String service, String channel, bool updateAvailable, String? runningImageId, String? availableImageId, String? runningVersion, String? availableVersion
+ String service, String channel, bool updateAvailable, String? runningImageId, String? availableImageId, String? runningVersion, String? availableVersion, bool? notRunning
 });
 
 
@@ -1799,7 +2117,7 @@ class _$ServiceUpdateStatusCopyWithImpl<$Res>
 
 /// Create a copy of ServiceUpdateStatus
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? service = null,Object? channel = null,Object? updateAvailable = null,Object? runningImageId = freezed,Object? availableImageId = freezed,Object? runningVersion = freezed,Object? availableVersion = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? service = null,Object? channel = null,Object? updateAvailable = null,Object? runningImageId = freezed,Object? availableImageId = freezed,Object? runningVersion = freezed,Object? availableVersion = freezed,Object? notRunning = freezed,}) {
   return _then(ServiceUpdateStatus(
 service: null == service ? _self.service : service // ignore: cast_nullable_to_non_nullable
 as String,channel: null == channel ? _self.channel : channel // ignore: cast_nullable_to_non_nullable
@@ -1808,7 +2126,8 @@ as bool,runningImageId: freezed == runningImageId ? _self.runningImageId : runni
 as String?,availableImageId: freezed == availableImageId ? _self.availableImageId : availableImageId // ignore: cast_nullable_to_non_nullable
 as String?,runningVersion: freezed == runningVersion ? _self.runningVersion : runningVersion // ignore: cast_nullable_to_non_nullable
 as String?,availableVersion: freezed == availableVersion ? _self.availableVersion : availableVersion // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,notRunning: freezed == notRunning ? _self.notRunning : notRunning // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 
@@ -1893,10 +2212,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String service,  String channel,  bool updateAvailable,  String? runningImageId,  String? availableImageId,  String? runningVersion,  String? availableVersion)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String service,  String channel,  bool updateAvailable,  String? runningImageId,  String? availableImageId,  String? runningVersion,  String? availableVersion,  bool? notRunning)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ServiceUpdateStatus() when $default != null:
-return $default(_that.service,_that.channel,_that.updateAvailable,_that.runningImageId,_that.availableImageId,_that.runningVersion,_that.availableVersion);case _:
+return $default(_that.service,_that.channel,_that.updateAvailable,_that.runningImageId,_that.availableImageId,_that.runningVersion,_that.availableVersion,_that.notRunning);case _:
   return orElse();
 
 }
@@ -1914,10 +2233,10 @@ return $default(_that.service,_that.channel,_that.updateAvailable,_that.runningI
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String service,  String channel,  bool updateAvailable,  String? runningImageId,  String? availableImageId,  String? runningVersion,  String? availableVersion)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String service,  String channel,  bool updateAvailable,  String? runningImageId,  String? availableImageId,  String? runningVersion,  String? availableVersion,  bool? notRunning)  $default,) {final _that = this;
 switch (_that) {
 case _ServiceUpdateStatus():
-return $default(_that.service,_that.channel,_that.updateAvailable,_that.runningImageId,_that.availableImageId,_that.runningVersion,_that.availableVersion);case _:
+return $default(_that.service,_that.channel,_that.updateAvailable,_that.runningImageId,_that.availableImageId,_that.runningVersion,_that.availableVersion,_that.notRunning);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1934,10 +2253,10 @@ return $default(_that.service,_that.channel,_that.updateAvailable,_that.runningI
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String service,  String channel,  bool updateAvailable,  String? runningImageId,  String? availableImageId,  String? runningVersion,  String? availableVersion)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String service,  String channel,  bool updateAvailable,  String? runningImageId,  String? availableImageId,  String? runningVersion,  String? availableVersion,  bool? notRunning)?  $default,) {final _that = this;
 switch (_that) {
 case _ServiceUpdateStatus() when $default != null:
-return $default(_that.service,_that.channel,_that.updateAvailable,_that.runningImageId,_that.availableImageId,_that.runningVersion,_that.availableVersion);case _:
+return $default(_that.service,_that.channel,_that.updateAvailable,_that.runningImageId,_that.availableImageId,_that.runningVersion,_that.availableVersion,_that.notRunning);case _:
   return null;
 
 }
@@ -1949,7 +2268,7 @@ return $default(_that.service,_that.channel,_that.updateAvailable,_that.runningI
 @JsonSerializable()
 
 class _ServiceUpdateStatus implements ServiceUpdateStatus {
-  const _ServiceUpdateStatus({required this.service, required this.channel, required this.updateAvailable, this.runningImageId, this.availableImageId, this.runningVersion, this.availableVersion});
+  const _ServiceUpdateStatus({required this.service, required this.channel, required this.updateAvailable, this.runningImageId, this.availableImageId, this.runningVersion, this.availableVersion, this.notRunning});
   factory _ServiceUpdateStatus.fromJson(Map<String, dynamic> json) => _$ServiceUpdateStatusFromJson(json);
 
 @override final  String service;
@@ -1959,6 +2278,8 @@ class _ServiceUpdateStatus implements ServiceUpdateStatus {
 @override final  String? availableImageId;
 @override final  String? runningVersion;
 @override final  String? availableVersion;
+/// Set by newer versions when the service has no running container.
+@override final  bool? notRunning;
 
 /// Create a copy of ServiceUpdateStatus
 /// with the given fields replaced by the non-null parameter values.
@@ -1973,18 +2294,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServiceUpdateStatus&&(identical(other.service, service) || other.service == service)&&(identical(other.channel, channel) || other.channel == channel)&&(identical(other.updateAvailable, updateAvailable) || other.updateAvailable == updateAvailable)&&(identical(other.runningImageId, runningImageId) || other.runningImageId == runningImageId)&&(identical(other.availableImageId, availableImageId) || other.availableImageId == availableImageId)&&(identical(other.runningVersion, runningVersion) || other.runningVersion == runningVersion)&&(identical(other.availableVersion, availableVersion) || other.availableVersion == availableVersion));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServiceUpdateStatus&&(identical(other.service, service) || other.service == service)&&(identical(other.channel, channel) || other.channel == channel)&&(identical(other.updateAvailable, updateAvailable) || other.updateAvailable == updateAvailable)&&(identical(other.runningImageId, runningImageId) || other.runningImageId == runningImageId)&&(identical(other.availableImageId, availableImageId) || other.availableImageId == availableImageId)&&(identical(other.runningVersion, runningVersion) || other.runningVersion == runningVersion)&&(identical(other.availableVersion, availableVersion) || other.availableVersion == availableVersion)&&(identical(other.notRunning, notRunning) || other.notRunning == notRunning));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,service,channel,updateAvailable,runningImageId,availableImageId,runningVersion,availableVersion);
+    return Object.hash(runtimeType,service,channel,updateAvailable,runningImageId,availableImageId,runningVersion,availableVersion,notRunning);
 }
 
 @override
 String toString() {
-    return 'ServiceUpdateStatus(service: $service, channel: $channel, updateAvailable: $updateAvailable, runningImageId: $runningImageId, availableImageId: $availableImageId, runningVersion: $runningVersion, availableVersion: $availableVersion)';
+    return 'ServiceUpdateStatus(service: $service, channel: $channel, updateAvailable: $updateAvailable, runningImageId: $runningImageId, availableImageId: $availableImageId, runningVersion: $runningVersion, availableVersion: $availableVersion, notRunning: $notRunning)';
 }
 
 
@@ -1995,7 +2316,7 @@ abstract mixin class _$ServiceUpdateStatusCopyWith<$Res> implements $ServiceUpda
   factory _$ServiceUpdateStatusCopyWith(_ServiceUpdateStatus value, $Res Function(_ServiceUpdateStatus) _then) = __$ServiceUpdateStatusCopyWithImpl;
 @override @useResult
 $Res call({
- String service, String channel, bool updateAvailable, String? runningImageId, String? availableImageId, String? runningVersion, String? availableVersion
+ String service, String channel, bool updateAvailable, String? runningImageId, String? availableImageId, String? runningVersion, String? availableVersion, bool? notRunning
 });
 
 
@@ -2012,7 +2333,7 @@ class __$ServiceUpdateStatusCopyWithImpl<$Res>
 
 /// Create a copy of ServiceUpdateStatus
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? service = null,Object? channel = null,Object? updateAvailable = null,Object? runningImageId = freezed,Object? availableImageId = freezed,Object? runningVersion = freezed,Object? availableVersion = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? service = null,Object? channel = null,Object? updateAvailable = null,Object? runningImageId = freezed,Object? availableImageId = freezed,Object? runningVersion = freezed,Object? availableVersion = freezed,Object? notRunning = freezed,}) {
   return _then(_ServiceUpdateStatus(
 service: null == service ? _self.service : service // ignore: cast_nullable_to_non_nullable
 as String,channel: null == channel ? _self.channel : channel // ignore: cast_nullable_to_non_nullable
@@ -2021,7 +2342,8 @@ as bool,runningImageId: freezed == runningImageId ? _self.runningImageId : runni
 as String?,availableImageId: freezed == availableImageId ? _self.availableImageId : availableImageId // ignore: cast_nullable_to_non_nullable
 as String?,runningVersion: freezed == runningVersion ? _self.runningVersion : runningVersion // ignore: cast_nullable_to_non_nullable
 as String?,availableVersion: freezed == availableVersion ? _self.availableVersion : availableVersion // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,notRunning: freezed == notRunning ? _self.notRunning : notRunning // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 
@@ -2032,7 +2354,9 @@ as String?,
 /// @nodoc
 mixin _$UpdateInstallResult {
 
- DateTime get startedAt; DateTime get finishedAt; String get channel; List<String> get services;
+ DateTime get startedAt; DateTime get finishedAt; String get channel; List<String> get services;/// Newer versions: image ids the install replaced, by service.
+ Map<String, String?>? get previousImageIds;/// Newer versions: the database backup taken before the install.
+ String? get databaseBackup;
 /// Create a copy of UpdateInstallResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2046,20 +2370,20 @@ $UpdateInstallResultCopyWith<UpdateInstallResult> get copyWith => _$UpdateInstal
 @override
 bool operator ==(Object other) {
   final _this = this as UpdateInstallResult;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdateInstallResult&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&(identical(other.finishedAt, _this.finishedAt) || other.finishedAt == _this.finishedAt)&&(identical(other.channel, _this.channel) || other.channel == _this.channel)&&const DeepCollectionEquality().equals(other.services, _this.services));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdateInstallResult&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&(identical(other.finishedAt, _this.finishedAt) || other.finishedAt == _this.finishedAt)&&(identical(other.channel, _this.channel) || other.channel == _this.channel)&&const DeepCollectionEquality().equals(other.services, _this.services)&&const DeepCollectionEquality().equals(other.previousImageIds, _this.previousImageIds)&&(identical(other.databaseBackup, _this.databaseBackup) || other.databaseBackup == _this.databaseBackup));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as UpdateInstallResult;
-  return Object.hash(runtimeType,_this.startedAt,_this.finishedAt,_this.channel,const DeepCollectionEquality().hash(_this.services));
+  return Object.hash(runtimeType,_this.startedAt,_this.finishedAt,_this.channel,const DeepCollectionEquality().hash(_this.services),const DeepCollectionEquality().hash(_this.previousImageIds),_this.databaseBackup);
 }
 
 @override
 String toString() {
   final _this = this as UpdateInstallResult;
-  return 'UpdateInstallResult(startedAt: ${_this.startedAt}, finishedAt: ${_this.finishedAt}, channel: ${_this.channel}, services: ${_this.services})';
+  return 'UpdateInstallResult(startedAt: ${_this.startedAt}, finishedAt: ${_this.finishedAt}, channel: ${_this.channel}, services: ${_this.services}, previousImageIds: ${_this.previousImageIds}, databaseBackup: ${_this.databaseBackup})';
 }
 
 
@@ -2070,7 +2394,7 @@ abstract mixin class $UpdateInstallResultCopyWith<$Res>  {
   factory $UpdateInstallResultCopyWith(UpdateInstallResult value, $Res Function(UpdateInstallResult) _then) = _$UpdateInstallResultCopyWithImpl;
 @useResult
 $Res call({
- DateTime startedAt, DateTime finishedAt, String channel, List<String> services
+ DateTime startedAt, DateTime finishedAt, String channel, List<String> services, Map<String, String?>? previousImageIds, String? databaseBackup
 });
 
 
@@ -2087,13 +2411,15 @@ class _$UpdateInstallResultCopyWithImpl<$Res>
 
 /// Create a copy of UpdateInstallResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? startedAt = null,Object? finishedAt = null,Object? channel = null,Object? services = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? startedAt = null,Object? finishedAt = null,Object? channel = null,Object? services = null,Object? previousImageIds = freezed,Object? databaseBackup = freezed,}) {
   return _then(UpdateInstallResult(
 startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,finishedAt: null == finishedAt ? _self.finishedAt : finishedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,channel: null == channel ? _self.channel : channel // ignore: cast_nullable_to_non_nullable
 as String,services: null == services ? _self.services : services // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,previousImageIds: freezed == previousImageIds ? _self.previousImageIds : previousImageIds // ignore: cast_nullable_to_non_nullable
+as Map<String, String?>?,databaseBackup: freezed == databaseBackup ? _self.databaseBackup : databaseBackup // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -2178,10 +2504,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime startedAt,  DateTime finishedAt,  String channel,  List<String> services)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime startedAt,  DateTime finishedAt,  String channel,  List<String> services,  Map<String, String?>? previousImageIds,  String? databaseBackup)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UpdateInstallResult() when $default != null:
-return $default(_that.startedAt,_that.finishedAt,_that.channel,_that.services);case _:
+return $default(_that.startedAt,_that.finishedAt,_that.channel,_that.services,_that.previousImageIds,_that.databaseBackup);case _:
   return orElse();
 
 }
@@ -2199,10 +2525,10 @@ return $default(_that.startedAt,_that.finishedAt,_that.channel,_that.services);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime startedAt,  DateTime finishedAt,  String channel,  List<String> services)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime startedAt,  DateTime finishedAt,  String channel,  List<String> services,  Map<String, String?>? previousImageIds,  String? databaseBackup)  $default,) {final _that = this;
 switch (_that) {
 case _UpdateInstallResult():
-return $default(_that.startedAt,_that.finishedAt,_that.channel,_that.services);case _:
+return $default(_that.startedAt,_that.finishedAt,_that.channel,_that.services,_that.previousImageIds,_that.databaseBackup);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2219,10 +2545,10 @@ return $default(_that.startedAt,_that.finishedAt,_that.channel,_that.services);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime startedAt,  DateTime finishedAt,  String channel,  List<String> services)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime startedAt,  DateTime finishedAt,  String channel,  List<String> services,  Map<String, String?>? previousImageIds,  String? databaseBackup)?  $default,) {final _that = this;
 switch (_that) {
 case _UpdateInstallResult() when $default != null:
-return $default(_that.startedAt,_that.finishedAt,_that.channel,_that.services);case _:
+return $default(_that.startedAt,_that.finishedAt,_that.channel,_that.services,_that.previousImageIds,_that.databaseBackup);case _:
   return null;
 
 }
@@ -2234,7 +2560,7 @@ return $default(_that.startedAt,_that.finishedAt,_that.channel,_that.services);c
 @JsonSerializable()
 
 class _UpdateInstallResult implements UpdateInstallResult {
-  const _UpdateInstallResult({required this.startedAt, required this.finishedAt, required this.channel,  List<String> services = const <String>[]}): _services = services;
+  const _UpdateInstallResult({required this.startedAt, required this.finishedAt, required this.channel,  List<String> services = const <String>[],  Map<String, String?>? previousImageIds, this.databaseBackup}): _services = services,_previousImageIds = previousImageIds;
   factory _UpdateInstallResult.fromJson(Map<String, dynamic> json) => _$UpdateInstallResultFromJson(json);
 
 @override final  DateTime startedAt;
@@ -2247,6 +2573,19 @@ class _UpdateInstallResult implements UpdateInstallResult {
   return EqualUnmodifiableListView(_services);
 }
 
+/// Newer versions: image ids the install replaced, by service.
+ final  Map<String, String?>? _previousImageIds;
+/// Newer versions: image ids the install replaced, by service.
+@override Map<String, String?>? get previousImageIds {
+  final value = _previousImageIds;
+  if (value == null) return null;
+  if (_previousImageIds is EqualUnmodifiableMapView) return _previousImageIds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(value);
+}
+
+/// Newer versions: the database backup taken before the install.
+@override final  String? databaseBackup;
 
 /// Create a copy of UpdateInstallResult
 /// with the given fields replaced by the non-null parameter values.
@@ -2261,18 +2600,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdateInstallResult&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.finishedAt, finishedAt) || other.finishedAt == finishedAt)&&(identical(other.channel, channel) || other.channel == channel)&&const DeepCollectionEquality().equals(other.services, _services));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdateInstallResult&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.finishedAt, finishedAt) || other.finishedAt == finishedAt)&&(identical(other.channel, channel) || other.channel == channel)&&const DeepCollectionEquality().equals(other.services, _services)&&const DeepCollectionEquality().equals(other.previousImageIds, _previousImageIds)&&(identical(other.databaseBackup, databaseBackup) || other.databaseBackup == databaseBackup));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,startedAt,finishedAt,channel,const DeepCollectionEquality().hash(_services));
+    return Object.hash(runtimeType,startedAt,finishedAt,channel,const DeepCollectionEquality().hash(_services),const DeepCollectionEquality().hash(_previousImageIds),databaseBackup);
 }
 
 @override
 String toString() {
-    return 'UpdateInstallResult(startedAt: $startedAt, finishedAt: $finishedAt, channel: $channel, services: $services)';
+    return 'UpdateInstallResult(startedAt: $startedAt, finishedAt: $finishedAt, channel: $channel, services: $services, previousImageIds: $previousImageIds, databaseBackup: $databaseBackup)';
 }
 
 
@@ -2283,7 +2622,7 @@ abstract mixin class _$UpdateInstallResultCopyWith<$Res> implements $UpdateInsta
   factory _$UpdateInstallResultCopyWith(_UpdateInstallResult value, $Res Function(_UpdateInstallResult) _then) = __$UpdateInstallResultCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime startedAt, DateTime finishedAt, String channel, List<String> services
+ DateTime startedAt, DateTime finishedAt, String channel, List<String> services, Map<String, String?>? previousImageIds, String? databaseBackup
 });
 
 
@@ -2300,13 +2639,15 @@ class __$UpdateInstallResultCopyWithImpl<$Res>
 
 /// Create a copy of UpdateInstallResult
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? startedAt = null,Object? finishedAt = null,Object? channel = null,Object? services = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? startedAt = null,Object? finishedAt = null,Object? channel = null,Object? services = null,Object? previousImageIds = freezed,Object? databaseBackup = freezed,}) {
   return _then(_UpdateInstallResult(
 startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,finishedAt: null == finishedAt ? _self.finishedAt : finishedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,channel: null == channel ? _self.channel : channel // ignore: cast_nullable_to_non_nullable
 as String,services: null == services ? _self._services : services // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,previousImageIds: freezed == previousImageIds ? _self._previousImageIds : previousImageIds // ignore: cast_nullable_to_non_nullable
+as Map<String, String?>?,databaseBackup: freezed == databaseBackup ? _self.databaseBackup : databaseBackup // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

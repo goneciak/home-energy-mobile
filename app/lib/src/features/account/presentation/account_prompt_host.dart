@@ -105,21 +105,41 @@ class _AccountPromptHostState extends ConsumerState<AccountPromptHost> {
     // arrived meanwhile: word the offer only after it settled.
     await _settleLanguage();
     if (!mounted) return;
-    final l10n = context.l10n;
-    ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    messenger.showSnackBar(
       SnackBar(
         key: const ValueKey('sessions-review-prompt'),
-        // A Builder: the text follows a language change while it shows.
+        // A Builder, and the action built by hand: a SnackBarAction takes a
+        // finished String, which would keep the language it was queued in.
+        // Here the text and the button follow a language change while the
+        // offer shows.
         content: Builder(
-          builder: (context) => Text(context.l10n.sessionsReviewPrompt(others)),
-        ),
-        duration: const Duration(seconds: 8),
-        action: SnackBarAction(
-          label: l10n.sessionsReviewAction,
-          onPressed: () {
-            if (mounted) unawaited(context.push(AppRoutes.accountSessions));
+          builder: (context) {
+            final l10n = context.l10n;
+            return Row(
+              children: [
+                Expanded(child: Text(l10n.sessionsReviewPrompt(others))),
+                TextButton(
+                  key: const ValueKey('sessions-review-action'),
+                  style: TextButton.styleFrom(
+                    foregroundColor:
+                        Theme.of(context).snackBarTheme.actionTextColor ??
+                        Theme.of(context).colorScheme.inversePrimary,
+                  ),
+                  onPressed: () {
+                    messenger.hideCurrentSnackBar();
+                    if (mounted) {
+                      unawaited(router.push(AppRoutes.accountSessions));
+                    }
+                  },
+                  child: Text(l10n.sessionsReviewAction),
+                ),
+              ],
+            );
           },
         ),
+        duration: const Duration(seconds: 8),
       ),
     );
   }

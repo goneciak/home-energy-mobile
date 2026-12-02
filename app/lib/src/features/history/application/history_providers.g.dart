@@ -52,7 +52,7 @@ final class HistorySourceProvider
   }
 }
 
-String _$historySourceHash() => r'2fb399f4d026b4a5b7928adf0cc0dd067b2ce12a';
+String _$historySourceHash() => r'67c78eeb5b37eda50783113bf031996d7a459616';
 
 /// Where the chart line is downsampled; tests replace the isolate.
 
@@ -170,7 +170,7 @@ final class EntityHistoryProvider
   }
 }
 
-String _$entityHistoryHash() => r'3ddd9beb9ebedab5abc255699427748efc98be12';
+String _$entityHistoryHash() => r'd228b5f1b4fa0d942eaf63c8f34d4d3476d653aa';
 
 /// Samples of entity [entityId] of device [deviceId] over the [window]
 /// ending now; read again on pull-to-refresh.

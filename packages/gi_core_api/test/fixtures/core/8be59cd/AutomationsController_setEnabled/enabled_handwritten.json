@@ -1,0 +1,23 @@
+{
+  "id": "cm3x1ent00001111bbbb2222",
+  "name": "Powiadomienie o zmianie czujnika",
+  "enabled": true,
+  "trigger": {
+    "type": "entity_value_changed",
+    "entityId": "temp-boiler"
+  },
+  "conditions": [],
+  "actions": [
+    {
+      "type": "set_switch",
+      "entityId": "relay-pump",
+      "state": false
+    }
+  ],
+  "cooldownSeconds": 0,
+  "lastTriggeredAt": null,
+  "lastError": null,
+  "createdById": "6f1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "createdAt": "2026-11-11T10:30:00.000Z",
+  "updatedAt": "2026-11-23T08:00:00.000Z"
+}

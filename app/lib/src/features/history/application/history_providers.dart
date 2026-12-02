@@ -7,6 +7,7 @@ import 'package:gi_home/src/features/history/application/history_downsampler.dar
 import 'package:gi_home/src/features/history/data/history_source.dart';
 import 'package:gi_home/src/features/history/domain/history_series.dart';
 import 'package:gi_home/src/features/history/domain/history_window.dart';
+import 'package:gi_home/src/features/homes/application/data_scope.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'history_providers.g.dart';
@@ -16,7 +17,9 @@ part 'history_providers.g.dart';
 HistorySource historySource(Ref ref) {
   final client = ref.watch(giCoreClientProvider);
   if (client == null) return const _Detached();
-  return SlicedHistorySource.client(client);
+  // A change of home drops the reads in flight.
+  ref.watch(dataScopeProvider.select((scope) => scope.key));
+  return SlicedHistorySource.client(client, cancelToken: ref.cancelOnDispose());
 }
 
 /// Where the chart line is downsampled; tests replace the isolate.
@@ -32,6 +35,8 @@ Future<HistoryData> entityHistory(
   String entityId,
   HistoryWindow window,
 ) {
+  final held = ref.holdForScope<HistoryData>();
+  if (held != null) return held;
   final to = ref.read(clockProvider)().toUtc();
   return ref
       .watch(historySourceProvider)

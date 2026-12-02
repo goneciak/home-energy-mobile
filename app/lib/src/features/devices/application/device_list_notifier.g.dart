@@ -81,7 +81,7 @@ final class DeviceListNotifierProvider
 }
 
 String _$deviceListNotifierHash() =>
-    r'7f9c9d8a3a8416d928e0c1c616d4fef7a032dde9';
+    r'b1f9e8b320e60b0e51bbddd6b965235b52d36426';
 
 /// `GET /devices`, polled every 30 s while Home or device details are
 /// visible and the app is in the foreground (plan §11). It is the shared

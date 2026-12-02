@@ -24,7 +24,9 @@ mixin _$ApplianceProfile {
 /// duplicates and at most [maxHosts] (plan §7.1). The connection ladder
 /// tries them first (plan §9.2). Profiles saved before this field
 /// existed load with `[baseUrl]`.
- List<String> get hosts; String? get deviceName;/// Appliance fingerprint (plan §9.3); `null` until the appliance is set
+ List<String> get hosts; String? get deviceName;/// The name the user gave this instance on this phone; it wins over
+/// [label] and survives renames of the appliance.
+ String? get customLabel;/// Appliance fingerprint (plan §9.3); `null` until the appliance is set
 /// up. The session cookie is only ever sent to a matching appliance.
  DateTime? get initializedAt;/// Pre-fills the login form; cleared by "Zmień użytkownika".
  String? get lastUserEmail;/// Id of the user last signed in (plan §7.1): set after login and every
@@ -47,20 +49,20 @@ $ApplianceProfileCopyWith<ApplianceProfile> get copyWith => _$ApplianceProfileCo
 @override
 bool operator ==(Object other) {
   final _this = this as ApplianceProfile;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApplianceProfile&&(identical(other.profileId, _this.profileId) || other.profileId == _this.profileId)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.baseUrl, _this.baseUrl) || other.baseUrl == _this.baseUrl)&&const DeepCollectionEquality().equals(other.hosts, _this.hosts)&&(identical(other.deviceName, _this.deviceName) || other.deviceName == _this.deviceName)&&(identical(other.initializedAt, _this.initializedAt) || other.initializedAt == _this.initializedAt)&&(identical(other.lastUserEmail, _this.lastUserEmail) || other.lastUserEmail == _this.lastUserEmail)&&(identical(other.lastUserId, _this.lastUserId) || other.lastUserId == _this.lastUserId)&&(identical(other.cleartextNoticeShown, _this.cleartextNoticeShown) || other.cleartextNoticeShown == _this.cleartextNoticeShown));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApplianceProfile&&(identical(other.profileId, _this.profileId) || other.profileId == _this.profileId)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.baseUrl, _this.baseUrl) || other.baseUrl == _this.baseUrl)&&const DeepCollectionEquality().equals(other.hosts, _this.hosts)&&(identical(other.deviceName, _this.deviceName) || other.deviceName == _this.deviceName)&&(identical(other.customLabel, _this.customLabel) || other.customLabel == _this.customLabel)&&(identical(other.initializedAt, _this.initializedAt) || other.initializedAt == _this.initializedAt)&&(identical(other.lastUserEmail, _this.lastUserEmail) || other.lastUserEmail == _this.lastUserEmail)&&(identical(other.lastUserId, _this.lastUserId) || other.lastUserId == _this.lastUserId)&&(identical(other.cleartextNoticeShown, _this.cleartextNoticeShown) || other.cleartextNoticeShown == _this.cleartextNoticeShown));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ApplianceProfile;
-  return Object.hash(runtimeType,_this.profileId,_this.label,_this.baseUrl,const DeepCollectionEquality().hash(_this.hosts),_this.deviceName,_this.initializedAt,_this.lastUserEmail,_this.lastUserId,_this.cleartextNoticeShown);
+  return Object.hash(runtimeType,_this.profileId,_this.label,_this.baseUrl,const DeepCollectionEquality().hash(_this.hosts),_this.deviceName,_this.customLabel,_this.initializedAt,_this.lastUserEmail,_this.lastUserId,_this.cleartextNoticeShown);
 }
 
 @override
 String toString() {
   final _this = this as ApplianceProfile;
-  return 'ApplianceProfile(profileId: ${_this.profileId}, label: ${_this.label}, baseUrl: ${_this.baseUrl}, hosts: ${_this.hosts}, deviceName: ${_this.deviceName}, initializedAt: ${_this.initializedAt}, lastUserEmail: ${_this.lastUserEmail}, lastUserId: ${_this.lastUserId}, cleartextNoticeShown: ${_this.cleartextNoticeShown})';
+  return 'ApplianceProfile(profileId: ${_this.profileId}, label: ${_this.label}, baseUrl: ${_this.baseUrl}, hosts: ${_this.hosts}, deviceName: ${_this.deviceName}, customLabel: ${_this.customLabel}, initializedAt: ${_this.initializedAt}, lastUserEmail: ${_this.lastUserEmail}, lastUserId: ${_this.lastUserId}, cleartextNoticeShown: ${_this.cleartextNoticeShown})';
 }
 
 
@@ -71,7 +73,7 @@ abstract mixin class $ApplianceProfileCopyWith<$Res>  {
   factory $ApplianceProfileCopyWith(ApplianceProfile value, $Res Function(ApplianceProfile) _then) = _$ApplianceProfileCopyWithImpl;
 @useResult
 $Res call({
- String profileId, String label, String baseUrl, List<String> hosts, String? deviceName, DateTime? initializedAt, String? lastUserEmail, String? lastUserId, bool cleartextNoticeShown
+ String profileId, String label, String baseUrl, List<String> hosts, String? deviceName, String? customLabel, DateTime? initializedAt, String? lastUserEmail, String? lastUserId, bool cleartextNoticeShown
 });
 
 
@@ -88,13 +90,14 @@ class _$ApplianceProfileCopyWithImpl<$Res>
 
 /// Create a copy of ApplianceProfile
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? profileId = null,Object? label = null,Object? baseUrl = null,Object? hosts = null,Object? deviceName = freezed,Object? initializedAt = freezed,Object? lastUserEmail = freezed,Object? lastUserId = freezed,Object? cleartextNoticeShown = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? profileId = null,Object? label = null,Object? baseUrl = null,Object? hosts = null,Object? deviceName = freezed,Object? customLabel = freezed,Object? initializedAt = freezed,Object? lastUserEmail = freezed,Object? lastUserId = freezed,Object? cleartextNoticeShown = null,}) {
   return _then(ApplianceProfile(
 profileId: null == profileId ? _self.profileId : profileId // ignore: cast_nullable_to_non_nullable
 as String,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
 as String,baseUrl: null == baseUrl ? _self.baseUrl : baseUrl // ignore: cast_nullable_to_non_nullable
 as String,hosts: null == hosts ? _self.hosts : hosts // ignore: cast_nullable_to_non_nullable
 as List<String>,deviceName: freezed == deviceName ? _self.deviceName : deviceName // ignore: cast_nullable_to_non_nullable
+as String?,customLabel: freezed == customLabel ? _self.customLabel : customLabel // ignore: cast_nullable_to_non_nullable
 as String?,initializedAt: freezed == initializedAt ? _self.initializedAt : initializedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,lastUserEmail: freezed == lastUserEmail ? _self.lastUserEmail : lastUserEmail // ignore: cast_nullable_to_non_nullable
 as String?,lastUserId: freezed == lastUserId ? _self.lastUserId : lastUserId // ignore: cast_nullable_to_non_nullable
@@ -184,10 +187,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String profileId,  String label,  String baseUrl,  List<String> hosts,  String? deviceName,  DateTime? initializedAt,  String? lastUserEmail,  String? lastUserId,  bool cleartextNoticeShown)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String profileId,  String label,  String baseUrl,  List<String> hosts,  String? deviceName,  String? customLabel,  DateTime? initializedAt,  String? lastUserEmail,  String? lastUserId,  bool cleartextNoticeShown)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ApplianceProfile() when $default != null:
-return $default(_that.profileId,_that.label,_that.baseUrl,_that.hosts,_that.deviceName,_that.initializedAt,_that.lastUserEmail,_that.lastUserId,_that.cleartextNoticeShown);case _:
+return $default(_that.profileId,_that.label,_that.baseUrl,_that.hosts,_that.deviceName,_that.customLabel,_that.initializedAt,_that.lastUserEmail,_that.lastUserId,_that.cleartextNoticeShown);case _:
   return orElse();
 
 }
@@ -205,10 +208,10 @@ return $default(_that.profileId,_that.label,_that.baseUrl,_that.hosts,_that.devi
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String profileId,  String label,  String baseUrl,  List<String> hosts,  String? deviceName,  DateTime? initializedAt,  String? lastUserEmail,  String? lastUserId,  bool cleartextNoticeShown)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String profileId,  String label,  String baseUrl,  List<String> hosts,  String? deviceName,  String? customLabel,  DateTime? initializedAt,  String? lastUserEmail,  String? lastUserId,  bool cleartextNoticeShown)  $default,) {final _that = this;
 switch (_that) {
 case _ApplianceProfile():
-return $default(_that.profileId,_that.label,_that.baseUrl,_that.hosts,_that.deviceName,_that.initializedAt,_that.lastUserEmail,_that.lastUserId,_that.cleartextNoticeShown);case _:
+return $default(_that.profileId,_that.label,_that.baseUrl,_that.hosts,_that.deviceName,_that.customLabel,_that.initializedAt,_that.lastUserEmail,_that.lastUserId,_that.cleartextNoticeShown);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -225,10 +228,10 @@ return $default(_that.profileId,_that.label,_that.baseUrl,_that.hosts,_that.devi
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String profileId,  String label,  String baseUrl,  List<String> hosts,  String? deviceName,  DateTime? initializedAt,  String? lastUserEmail,  String? lastUserId,  bool cleartextNoticeShown)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String profileId,  String label,  String baseUrl,  List<String> hosts,  String? deviceName,  String? customLabel,  DateTime? initializedAt,  String? lastUserEmail,  String? lastUserId,  bool cleartextNoticeShown)?  $default,) {final _that = this;
 switch (_that) {
 case _ApplianceProfile() when $default != null:
-return $default(_that.profileId,_that.label,_that.baseUrl,_that.hosts,_that.deviceName,_that.initializedAt,_that.lastUserEmail,_that.lastUserId,_that.cleartextNoticeShown);case _:
+return $default(_that.profileId,_that.label,_that.baseUrl,_that.hosts,_that.deviceName,_that.customLabel,_that.initializedAt,_that.lastUserEmail,_that.lastUserId,_that.cleartextNoticeShown);case _:
   return null;
 
 }
@@ -240,7 +243,7 @@ return $default(_that.profileId,_that.label,_that.baseUrl,_that.hosts,_that.devi
 @JsonSerializable()
 
 class _ApplianceProfile extends ApplianceProfile {
-  const _ApplianceProfile({required this.profileId, required this.label, required this.baseUrl,  List<String> hosts = const <String>[], this.deviceName, this.initializedAt, this.lastUserEmail, this.lastUserId, this.cleartextNoticeShown = false}): _hosts = hosts,super._();
+  const _ApplianceProfile({required this.profileId, required this.label, required this.baseUrl,  List<String> hosts = const <String>[], this.deviceName, this.customLabel, this.initializedAt, this.lastUserEmail, this.lastUserId, this.cleartextNoticeShown = false}): _hosts = hosts,super._();
   factory _ApplianceProfile.fromJson(Map<String, dynamic> json) => _$ApplianceProfileFromJson(json);
 
 /// Random id scoping secure-storage keys to this profile.
@@ -266,6 +269,9 @@ class _ApplianceProfile extends ApplianceProfile {
 }
 
 @override final  String? deviceName;
+/// The name the user gave this instance on this phone; it wins over
+/// [label] and survives renames of the appliance.
+@override final  String? customLabel;
 /// Appliance fingerprint (plan §9.3); `null` until the appliance is set
 /// up. The session cookie is only ever sent to a matching appliance.
 @override final  DateTime? initializedAt;
@@ -293,18 +299,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApplianceProfile&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.label, label) || other.label == label)&&(identical(other.baseUrl, baseUrl) || other.baseUrl == baseUrl)&&const DeepCollectionEquality().equals(other.hosts, _hosts)&&(identical(other.deviceName, deviceName) || other.deviceName == deviceName)&&(identical(other.initializedAt, initializedAt) || other.initializedAt == initializedAt)&&(identical(other.lastUserEmail, lastUserEmail) || other.lastUserEmail == lastUserEmail)&&(identical(other.lastUserId, lastUserId) || other.lastUserId == lastUserId)&&(identical(other.cleartextNoticeShown, cleartextNoticeShown) || other.cleartextNoticeShown == cleartextNoticeShown));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApplianceProfile&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.label, label) || other.label == label)&&(identical(other.baseUrl, baseUrl) || other.baseUrl == baseUrl)&&const DeepCollectionEquality().equals(other.hosts, _hosts)&&(identical(other.deviceName, deviceName) || other.deviceName == deviceName)&&(identical(other.customLabel, customLabel) || other.customLabel == customLabel)&&(identical(other.initializedAt, initializedAt) || other.initializedAt == initializedAt)&&(identical(other.lastUserEmail, lastUserEmail) || other.lastUserEmail == lastUserEmail)&&(identical(other.lastUserId, lastUserId) || other.lastUserId == lastUserId)&&(identical(other.cleartextNoticeShown, cleartextNoticeShown) || other.cleartextNoticeShown == cleartextNoticeShown));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,profileId,label,baseUrl,const DeepCollectionEquality().hash(_hosts),deviceName,initializedAt,lastUserEmail,lastUserId,cleartextNoticeShown);
+    return Object.hash(runtimeType,profileId,label,baseUrl,const DeepCollectionEquality().hash(_hosts),deviceName,customLabel,initializedAt,lastUserEmail,lastUserId,cleartextNoticeShown);
 }
 
 @override
 String toString() {
-    return 'ApplianceProfile(profileId: $profileId, label: $label, baseUrl: $baseUrl, hosts: $hosts, deviceName: $deviceName, initializedAt: $initializedAt, lastUserEmail: $lastUserEmail, lastUserId: $lastUserId, cleartextNoticeShown: $cleartextNoticeShown)';
+    return 'ApplianceProfile(profileId: $profileId, label: $label, baseUrl: $baseUrl, hosts: $hosts, deviceName: $deviceName, customLabel: $customLabel, initializedAt: $initializedAt, lastUserEmail: $lastUserEmail, lastUserId: $lastUserId, cleartextNoticeShown: $cleartextNoticeShown)';
 }
 
 
@@ -315,7 +321,7 @@ abstract mixin class _$ApplianceProfileCopyWith<$Res> implements $ApplianceProfi
   factory _$ApplianceProfileCopyWith(_ApplianceProfile value, $Res Function(_ApplianceProfile) _then) = __$ApplianceProfileCopyWithImpl;
 @override @useResult
 $Res call({
- String profileId, String label, String baseUrl, List<String> hosts, String? deviceName, DateTime? initializedAt, String? lastUserEmail, String? lastUserId, bool cleartextNoticeShown
+ String profileId, String label, String baseUrl, List<String> hosts, String? deviceName, String? customLabel, DateTime? initializedAt, String? lastUserEmail, String? lastUserId, bool cleartextNoticeShown
 });
 
 
@@ -332,13 +338,14 @@ class __$ApplianceProfileCopyWithImpl<$Res>
 
 /// Create a copy of ApplianceProfile
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? profileId = null,Object? label = null,Object? baseUrl = null,Object? hosts = null,Object? deviceName = freezed,Object? initializedAt = freezed,Object? lastUserEmail = freezed,Object? lastUserId = freezed,Object? cleartextNoticeShown = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? profileId = null,Object? label = null,Object? baseUrl = null,Object? hosts = null,Object? deviceName = freezed,Object? customLabel = freezed,Object? initializedAt = freezed,Object? lastUserEmail = freezed,Object? lastUserId = freezed,Object? cleartextNoticeShown = null,}) {
   return _then(_ApplianceProfile(
 profileId: null == profileId ? _self.profileId : profileId // ignore: cast_nullable_to_non_nullable
 as String,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
 as String,baseUrl: null == baseUrl ? _self.baseUrl : baseUrl // ignore: cast_nullable_to_non_nullable
 as String,hosts: null == hosts ? _self._hosts : hosts // ignore: cast_nullable_to_non_nullable
 as List<String>,deviceName: freezed == deviceName ? _self.deviceName : deviceName // ignore: cast_nullable_to_non_nullable
+as String?,customLabel: freezed == customLabel ? _self.customLabel : customLabel // ignore: cast_nullable_to_non_nullable
 as String?,initializedAt: freezed == initializedAt ? _self.initializedAt : initializedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,lastUserEmail: freezed == lastUserEmail ? _self.lastUserEmail : lastUserEmail // ignore: cast_nullable_to_non_nullable
 as String?,lastUserId: freezed == lastUserId ? _self.lastUserId : lastUserId // ignore: cast_nullable_to_non_nullable

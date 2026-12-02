@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_device_source.dart';
 import '../../support/heating_fixtures.dart';
+import '../../support/home_access.dart';
 import '../../support/test_app.dart';
 
 const _deviceId = '60d5a6b9-e974-45b0-b3ee-43e264d1ec85';
@@ -43,6 +44,7 @@ void main() {
               role: UserRole.owner,
             ),
           ),
+          homesOverride(),
           coreCapabilitiesProvider.overrideWithValue(AsyncData(capabilities)),
           appForegroundProvider.overrideWithValue(AppForeground()),
           clockProvider.overrideWithValue(() => now),

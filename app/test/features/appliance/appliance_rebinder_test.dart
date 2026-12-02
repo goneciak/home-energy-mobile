@@ -30,7 +30,8 @@ final class _Profile extends ApplianceProfileNotifier {
   ApplianceProfile? build() => initial;
 
   @override
-  Future<void> rebind(String origin) async => rebound.add(origin);
+  Future<void> rebind(String origin, {String? profileId}) async =>
+      rebound.add(origin);
 
   // A test hook, not a property.
   // ignore: use_setters_to_change_properties

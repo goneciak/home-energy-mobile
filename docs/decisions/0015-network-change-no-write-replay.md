@@ -58,14 +58,15 @@ więc powtórzenie go po odzyskaniu łączności mogłoby zadziałać dwa razy.
   odczytujemy z urządzenia (heartbeat, flaga), nie wysyłając go ponownie.
 - Klient nie ma interceptora ponawiania. Automatycznie powtarzane są tylko
   odczyty (`Endpoint.maxRetries` jest dozwolone wyłącznie dla GET, asercja w
-  konstruktorze). Jedyny replay to żądanie odrzucone przez serwer kodem 401
-  (token wygasł): AuthGuard odrzuca je przed handlerem, więc nic nie
-  zostało wykonane, a replay jest jednorazowy, po odświeżeniu tokenu.
+  konstruktorze). Jedyny replay to `GET` odrzucony kodem 401 (token
+  wygasł), jednorazowy, po odświeżeniu tokenu. Zapis odrzucony kodem 401
+  nie jest ponawiany ([ADR 0020](0020-mobile-session-mode.md)); wyjątkiem
+  jest idempotentne wylogowanie.
 - Pilnują tego testy: `app/test/features/devices/no_write_replay_test.dart`
   (jedno żądanie zapisu na jedną akcję użytkownika przed zmianą sieci, w jej
   trakcie i po przeniesieniu adresu; w sieci tylko GET) oraz
   `packages/gi_core_api/test/no_write_retry_test.dart` (brak interceptora
-  ponawiania, jedyny replay to 401).
+  ponawiania, replay tylko dla GET).
 
 **Zapasowy resolver mDNS** (`MulticastDnsHostResolver`, flaga `mdnsFallback`):
 

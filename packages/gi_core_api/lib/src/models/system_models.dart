@@ -74,6 +74,16 @@ abstract class ApplianceUpdateStatus with _$ApplianceUpdateStatus {
     UpdateCheckResult? lastCheck,
     UpdateInstallResult? lastInstall,
     String? lastError,
+
+    /// The latest update operations, newest first; `null` from a GI Core
+    /// that does not record them.
+    List<UpdateHistoryEntry>? history,
+
+    /// The operation running right now; `null` when idle or not reported.
+    @JsonKey(unknownEnumValue: UpdateOperation.unknown) UpdateOperation? busy,
+
+    /// Whether the updater service is set up; `null` when not reported.
+    bool? updaterConfigured,
   }) = _ApplianceUpdateStatus;
 
   const new _();
@@ -90,6 +100,30 @@ abstract class ApplianceUpdateStatus with _$ApplianceUpdateStatus {
     }
     return null;
   }
+}
+
+/// An update operation of the appliance.
+enum UpdateOperation { check, install, unknown }
+
+/// One finished update operation (`history` of the update status).
+@freezed
+abstract class UpdateHistoryEntry with _$UpdateHistoryEntry {
+  const factory({
+    required DateTime at,
+    required String channel,
+    required int durationMs,
+    @JsonKey(unknownEnumValue: UpdateOperation.unknown)
+    @Default(UpdateOperation.unknown)
+    UpdateOperation kind,
+
+    /// `ok` or `failed`.
+    String? outcome,
+    String? service,
+    String? detail,
+  }) = _UpdateHistoryEntry;
+
+  factory fromJson(Map<String, dynamic> json) =>
+      _$UpdateHistoryEntryFromJson(json);
 }
 
 /// One update check by the Supervisor.
@@ -117,6 +151,9 @@ abstract class ServiceUpdateStatus with _$ServiceUpdateStatus {
     String? availableImageId,
     String? runningVersion,
     String? availableVersion,
+
+    /// Set by newer versions when the service has no running container.
+    bool? notRunning,
   }) = _ServiceUpdateStatus;
 
   factory fromJson(Map<String, dynamic> json) =>
@@ -131,6 +168,12 @@ abstract class UpdateInstallResult with _$UpdateInstallResult {
     required DateTime finishedAt,
     required String channel,
     @Default(<String>[]) List<String> services,
+
+    /// Newer versions: image ids the install replaced, by service.
+    Map<String, String?>? previousImageIds,
+
+    /// Newer versions: the database backup taken before the install.
+    String? databaseBackup,
   }) = _UpdateInstallResult;
 
   factory fromJson(Map<String, dynamic> json) =>

@@ -33,11 +33,17 @@ String readBackendRef(File lock) {
   throw StateError('${lock.path} has no shortSha=');
 }
 
-/// Raw text of the fixture at `<endpointId>/<case>.<ext>`.
-String fixtureText(String path) =>
-    File('$fixturesDir/$path').readAsStringSync();
+/// Short ref of the newer Core (with homes) that has fixtures beside the
+/// pinned ones: the responses whose shape differs there.
+const homesBackendRef = '0690b4f';
 
-Object? fixtureJson(String path) => jsonDecode(fixtureText(path));
+/// Raw text of the fixture at `<endpointId>/<case>.<ext>`, recorded against
+/// [ref] (default: the pinned [backendRef]).
+String fixtureText(String path, {String? ref}) =>
+    File('$fixturesRoot/${ref ?? backendRef}/$path').readAsStringSync();
 
-Map<String, dynamic> fixtureObject(String path) =>
-    fixtureJson(path)! as Map<String, dynamic>;
+Object? fixtureJson(String path, {String? ref}) =>
+    jsonDecode(fixtureText(path, ref: ref));
+
+Map<String, dynamic> fixtureObject(String path, {String? ref}) =>
+    fixtureJson(path, ref: ref)! as Map<String, dynamic>;

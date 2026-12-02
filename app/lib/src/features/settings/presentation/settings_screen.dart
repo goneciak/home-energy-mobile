@@ -13,11 +13,15 @@ import 'package:gi_home/src/features/appliance/application/appliance_profile_not
 import 'package:gi_home/src/features/appliance/presentation/change_appliance_dialog.dart';
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/auth/application/switch_user_controller.dart';
+import 'package:gi_home/src/features/automations/application/automations_notifier.dart';
+import 'package:gi_home/src/features/demo/application/demo_mode.dart';
 import 'package:gi_home/src/features/diagnostics/presentation/diagnostic_report_tile.dart';
 import 'package:gi_home/src/features/experimental/presentation/experimental_features_screen.dart';
+import 'package:gi_home/src/features/homes/presentation/home_picker.dart';
 import 'package:gi_home/src/features/settings/application/settings_providers.dart';
 import 'package:gi_home/src/features/settings/presentation/language_tile.dart';
 import 'package:gi_home/src/features/settings/presentation/switch_user_dialog.dart';
+import 'package:gi_home/src/features/settings/presentation/updates_card.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -69,7 +73,7 @@ class SettingsScreen extends ConsumerWidget {
     Future<void> changeAppliance() async {
       final confirmed = await confirmChangeAppliance(
         context,
-        applianceLabel: profile?.label ?? '',
+        applianceLabel: profile?.displayName ?? '',
         canLogOut: user != null,
       );
       if (confirmed && context.mounted) {
@@ -87,7 +91,7 @@ class SettingsScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.local_fire_department_outlined),
               title: Text(l10n.settingsApplianceName),
-              subtitle: Text(profile.label),
+              subtitle: Text(profile.displayName),
             ),
             ListTile(
               leading: const Icon(Icons.router_outlined),
@@ -180,11 +184,53 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => switchUser(user.email),
             ),
           ],
+          if (ActiveHomeTile.isShown(ref)) ...[
+            SectionHeader(l10n.homesSection),
+            const ActiveHomeTile(),
+            ListTile(
+              key: const ValueKey('settings-homes'),
+              minTileHeight: 56,
+              leading: const Icon(Icons.group_outlined),
+              title: Text(l10n.homesManageEntryTitle),
+              subtitle: Text(l10n.homesManageEntrySubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => unawaited(context.push(AppRoutes.homesManage)),
+            ),
+          ],
+          const UpdatesCard(),
           ListTile(
-            leading: const Icon(Icons.swap_horiz),
-            title: Text(l10n.settingsChangeAppliance),
-            onTap: changeAppliance,
+            key: const ValueKey('settings-rooms'),
+            leading: const Icon(Icons.meeting_room_outlined),
+            title: Text(l10n.roomsTitle),
+            subtitle: Text(l10n.settingsRoomsSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => unawaited(context.push(AppRoutes.rooms)),
           ),
+          if (ref.watch(automationsAllowedProvider))
+            ListTile(
+              key: const ValueKey('settings-automations'),
+              leading: const Icon(Icons.auto_mode_outlined),
+              title: Text(l10n.automationsTitle),
+              subtitle: Text(l10n.settingsAutomationsSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => unawaited(context.push(AppRoutes.automations)),
+            ),
+          // The demo has no saved appliances; leaving it is its only change.
+          if (ref.watch(isDemoProvider))
+            ListTile(
+              leading: const Icon(Icons.swap_horiz),
+              title: Text(l10n.settingsChangeAppliance),
+              onTap: changeAppliance,
+            )
+          else
+            ListTile(
+              key: const ValueKey('settings-instances'),
+              leading: const Icon(Icons.swap_horiz),
+              title: Text(l10n.instancesTitle),
+              subtitle: Text(l10n.instancesSettingsSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => unawaited(context.push(AppRoutes.instances)),
+            ),
           SectionHeader(l10n.settingsAppSection),
           const LanguageTile(),
           const _AppVersionTile(),

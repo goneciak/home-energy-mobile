@@ -24,30 +24,40 @@ abstract interface class EnvironmentSource {
 
 /// [EnvironmentSource] backed by the GI Core client.
 final class GiCoreEnvironmentSource implements EnvironmentSource {
-  const new(this._client);
+  const new(this._client, {this.homeId, this.cancelToken});
+
+  /// The home the weather and the sun are read for; `null` on a GI Core
+  /// without homes.
+  final String? homeId;
+
+  /// Cancels the reads when the home they were made for is left.
+  final CancelToken? cancelToken;
 
   final GiCoreClient _client;
 
   @override
   Future<EnvironmentResult<WeatherEnvelope<CurrentWeather>>> weatherCurrent() =>
-      _client.weatherCurrent();
+      _client.weatherCurrent(homeId: homeId, cancelToken: cancelToken);
 
   @override
   Future<EnvironmentResult<WeatherEnvelope<List<HourlyWeather>>>>
-  weatherHourly() => _client.weatherHourly();
+  weatherHourly() =>
+      _client.weatherHourly(homeId: homeId, cancelToken: cancelToken);
 
   @override
   Future<EnvironmentResult<WeatherEnvelope<List<DailyWeather>>>>
-  weatherDaily() => _client.weatherDaily();
+  weatherDaily() =>
+      _client.weatherDaily(homeId: homeId, cancelToken: cancelToken);
 
   @override
   Future<EnvironmentResult<SolarStatus>> solarCurrent() =>
-      _client.solarCurrent();
+      _client.solarCurrent(homeId: homeId, cancelToken: cancelToken);
 
   @override
-  Future<EnvironmentResult<PvForecast>> pvForecast() => _client.pvForecast();
+  Future<EnvironmentResult<PvForecast>> pvForecast() =>
+      _client.pvForecast(homeId: homeId, cancelToken: cancelToken);
 
   @override
   Future<PvHeatingPlan> pvHeatingPlan(String deviceId) =>
-      _client.pvHeatingPlan(deviceId);
+      _client.pvHeatingPlan(deviceId, cancelToken: cancelToken);
 }

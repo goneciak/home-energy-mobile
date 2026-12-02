@@ -3,7 +3,7 @@
 //   * >= 90% of lines in packages/gi_core_api/lib,
 //   * >= 90% of lines in app/lib/**/domain/**,
 //   * 100% of lines and branches in TransportPolicy (and, once they exist,
-//     SafetyPolicy and ConfirmationPolicy).
+//     SafetyPolicy and ConfirmationPolicy) and PermissionResolver.
 // Generated code (*.g.dart, *.freezed.dart) is left out. Branch thresholds
 // apply when the reports carry branch data (--branch-coverage); otherwise
 // line coverage stands in for them. A source file absent from every report

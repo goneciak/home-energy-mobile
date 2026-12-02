@@ -25,11 +25,14 @@ class SwitchUserController extends _$SwitchUserController {
 
   Future<LogoutResult> switchUser() async {
     state = const AsyncLoading();
+    final profileId = ref.read(applianceProfileProvider)?.profileId;
     // Before the logout: the login screen it routes to reads the email.
     await ref.read(applianceProfileProvider.notifier).forgetUser();
     // Nobody is remembered, so neither is their language: the login screen
     // is in the phone language.
-    await ref.read(sessionLocaleStoreProvider).clear();
+    if (profileId != null) {
+      await ref.read(sessionLocaleStoreProvider).clearFor(profileId);
+    }
     final result = await ref.read(authSessionProvider.notifier).logout();
     ref
       ..invalidate(userProfileProvider)

@@ -14,7 +14,9 @@ import 'package:gi_home/src/features/appliance/application/connection_ladder.dar
 import 'package:gi_home/src/features/appliance/data/appliance_profile_store.dart';
 import 'package:gi_home/src/features/appliance/data/host_resolver.dart';
 import 'package:gi_home/src/features/demo/application/demo_mode.dart';
+import 'package:gi_home/src/features/demo/data/demo_core.dart';
 import 'package:gi_home/src/features/diagnostics/application/diagnostics_providers.dart';
+import 'package:gi_home/src/features/homes/data/home_store.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -113,6 +115,33 @@ void main() {
     );
     expect(find.text('Wypróbuj wersję demonstracyjną'), findsOneWidget);
     expect(find.byKey(const ValueKey('demo-banner')), findsNothing);
+  });
+
+  testWidgets('the demo switches to a home the user may only look at', (
+    tester,
+  ) async {
+    final (container, prefs) = await pumpApp(tester);
+    await tester.ensureVisible(find.byKey(const ValueKey('demo-enter')));
+    await tester.tap(find.byKey(const ValueKey('demo-enter')));
+    await waitFor(tester, find.text('Sterownik kotłowni'));
+    expect(find.text('Czujnik na werandzie'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('active-home')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('home-choice-${DemoCore.demoSecondHomeId}')),
+    );
+    await waitFor(tester, find.text('Czujnik na werandzie'));
+
+    expect(find.text('Sterownik kotłowni'), findsNothing);
+    expect(find.text('Twoja rola: Tylko podgląd'), findsWidgets);
+    expect(find.byKey(const ValueKey('demo-banner')), findsOneWidget);
+    // Nothing of the demo's homes reaches the phone.
+    expect(prefs.getString(DeviceHomeStore.key), isNull);
+
+    container.read(demoModeProvider.notifier).exit();
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(minutes: 2));
   });
 
   testWidgets('connect → demo → home → switch → suspend → resume → exit', (

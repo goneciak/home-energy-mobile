@@ -271,14 +271,20 @@ Future<void> main() async {
       expect(await admin.schedules(deviceId), [row]);
     });
 
-    seededTest('unknown ids: 400 for a device id that is not a UUID, 404 '
+    // A Core with homes looks the device up before parsing its id.
+    Future<void> expectMalformedDeviceId(Response<Object?> response) async =>
+        await coreHasHomes(admin)
+        ? expectError(response, 404, 'DEVICE_NOT_FOUND')
+        : expectError(response, 400, 'HTTP_400');
+
+    seededTest('unknown ids: a device id that is not a UUID, 404 '
         'DEVICE_NOT_FOUND and HEATING_SCHEDULE_NOT_FOUND', () async {
       final response = await send(
         admin,
         'GET',
         '/devices/not-a-uuid/schedules',
       );
-      expectError(response, 400, 'HTTP_400');
+      await expectMalformedDeviceId(response);
       expectError(
         await send(
           admin,
@@ -445,10 +451,8 @@ Future<void> main() async {
       expect(plan.safeMaxTemperatureCelsius, 60);
       expect(plan.baseTargetCelsius, _seededTarget);
 
-      expectError(
+      await expectMalformedDeviceId(
         await send(admin, 'GET', '/devices/not-a-uuid/pv-heating-plan'),
-        400,
-        'HTTP_400',
       );
       expectError(
         await send(

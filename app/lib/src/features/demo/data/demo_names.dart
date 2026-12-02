@@ -5,7 +5,16 @@
 /// as one language. Only the fixture's own names are translated: anything
 /// the user types in the demo stays as typed.
 const _english = <String, String>{
+  'Czujnik na werandzie': 'Porch sensor',
+  'Domek letniskowy': 'Holiday cottage',
+  'Mój dom': 'My home',
+  'Oświetlenie werandy': 'Porch light',
+  'Weranda': 'Porch',
   'Kocioł': 'Boiler',
+  'Kocioł po zmianie zasilania': 'Boiler after supply change',
+  'Pompa przy gorącym zasilaniu': 'Pump on hot supply',
+  'Reguła niestandardowa': 'Custom rule',
+  'Wyłącz światło przy niskiej temperaturze': 'Light off at low temperature',
   'Oświetlenie kotłowni': 'Boiler-room light',
   'Pompa obiegowa': 'Circulation pump',
   'Temperatura': 'Temperature',

@@ -59,7 +59,9 @@ Dio createCoreDio({
 }
 
 /// Sends [endpoint] with its method, timeouts and catalog metadata. Throws
-/// [DioException] carrying an `ApiFailure` on failure.
+/// [DioException] carrying an `ApiFailure` on failure, and [ArgumentError]
+/// before sending when a `homeId` is given to an endpoint whose
+/// [Endpoint.homeScope] does not declare it there.
 Future<Response<Object?>> sendEndpoint(
   Dio dio,
   Endpoint endpoint, {
@@ -68,12 +70,16 @@ Future<Response<Object?>> sendEndpoint(
   Object? data,
   Map<String, Object?>? headers,
   TimeoutClass? timeout,
+  CancelToken? cancelToken,
 }) {
+  _checkHomeId(endpoint, HomeScope.query, query);
+  _checkHomeId(endpoint, HomeScope.body, data);
   final timeouts = timeout ?? endpoint.timeout;
   return dio.request<Object?>(
     endpoint.resolvePath(pathParams),
     data: data,
     queryParameters: query,
+    cancelToken: cancelToken,
     options: Options(
       method: endpoint.method.verb,
       headers: headers,
@@ -82,4 +88,16 @@ Future<Response<Object?>> sendEndpoint(
       extra: {endpointExtraKey: endpoint},
     ),
   );
+}
+
+void _checkHomeId(Endpoint endpoint, HomeScope place, Object? values) {
+  if (values is Map &&
+      values.containsKey('homeId') &&
+      endpoint.homeScope != place) {
+    throw ArgumentError.value(
+      endpoint.id,
+      'endpoint',
+      'does not take homeId in the ${place.name}',
+    );
+  }
 }

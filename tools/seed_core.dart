@@ -6,7 +6,7 @@
 //
 //   dart run tools/seed_core.dart [--base-url http://localhost:3000] [--init [--yes]]
 //       [--allow-initialized] [--fake-device fake-esphome|none]
-//       [--fixtures [--overwrite-fixtures]]
+//       [--multi-home] [--fixtures [--overwrite-fixtures] [--fixtures-ref REF]]
 //
 // Steps (plan §17.3), each idempotent:
 //   1. POST /setup/initialize        only with --init and only on initialized:false;
@@ -21,6 +21,20 @@
 //      PUT .../entities/:id/role       boiler / CO supply roles (else the detail
 //                                     says needs_configuration, not online)
 //   7. PATCH .../control-strategy     55 °C, 4 °C hysteresis, MANUAL
+//   8. homes and memberships          only with --multi-home, see below
+//
+// Homes: a Core that answers GET /homes gets an explicit homeId in every
+// creation call (the owner's default home); a Core without that route
+// (404 HTTP_404) is seeded without it.
+//
+// --multi-home (with --init, idempotent, needs a Core with homes):
+//   Home A  the default home with the rooms and devices above
+//   Home B  a second home of the owner with one room and one device
+//   ADMIN   OWNER of A, VIEWER of B
+//   USER    MEMBER of A, VIEWER of B
+//   SERVICE approved, time-limited service access to A only
+//   one further USER account without any membership
+// Invitation tokens are used at once and never printed.
 //
 // Guard: anything that writes to a Core that is ALREADY initialized (--init
 // steps 3-7, --fixtures) is refused without --allow-initialized.
@@ -29,6 +43,8 @@
 // packages/gi_core_api/test/fixtures/core/<shortSha of contract/backend.lock>/
 // <endpointId>/<case>.json. Existing files are kept (tests pin their values)
 // unless --overwrite-fixtures is given; requests for kept files are skipped.
+// --fixtures-ref records into fixtures/core/<REF>/ instead, for a Core other
+// than the pinned one.
 //
 // Owner credentials live in tools/backend/dev.env (gitignored, generated on the
 // first run). They are local test values only.
@@ -57,6 +73,16 @@ const _edgeSimModel = 'GI Boiler Room Controller';
 const _edgeSimExternalId = 'gi-edge-sim-01';
 const _edgeSimDeviceName = 'GI Boiler Room Controller (simulator)';
 
+/// The name a new Core gives its first home, and the second home of
+/// --multi-home with its room and device.
+const _defaultHomeName = 'Mój dom';
+const _secondHomeName = 'Domek letniskowy';
+const _secondRoomName = 'Weranda';
+const _secondDeviceName = 'Lampa na werandzie';
+
+/// The longest service access GI Core grants (7 days).
+const int _serviceAccessMinutes = 7 * 24 * 60;
+
 /// MANUAL: GI Core's live hysteresis loop only acts in AUTO
 /// (gi-edge-live-heating-control.service.ts), so the relay moves only when a
 /// test or a person switches it.
@@ -78,8 +104,12 @@ Usage: dart run tools/seed_core.dart [options]
   --edge-sim HOST         also provision the GI Edge simulator (host as GI Core
                           resolves it, normally gi-edge-sim) and wait for its
                           activation (communicationMode GI_EDGE_V1)
+  --multi-home            with --init: also seed a second home, memberships,
+                          service access and an account without a home
   --fixtures              record missing fixtures (see packages/gi_core_api/test/fixtures)
   --overwrite-fixtures    with --fixtures: re-record existing files too
+  --fixtures-ref REF      with --fixtures: record into fixtures/core/REF
+                          (default: shortSha of contract/backend.lock)
   -h, --help              this text
 ''';
 
@@ -101,7 +131,8 @@ Future<void> main(List<String> args) async {
   final api = _Api('${options.baseUrl}/api/v1');
   final creds = _loadOrCreateCreds();
   final recorder = _Recorder(
-    '$_root/packages/gi_core_api/test/fixtures/core/${_backendRef()}',
+    '$_root/packages/gi_core_api/test/fixtures/core/'
+    '${options.fixturesRef ?? _backendRef()}',
     enabled: options.fixtures,
     overwrite: options.overwriteFixtures,
   );
@@ -142,7 +173,7 @@ Future<void> main(List<String> args) async {
 
   // Step 2: owner login. Captures the refresh cookie as a native client sees
   // it.
-  final login = await api.post('/auth/login', {
+  final login = await api.login({
     'email': creds['GI_DEV_EMAIL'],
     'password': creds['GI_DEV_PASSWORD'],
   });
@@ -158,35 +189,70 @@ Future<void> main(List<String> args) async {
 
   final accounts = _loadAccounts();
   if (options.init) {
-    // Step 3: ADMIN and USER accounts.
-    await _ensureUsers(api, accounts);
+    final homes = await _homes(api);
+    final homeId = homes == null ? null : _defaultHomeId(homes);
+    if (options.multiHome) {
+      if (homeId == null) {
+        stderr.writeln(
+          '--multi-home needs a GI Core with homes and an owner who owns one: '
+          '${homes == null ? 'this Core has no /homes' : 'none found'}.',
+        );
+        exit(2);
+      }
+      if (!accounts.any((a) => a.noHome)) {
+        stderr.writeln(
+          '--multi-home needs an account with "noHome": true in the accounts '
+          'file (see tools/seed_accounts.example.json).',
+        );
+        exit(2);
+      }
+    }
+
+    // Step 3: ADMIN, USER and SERVICE accounts.
+    await _ensureUsers(api, [
+      for (final a in accounts)
+        if (options.multiHome || !a.noHome) a,
+    ]);
 
     // Step 4: demo rooms and devices.
-    final rooms = await _ensureRooms(api, ['Salon', 'Kotłownia']);
-    await _ensureDevice(api, {
+    final rooms = await _ensureRooms(api, ['Salon', 'Kotłownia'], homeId);
+    await _ensureDevice(api, homeId: homeId, {
       'name': 'Lampa w salonie',
       'type': 'VIRTUAL',
       'manufacturer': 'GI Dev',
       'roomId': rooms['Salon'],
     });
-    await _ensureDevice(api, {
+    await _ensureDevice(api, homeId: homeId, {
       'name': 'Sterownik kotłowni',
       'type': 'ESP32',
       'manufacturer': 'GI Industries',
       'model': 'kotlownia',
       'roomId': rooms['Kotłownia'],
     });
-    await _ensureDevice(api, {'name': 'Czujnik bez pokoju', 'type': 'GENERIC'});
+    await _ensureDevice(api, homeId: homeId, {
+      'name': 'Czujnik bez pokoju',
+      'type': 'GENERIC',
+    });
 
     // Steps 5-7: the fake device.
     if (options.fakeDevice case final host?) {
-      final deviceId = await _ensureFakeDevice(api, host, rooms['Kotłownia']);
+      final deviceId = await _ensureFakeDevice(
+        api,
+        host,
+        rooms['Kotłownia'],
+        homeId,
+      );
       if (deviceId != null) await _configureHeating(api, deviceId);
     }
 
     // The GI Edge simulator (opt-in: an extra device in the lists).
     if (options.edgeSim case final host?) {
-      final deviceId = await _ensureEdgeSim(api, host, rooms['Kotłownia']);
+      final deviceId = await _ensureEdgeSim(
+        api,
+        host,
+        rooms['Kotłownia'],
+        homeId,
+      );
       if (deviceId != null) {
         await _configureHeating(
           api,
@@ -194,6 +260,23 @@ Future<void> main(List<String> args) async {
           relayName: 'relay_2',
           temperatureName: 'Temperature 1',
         );
+      }
+    }
+
+    // Step 8: access to the homes. A new account belongs to no home, so on a
+    // Core with homes the seeded ADMIN and USER join the default one and
+    // SERVICE gets access to it.
+    if (options.multiHome) {
+      await _ensureMultiHome(api, accounts, homeId!);
+    } else if (homeId != null) {
+      final sessions = <String, _Api>{};
+      final member = _memberships(api, sessions);
+      for (final a in accounts.where((a) => !a.noHome)) {
+        if (a.role == 'ADMIN') await member(homeId, a, 'OWNER');
+        if (a.role == 'USER') await member(homeId, a, 'MEMBER');
+        if (a.role == 'SERVICE') {
+          await _ensureServiceAccess(api, sessions, homeId, a);
+        }
       }
     }
   }
@@ -216,8 +299,10 @@ final class Options {
     required this.allowInitialized,
     required this.fakeDevice,
     required this.edgeSim,
+    required this.multiHome,
     required this.fixtures,
     required this.overwriteFixtures,
+    required this.fixturesRef,
     required this.help,
   });
 
@@ -225,6 +310,7 @@ final class Options {
     var baseUrl = 'http://localhost:3000';
     String? fakeDevice = 'fake-esphome';
     String? edgeSim;
+    String? fixturesRef;
     final flags = <String>{};
     for (var i = 0; i < args.length; i++) {
       final arg = args[i];
@@ -241,9 +327,17 @@ final class Options {
           fakeDevice = host == 'none' ? null : host;
         case '--edge-sim':
           edgeSim = value();
+        case '--fixtures-ref':
+          final ref = value();
+          // A single folder name, never a path.
+          if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9._-]*$').hasMatch(ref)) {
+            throw FormatException('--fixtures-ref is not a folder name: $ref');
+          }
+          fixturesRef = ref;
         case '--init' ||
             '--yes' ||
             '--allow-initialized' ||
+            '--multi-home' ||
             '--fixtures' ||
             '--overwrite-fixtures':
           flags.add(arg);
@@ -256,6 +350,12 @@ final class Options {
     while (baseUrl.endsWith('/')) {
       baseUrl = baseUrl.substring(0, baseUrl.length - 1);
     }
+    if (flags.contains('--multi-home') && !flags.contains('--init')) {
+      throw const FormatException('--multi-home needs --init');
+    }
+    if (fixturesRef != null && !flags.contains('--fixtures')) {
+      throw const FormatException('--fixtures-ref needs --fixtures');
+    }
     return Options._(
       baseUrl: baseUrl,
       init: flags.contains('--init'),
@@ -263,8 +363,10 @@ final class Options {
       allowInitialized: flags.contains('--allow-initialized'),
       fakeDevice: fakeDevice,
       edgeSim: edgeSim,
+      multiHome: flags.contains('--multi-home'),
       fixtures: flags.contains('--fixtures'),
       overwriteFixtures: flags.contains('--overwrite-fixtures'),
+      fixturesRef: fixturesRef,
       help: flags.contains('--help'),
     );
   }
@@ -275,8 +377,10 @@ final class Options {
   final bool allowInitialized;
   final String? fakeDevice;
   final String? edgeSim;
+  final bool multiHome;
   final bool fixtures;
   final bool overwriteFixtures;
+  final String? fixturesRef;
   final bool help;
 }
 
@@ -325,13 +429,17 @@ final class _Account {
       firstName = json['firstName'] as String,
       lastName = json['lastName'] as String?,
       email = (json['email'] as String).toLowerCase(),
-      password = json['password'] as String;
+      password = json['password'] as String,
+      noHome = json['noHome'] == true;
 
   final String role;
   final String firstName;
   final String? lastName;
   final String email;
   final String password;
+
+  /// Created with --multi-home only and never given a membership.
+  final bool noHome;
 }
 
 List<_Account> _loadAccounts() {
@@ -363,15 +471,40 @@ Future<void> _ensureUsers(_Api api, List<_Account> accounts) async {
   }
 }
 
-Future<Map<String, String>> _ensureRooms(_Api api, List<String> names) async {
+/// The homes the signed-in account can read, or null on a Core without homes.
+Future<List<Map<String, dynamic>>?> _homes(_Api api) async {
+  final r = await api.get('/homes');
+  if (r.status == 404 && _field(r.body, 'code') == 'HTTP_404') return null;
+  _expect(r, 200);
+  return _items(r.body);
+}
+
+/// The owner's default home: an owned home other than the second one of
+/// --multi-home, preferably with the name a new Core gives its first home.
+String? _defaultHomeId(List<Map<String, dynamic>> homes) {
+  final owned = homes.where(
+    (h) => h['role'] == 'OWNER' && h['name'] != _secondHomeName,
+  );
+  final named = owned.where((h) => h['name'] == _defaultHomeName);
+  return (named.firstOrNull ?? owned.firstOrNull)?['id'] as String?;
+}
+
+/// Rooms by name, created when missing; with [homeId], in that home.
+Future<Map<String, String>> _ensureRooms(
+  _Api api,
+  List<String> names,
+  String? homeId,
+) async {
   final r = await api.get('/rooms');
   _expect(r, 200);
   final out = <String, String>{
-    for (final m in _items(r.body)) m['name'] as String: m['id'] as String,
+    for (final m in _items(r.body))
+      if (homeId == null || m['homeId'] == homeId)
+        m['name'] as String: m['id'] as String,
   };
   for (final n in names) {
     if (out.containsKey(n)) continue;
-    final c = await api.post('/rooms', {'name': n});
+    final c = await api.post('/rooms', {'name': n, 'homeId': ?homeId});
     _expect(c, 201);
     out[n] = _field(c.body, 'id')! as String;
     stdout.writeln('room created: $n');
@@ -385,12 +518,155 @@ Future<List<Map<String, dynamic>>> _devices(_Api api) async {
   return _items(r.body);
 }
 
-Future<void> _ensureDevice(_Api api, Map<String, Object?> body) async {
+Future<void> _ensureDevice(
+  _Api api,
+  Map<String, Object?> body, {
+  String? homeId,
+}) async {
   if ((await _devices(api)).any((d) => d['name'] == body['name'])) return;
   body.removeWhere((k, v) => v == null);
-  final c = await api.post('/devices', body);
+  final c = await api.post('/devices', {...body, 'homeId': ?homeId});
   stdout.writeln('device ${body['name']} -> ${c.status}');
   if (c.status >= 300) stderr.writeln(c.body);
+}
+
+/// Step 8 (--multi-home): the second home, the memberships and the service
+/// access. [api] is the owner's session; each other account signs in only when
+/// an invitation or a service request needs it (login is rate limited).
+Future<void> _ensureMultiHome(
+  _Api api,
+  List<_Account> accounts,
+  String homeA,
+) async {
+  final second = (await _homes(api))!
+      .where((h) => h['name'] == _secondHomeName)
+      .firstOrNull;
+  var homeB = second?['id'] as String?;
+  if (homeB == null) {
+    final c = await api.post('/homes', {'name': _secondHomeName});
+    _expect(c, 201);
+    homeB = _field(c.body, 'id')! as String;
+    stdout.writeln('home created: $_secondHomeName');
+  }
+  final rooms = await _ensureRooms(api, [_secondRoomName], homeB);
+  await _ensureDevice(api, homeId: homeB, {
+    'name': _secondDeviceName,
+    'type': 'VIRTUAL',
+    'manufacturer': 'GI Dev',
+    'roomId': rooms[_secondRoomName],
+  });
+
+  _Account account(String role) => accounts.firstWhere(
+    (a) => a.role == role && !a.noHome,
+    orElse: () => throw StateError('The accounts file has no $role account.'),
+  );
+
+  final sessions = <String, _Api>{};
+  final member = _memberships(api, sessions);
+
+  final admin = account('ADMIN');
+  final user = account('USER');
+  await member(homeA, admin, 'OWNER');
+  await member(homeB, admin, 'VIEWER');
+  await member(homeA, user, 'MEMBER');
+  await member(homeB, user, 'VIEWER');
+
+  await _ensureServiceAccess(api, sessions, homeA, account('SERVICE'));
+}
+
+/// SERVICE access to a home: never a membership; requested by the account,
+/// approved by the owner, time-limited.
+Future<void> _ensureServiceAccess(
+  _Api api,
+  Map<String, _Api> sessions,
+  String homeId,
+  _Account service,
+) async {
+  final users = await api.get('/users?limit=100');
+  _expect(users, 200);
+  final serviceId = _items(users.body).firstWhere(
+    (u) => (u['email'] as String).toLowerCase() == service.email,
+  )['id'];
+  final listed = await api.get('/homes/$homeId/service-grants');
+  _expect(listed, 200);
+  final grants = _items(listed.body)
+      .where((g) => g['userId'] == serviceId)
+      .toList();
+  bool active(Map<String, dynamic> g) =>
+      g['status'] == 'APPROVED' &&
+      DateTime.parse(g['expiresAt'] as String).isAfter(DateTime.now());
+  if (grants.any(active)) return;
+  final pending = grants.where((g) => g['status'] == 'REQUESTED').firstOrNull;
+  var grantId = pending?['id'] as String?;
+  if (grantId == null) {
+    final session = await _signIn(api, sessions, service);
+    final requested = await session.post('/homes/$homeId/service-requests', {
+      'reason': 'Contract test service access',
+      'durationMinutes': _serviceAccessMinutes,
+    });
+    _expect(requested, 201);
+    grantId = _field(requested.body, 'id')! as String;
+  }
+  final decided = await api.post(
+    '/homes/$homeId/service-grants/$grantId/decision',
+    {'decision': 'APPROVE'},
+  );
+  _expect(decided, 204);
+  stdout.writeln('service access approved for ${service.email}');
+}
+
+/// An account's own session, signed in once per [sessions] (login is rate
+/// limited).
+Future<_Api> _signIn(_Api api, Map<String, _Api> sessions, _Account a) async {
+  final existing = sessions[a.email];
+  if (existing != null) return existing;
+  final session = _Api(api.base);
+  final r = await session.login({'email': a.email, 'password': a.password});
+  _expect(r, 200);
+  session.bearer = _field(r.body, 'accessToken')! as String;
+  return sessions[a.email] = session;
+}
+
+/// Gives an account a role in a home, when it does not have it yet. [api] is
+/// the owner's session; the account signs in only to accept an invitation.
+Future<void> Function(String homeId, _Account a, String role) _memberships(
+  _Api api, [
+  Map<String, _Api>? signedIn,
+]) {
+  final sessions = signedIn ?? <String, _Api>{};
+  return (homeId, a, role) async {
+    Future<Map<String, dynamic>?> find() async {
+      final r = await api.get('/homes/$homeId/members');
+      _expect(r, 200);
+      return _items(r.body)
+          .where((m) => (m['email'] as String).toLowerCase() == a.email)
+          .firstOrNull;
+    }
+
+    var current = await find();
+    if (current == null) {
+      // Only MEMBER and VIEWER can be invited; an OWNER is promoted after.
+      final invite = await api.post('/homes/$homeId/invitations', {
+        'email': a.email,
+        'role': role == 'OWNER' ? 'MEMBER' : role,
+      });
+      _expect(invite, 201);
+      final session = await _signIn(api, sessions, a);
+      final accepted = await session.post('/homes/invitations/accept', {
+        'token': _field(invite.body, 'token'),
+      });
+      _expect(accepted, 200);
+      current = (await find())!;
+      stdout.writeln('${a.email} joined a home as ${current['role']}');
+    }
+    if (current['role'] == role) return;
+    final changed = await api.put(
+      '/homes/$homeId/members/${current['userId']}/role',
+      {'role': role},
+    );
+    _expect(changed, 204);
+    stdout.writeln('${a.email} is now $role');
+  };
 }
 
 /// Step 5: provisions the fake device through GI Core's ESPHome flow
@@ -402,26 +678,37 @@ Future<void> _ensureDevice(_Api api, Map<String, Object?> body) async {
 /// fake does not advertise `_esphomelib._tcp`. The manual host path is the
 /// one GI Core falls back to in Docker anyway
 /// (esphome-mdns-discovery.service.ts).
-Future<String?> _ensureFakeDevice(_Api api, String host, String? roomId) =>
-    _ensureEsphomeDevice(
-      api,
-      host,
-      roomId,
-      manufacturer: _fakeManufacturer,
-      model: _fakeModel,
-      externalId: _fakeExternalId,
-      name: _fakeDeviceName,
-    );
+Future<String?> _ensureFakeDevice(
+  _Api api,
+  String host,
+  String? roomId,
+  String? homeId,
+) => _ensureEsphomeDevice(
+  api,
+  host,
+  roomId,
+  homeId: homeId,
+  manufacturer: _fakeManufacturer,
+  model: _fakeModel,
+  externalId: _fakeExternalId,
+  name: _fakeDeviceName,
+);
 
 /// Step 5b: the GI Edge simulator. After the sync GI Core pushes
 /// `/gi-provision` itself (GiEdgeAutoActivationService); when that did not
 /// happen within a few seconds the owner endpoint `activate-now` is used. Then
 /// it waits for `communicationMode` GI_EDGE_V1.
-Future<String?> _ensureEdgeSim(_Api api, String host, String? roomId) async {
+Future<String?> _ensureEdgeSim(
+  _Api api,
+  String host,
+  String? roomId,
+  String? homeId,
+) async {
   final deviceId = await _ensureEsphomeDevice(
     api,
     host,
     roomId,
+    homeId: homeId,
     manufacturer: _edgeSimManufacturer,
     model: _edgeSimModel,
     externalId: _edgeSimExternalId,
@@ -466,6 +753,7 @@ Future<String?> _ensureEsphomeDevice(
   required String model,
   required String externalId,
   required String name,
+  String? homeId,
 }) async {
   final existing = (await _devices(api))
       .where((d) => d['manufacturer'] == manufacturer && d['model'] == model);
@@ -512,6 +800,7 @@ Future<String?> _ensureEsphomeDevice(
         'name': name,
         'type': 'ESP32',
         'roomId': ?roomId,
+        'homeId': ?homeId,
       });
       _expect(session, 201);
       stdout.writeln('provisioning completed');
@@ -636,6 +925,16 @@ Future<void> _recordFixtures(
     await recorder.record(path, () async => (await api.get(url)).body);
   }
 
+  // Homes: the list on a Core that has them, else the answer that tells the
+  // client it does not.
+  final homes = await api.get('/homes');
+  await recorder.record(
+    homes.status == 404
+        ? 'HomesController_list/error_route_absent.json'
+        : 'HomesController_list/owner.json',
+    () async => homes.body,
+  );
+
   final devices = await _devices(api);
   final roomless = devices
       .where((d) => d['name'] == 'Czujnik bez pokoju')
@@ -665,7 +964,7 @@ Future<void> _recordFixtures(
   ];
   if (user != null && sessionFixtures.any(recorder.wants)) {
     final session = _Api(api.base);
-    final login = await session.post('/auth/login', {
+    final login = await session.login({
       'email': user.email,
       'password': user.password,
     });
@@ -747,7 +1046,7 @@ Future<void> _recordFixtures(
   );
   await recorder.record(
     'AuthController_login/error_validation.json',
-    () async => (await anonymous.post('/auth/login', {
+    () async => (await anonymous.login({
       'email': 'x@x.test',
       'password': 'wrong',
       'extra': 1,
@@ -755,7 +1054,7 @@ Future<void> _recordFixtures(
   );
   await recorder.record(
     'AuthController_login/error_invalid_credentials.json',
-    () async => (await anonymous.post('/auth/login', {
+    () async => (await anonymous.login({
       'email': 'nobody@gihome.test',
       'password': 'WrongPass123',
     })).body,
@@ -1045,16 +1344,21 @@ List<String> _redactCookies(List<String> cookies) => cookies
 
 void _expect(_Res r, int code) {
   if (r.status != code) {
-    stderr.writeln('Expected $code, got ${r.status}: ${r.body}');
+    // A successful body may hold a token: only error bodies are printed.
+    final body = r.status >= 400 ? ': ${r.body}' : '';
+    stderr.writeln('Expected $code, got ${r.status}$body');
     exit(1);
   }
 }
 
 class _Res {
-  new(this.status, this.body, this.setCookie);
+  new(this.status, this.body, this.setCookie, [this.retryAfter]);
   final int status;
   final String body;
   final List<String> setCookie;
+
+  /// `Retry-After` in seconds.
+  final int? retryAfter;
 
   @override
   String toString() => '$status $body';
@@ -1072,6 +1376,18 @@ class _Api {
     Object? body, {
     Map<String, String> headers = const {},
   }) => _send('POST', path, body, headers);
+
+  /// `POST /auth/login`, waiting out the rate limit as `Retry-After` says.
+  Future<_Res> login(Map<String, Object?> body) async {
+    for (var attempt = 0; ; attempt++) {
+      final r = await post('/auth/login', body);
+      if (r.status != 429 || attempt >= 3) return r;
+      final wait = (r.retryAfter ?? 60) + 1;
+      stdout.writeln('login rate limited; waiting $wait s');
+      await Future<void>.delayed(Duration(seconds: wait));
+    }
+  }
+
   Future<_Res> patch(String path, Object body) => _send('PATCH', path, body);
   Future<_Res> put(String path, Object body) => _send('PUT', path, body);
   Future<_Res> delete(String path) => _send('DELETE', path, null);
@@ -1097,6 +1413,7 @@ class _Api {
       res.statusCode,
       text,
       res.headers[HttpHeaders.setCookieHeader] ?? const [],
+      int.tryParse(res.headers.value('retry-after') ?? ''),
     );
   }
 }

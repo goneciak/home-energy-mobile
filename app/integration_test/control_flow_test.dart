@@ -7,6 +7,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/home_selection.dart';
+
 /// M2 control paths end to end against the real GI Core of a contract stack
 /// (plan §20 M2 item 8): connect → login → the fake device → edit the
 /// strategy → suspend → resume → strategy back to the seeded 55 °C.
@@ -123,6 +125,7 @@ void main() {
       tester,
       find.widgetWithText(FilledButton, l10n.loginSubmit),
     );
+    await chooseSeededHome(tester);
 
     final device = find.descendant(
       of: find.byWidgetPredicate(

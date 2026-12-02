@@ -10,6 +10,7 @@ import 'package:gi_home/src/features/devices/application/device_repositories.dar
 import 'package:gi_home/src/features/devices/application/device_snapshot.dart';
 import 'package:gi_home/src/features/devices/domain/freshness_policy.dart';
 import 'package:gi_home/src/features/home/domain/device_groups.dart';
+import 'package:gi_home/src/features/homes/application/data_scope.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'heating_card_notifier.g.dart';
@@ -63,7 +64,7 @@ FreshnessPolicy heatingCardPolicy(Ref ref) =>
 /// asking again, so scrolling back and forth does not add requests.
 @riverpod
 class HeatingCardNotifier extends _$HeatingCardNotifier {
-  late ForegroundPoller _poller;
+  ForegroundPoller? _poller;
 
   @override
   PolledData<DeviceDetail> build(String deviceId) {
@@ -86,6 +87,10 @@ class HeatingCardNotifier extends _$HeatingCardNotifier {
     }
 
     final cached = repository.lastDevice(deviceId);
+    _poller = null;
+    if (!ref.watch(dataScopeProvider.select((scope) => scope.ready))) {
+      return PolledData(data: cached, isRefreshing: true);
+    }
     var firstRun = true;
     _poller = ref.pollWhileWatched(
       interval: policy.interval,
@@ -120,18 +125,18 @@ class HeatingCardNotifier extends _$HeatingCardNotifier {
     );
     // More or fewer cards on Home change the cadence of the running poller.
     ref.listen(heatingCardIdsProvider, (_, _) {
-      _poller.phase = phaseOf(ref.read(heatingCardPolicyProvider));
+      _poller?.phase = phaseOf(ref.read(heatingCardPolicyProvider));
     });
     ref.listen(heatingCardPolicyProvider, (_, next) {
       _poller
-        ..interval = next.interval
+        ?..interval = next.interval
         ..phase = phaseOf(next);
     });
     return PolledData(data: cached, isRefreshing: true);
   }
 
   /// Pull-to-refresh; joins a refresh already running.
-  Future<void> refresh() => _poller.refresh();
+  Future<void> refresh() => _poller?.refresh() ?? Future.value();
 }
 
 /// The latest state of every heating card built in this session, by device

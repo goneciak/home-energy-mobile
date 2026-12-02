@@ -67,7 +67,7 @@ Future<void> main() async {
       await respectingLoginLimit(
         () => onA.login(email: account.email, password: account.password),
       );
-      final cookieA = vault.cookie!;
+      final cookieA = vault.credential!;
 
       // The same stored session meets B.
       final recorder = RecordingAdapter();
@@ -104,12 +104,12 @@ Future<void> main() async {
         contains(endsWith('/setup/status')),
       );
       // The cookie is kept for the app to decide (§9.3), not wiped.
-      expect(vault.cookie, cookieA);
+      expect(vault.credential, cookieA);
 
       // Server side: A rotates the cookie it issued, so nobody used it.
       final token = await onA.session.ensureFresh(force: true);
       expect(token, isNotEmpty);
-      expect(vault.cookie!.generation, cookieA.generation + 1);
+      expect(vault.credential!.generation, cookieA.generation + 1);
       expect((await onA.me()).email, account.email);
       expect((await onA.logout()).serverSessionEnded, isTrue);
     });

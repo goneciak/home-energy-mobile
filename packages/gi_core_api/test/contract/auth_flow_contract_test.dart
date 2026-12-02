@@ -130,13 +130,13 @@ Future<void> main() async {
     });
 
     group('session 1: read, rotate, reuse', () {
-      late RefreshCookie firstCookie;
+      late RefreshCredential firstCookie;
       late String firstToken;
 
-      test('login stores the refresh cookie (login 1 of 2)', () async {
+      test('login stores the refresh token (login 1 of 2)', () async {
         final user = await login();
 
-        firstCookie = vault.cookie!;
+        firstCookie = vault.credential!;
         firstToken = await client.session.accessToken();
         expect(client.session.state, AuthState.authenticated(user));
         expect(firstCookie.name, 'gi_refresh_token');
@@ -147,6 +147,7 @@ Future<void> main() async {
           const Duration(days: 30),
         );
         expect(user.role, UserRole.owner);
+        expect(firstCookie.transport, await expectedTransport(client));
       });
 
       test('me and profile', () async {
@@ -204,19 +205,15 @@ Future<void> main() async {
         final token = await client.session.ensureFresh(force: true);
 
         expect(token, isNot(firstToken));
-        expect(vault.cookie!.value, isNot(firstCookie.value));
-        expect(vault.cookie!.generation, firstCookie.generation + 1);
+        expect(vault.credential!.value, isNot(firstCookie.value));
+        expect(vault.credential!.generation, firstCookie.generation + 1);
         expect((await client.me()).id, isNotEmpty);
       });
 
       test(
         'replaying the old cookie is detected and revokes the session',
         () async {
-          final response = await rawRequest(
-            'POST',
-            '/auth/refresh',
-            headers: {'cookie': firstCookie.cookieHeader},
-          );
+          final response = await rawRefreshWith(raw, firstCookie);
 
           expect(response.statusCode, 401);
           expect(
@@ -236,20 +233,20 @@ Future<void> main() async {
             client.session.state,
             const AuthState.sessionLost(SessionLostReason.sessionRevoked),
           );
-          expect(vault.cookie, isNull);
+          expect(vault.credential, isNull);
         },
       );
     });
 
     group('session 2: password, logout', () {
-      late RefreshCookie cookie;
+      late RefreshCredential cookie;
       late String token;
 
       test('login again (login 2 of 2)', () async {
         await client.close();
         client = newClient();
         await login();
-        cookie = vault.cookie!;
+        cookie = vault.credential!;
         token = await client.session.accessToken();
       });
 
@@ -308,7 +305,7 @@ Future<void> main() async {
         // Every other session went with the first change.
         expect(restored.revokedSessions, 0);
         expect((await client.me()).email, owner.email);
-        expect(vault.cookie!.value, cookie.value);
+        expect(vault.credential!.value, cookie.value);
       });
 
       test('logout ends the server session and wipes locally', () async {
@@ -316,7 +313,7 @@ Future<void> main() async {
 
         expect(result.serverSessionEnded, isTrue);
         expect(client.session.state, const AuthState.unauthenticated());
-        expect(vault.cookie, isNull);
+        expect(vault.credential, isNull);
 
         final me = await rawRequest(
           'GET',
@@ -329,11 +326,7 @@ Future<void> main() async {
           'AUTH_SESSION_REVOKED',
         );
 
-        final refresh = await rawRequest(
-          'POST',
-          '/auth/refresh',
-          headers: {'cookie': cookie.cookieHeader},
-        );
+        final refresh = await rawRefreshWith(raw, cookie);
         expect(refresh.statusCode, 401);
         expect(
           ApiErrorEnvelope.tryParse(refresh.data)?.code,

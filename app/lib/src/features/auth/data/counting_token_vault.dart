@@ -43,8 +43,8 @@ final class CountingTokenVault implements TokenVault {
   }
 
   @override
-  Future<void> write(RefreshCookie cookie) async {
-    await _inner.write(cookie);
+  Future<void> write(RefreshCredential credential) async {
+    await _inner.write(credential);
     await _failures.reset();
   }
 

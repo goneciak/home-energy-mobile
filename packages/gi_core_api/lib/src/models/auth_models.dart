@@ -23,14 +23,17 @@ abstract class CurrentUser with _$CurrentUser {
   factory fromJson(Map<String, dynamic> json) => _$CurrentUserFromJson(json);
 }
 
-/// `POST /auth/login` 200 body. The refresh token is never in the body; it
-/// only arrives as `Set-Cookie`.
+/// `POST /auth/login` 200 body. [refreshToken] and [refreshExpiresIn] come
+/// only in mobile session mode; an older GI Core sends the refresh token as
+/// `Set-Cookie`.
 @freezed
 abstract class LoginResponse with _$LoginResponse {
   const factory({
     required String accessToken,
     required int expiresIn,
     required CurrentUser user,
+    String? refreshToken,
+    int? refreshExpiresIn,
   }) = _LoginResponse;
 
   const new _();
@@ -42,10 +45,15 @@ abstract class LoginResponse with _$LoginResponse {
 }
 
 /// `POST /auth/refresh` 200 body (`auth/dto/auth-token-response.dto.ts`).
+/// [refreshToken] and [refreshExpiresIn] come only in mobile session mode.
 @freezed
 abstract class RefreshResponse with _$RefreshResponse {
-  const factory({required String accessToken, required int expiresIn}) =
-      _RefreshResponse;
+  const factory({
+    required String accessToken,
+    required int expiresIn,
+    String? refreshToken,
+    int? refreshExpiresIn,
+  }) = _RefreshResponse;
 
   const new _();
 

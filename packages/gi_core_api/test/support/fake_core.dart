@@ -155,13 +155,13 @@ final class FakeClock implements MonotonicClock {
 }
 
 /// [InMemoryTokenVault] that also records its operations in [events].
-final class RecordingVault extends InMemoryTokenVault {
-  new(this.events, [super._cookie, super._accessToken]);
+base class RecordingVault extends InMemoryTokenVault {
+  new(this.events, [super._credential, super._accessToken]);
 
   final List<String> events;
 
   @override
-  Future<void> write(RefreshCookie cookie) async {
+  Future<void> write(RefreshCredential cookie) async {
     await super.write(cookie);
     events.add('vault.write ${cookie.generation}');
   }
@@ -185,14 +185,12 @@ final class RecordingVault extends InMemoryTokenVault {
   }
 }
 
-RefreshCookie storedCookie({
+RefreshCredential storedCookie({
   String? value,
   int generation = 0,
   DateTime? absoluteExpiry,
-}) => RefreshCookie(
-  name: 'gi_refresh_token',
+}) => RefreshCredential(
   value: value ?? testCookieValue1,
-  path: '/api/v1/auth/refresh',
   obtainedAt: DateTime.utc(2026, 11, 17),
   absoluteExpiry: absoluteExpiry ?? DateTime.utc(2026, 12, 17),
   generation: generation,

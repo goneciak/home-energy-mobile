@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/app/router/route_guard.dart';
@@ -10,7 +12,6 @@ import 'package:gi_home/src/core/widgets/permission_state.dart';
 import 'package:gi_home/src/core/widgets/section_header.dart';
 import 'package:gi_home/src/core/widgets/skeleton.dart';
 import 'package:gi_home/src/core/widgets/state_views.dart';
-import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/devices/application/device_list_notifier.dart';
 import 'package:gi_home/src/features/devices/application/heating_suspension_controller.dart';
 import 'package:gi_home/src/features/devices/application/rooms_notifier.dart';
@@ -25,6 +26,11 @@ import 'package:gi_home/src/features/home/domain/device_groups.dart';
 import 'package:gi_home/src/features/home/presentation/widgets/attention_list.dart';
 import 'package:gi_home/src/features/home/presentation/widgets/condition_card.dart';
 import 'package:gi_home/src/features/home/presentation/widgets/heating_card.dart';
+import 'package:gi_home/src/features/homes/application/home_context_notifier.dart';
+import 'package:gi_home/src/features/homes/application/permission_providers.dart';
+import 'package:gi_home/src/features/homes/presentation/home_picker.dart';
+import 'package:gi_home/src/features/rooms/application/room_actions.dart';
+import 'package:gi_home/src/features/rooms/presentation/room_form_dialog.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -44,6 +50,7 @@ class HomeScreen extends ConsumerWidget {
     }
 
     Future<void> refresh() => Future.wait([
+      ref.read(homeContextProvider.notifier).refresh(),
       ref.read(deviceListProvider.notifier).refresh(),
       ref.read(roomsProvider.notifier).refresh(),
       // Only cards on screen exist; the others are fetched once in view.
@@ -82,7 +89,14 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.homeTitle)),
-      body: body,
+      body: ActiveHomeTile.isShown(ref)
+          ? Column(
+              children: [
+                const ActiveHomeTile(),
+                Expanded(child: body),
+              ],
+            )
+          : body,
     );
   }
 }
@@ -186,6 +200,11 @@ class _Dashboard extends StatelessWidget {
             ),
           ),
         ],
+        if (dashboard.rooms.data?.value.isEmpty ?? false)
+          Padding(
+            padding: edge.add(const EdgeInsets.only(top: 8)),
+            child: const _CreateRoomPrompt(),
+          ),
         for (final group in dashboard.groups) ...[
           SectionHeader(_groupTitle(l10n, group)),
           for (final device in group.devices)
@@ -227,6 +246,28 @@ class _Dashboard extends StatelessWidget {
         DeviceGroupKind.unassigned => l10n.homeNoRoom,
         DeviceGroupKind.all => l10n.homeDevicesSection,
       };
+}
+
+/// "Utwórz pomieszczenie": shown while the home has no rooms, to the roles
+/// that may create one (OWNER and ADMIN) and nobody else.
+class _CreateRoomPrompt extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(roomsManageAllowedProvider)) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    return Card(
+      child: ListTile(
+        key: const ValueKey('home-create-room'),
+        leading: const Icon(Icons.meeting_room_outlined),
+        title: Text(l10n.roomsCreateCta),
+        subtitle: Text(l10n.roomsEmptyBody),
+        trailing: const Icon(Icons.add),
+        onTap: () => unawaited(showRoomFormDialog(context)),
+      ),
+    );
+  }
 }
 
 /// A heating card that polls its details only while it is built, i.e. while
@@ -271,8 +312,9 @@ class _HeatingCardSlot extends ConsumerWidget {
       now: now,
       onTap: onTap,
       freshness: ref.watch(heatingCardPolicyProvider),
-      permission: HeatingPermission.of(
-        ref.watch(currentUserProvider.select((user) => user?.role)),
+      permission: HeatingPermission.resolve(
+        ref.watch(accessContextProvider),
+        homeId: device.homeId,
       ),
       onResume: fetched == null || command.isBusy
           ? null

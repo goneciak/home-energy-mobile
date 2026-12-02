@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/app/router/route_guard.dart';
@@ -14,6 +16,7 @@ import 'package:gi_home/src/core/widgets/skeleton.dart';
 import 'package:gi_home/src/core/widgets/state_views.dart';
 import 'package:gi_home/src/core/widgets/status_chip.dart';
 import 'package:gi_home/src/features/appliance/application/core_capabilities.dart';
+import 'package:gi_home/src/features/boiler/domain/boiler_device.dart';
 import 'package:gi_home/src/features/devices/application/device_detail_notifier.dart';
 import 'package:gi_home/src/features/devices/application/device_list_notifier.dart';
 import 'package:gi_home/src/features/devices/application/rooms_notifier.dart';
@@ -27,6 +30,10 @@ import 'package:gi_home/src/features/devices/presentation/widgets/switch_command
 import 'package:gi_home/src/features/environment/application/environment_providers.dart';
 import 'package:gi_home/src/features/environment/presentation/widgets/pv_plan_card.dart';
 import 'package:gi_home/src/features/history/domain/history_window.dart';
+import 'package:gi_home/src/features/homes/application/permission_providers.dart';
+import 'package:gi_home/src/features/homes/domain/permission_resolver.dart';
+import 'package:gi_home/src/features/rooms/application/room_actions.dart';
+import 'package:gi_home/src/features/rooms/presentation/device_room_sheet.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -249,6 +256,26 @@ class _DeviceDetailView extends ConsumerWidget {
           padding: edge,
           child: _Header(device: device, type: deviceType, now: now),
         ),
+        if (isGiBoiler(device))
+          ListTile(
+            key: const ValueKey('device-boiler'),
+            leading: const Icon(Icons.account_tree_outlined),
+            title: Text(l10n.boilerEntryTitle),
+            subtitle: Text(l10n.boilerEntrySubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go(AppRoutes.deviceBoiler(device.id)),
+          ),
+        if (ref
+            .watch(accessContextProvider)
+            .allows(HomeOperation.readEvents, homeId: device.homeId))
+          ListTile(
+            key: const ValueKey('device-events'),
+            leading: const Icon(Icons.history_toggle_off),
+            title: Text(l10n.eventsEntryTitle),
+            subtitle: Text(l10n.eventsEntrySubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go(AppRoutes.deviceEvents(device.id)),
+          ),
         if (device.isHeating)
           HeatingControlPanel(
             key: const ValueKey('heating-control-panel'),
@@ -293,7 +320,12 @@ class _DeviceDetailView extends ConsumerWidget {
         _InfoRow(l10n.deviceManufacturer, device.manufacturer),
         _InfoRow(l10n.deviceModel, device.model),
         _InfoRow(l10n.deviceFirmware, device.firmwareVersion, monospace: true),
-        _InfoRow(l10n.deviceRoom, roomName),
+        _RoomRow(
+          deviceId: device.id,
+          roomId: device.roomId,
+          roomName: roomName,
+          homeId: device.homeId,
+        ),
         SectionHeader(l10n.deviceFlagsSection),
         if (device.isHeating) _InfoRow(l10n.homeHeatingDevice, l10n.commonYes),
         _FlagRow(
@@ -651,6 +683,55 @@ class _InfoRow extends StatelessWidget {
           final style when monospace && !missing => GiFonts.monospace(style),
           final style => style,
         },
+      ),
+    );
+  }
+}
+
+/// "Pomieszczenie": the room of the device. OWNER and ADMIN can tap it to
+/// pick another one (or none); every other role only reads it.
+class _RoomRow extends ConsumerWidget {
+  const new({
+    required this.deviceId,
+    required this.roomId,
+    required this.roomName,
+    required this.homeId,
+  });
+
+  final String deviceId;
+  final String? homeId;
+  final String? roomId;
+  final String? roomName;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    if (!ref.watch(deviceMoveAllowedProvider(homeId))) {
+      return _InfoRow(l10n.deviceRoom, roomName);
+    }
+    final shown = roomName ?? l10n.commonNoDataValue;
+    return Semantics(
+      button: true,
+      label: l10n.roomsPickerSemantics(shown),
+      excludeSemantics: true,
+      child: ListTile(
+        key: const ValueKey('device-room-row'),
+        dense: true,
+        title: Text(l10n.deviceRoom),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(shown, style: Theme.of(context).textTheme.bodyLarge),
+            const Icon(Icons.chevron_right),
+          ],
+        ),
+        onTap: () => unawaited(
+          showDeviceRoomSheet(
+            context,
+            deviceId: deviceId,
+            currentRoomId: roomId,
+          ),
+        ),
       ),
     );
   }

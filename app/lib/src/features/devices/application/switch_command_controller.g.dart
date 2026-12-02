@@ -123,7 +123,7 @@ final class SwitchCommandControllerProvider
 }
 
 String _$switchCommandControllerHash() =>
-    r'0d047203febb534e1acf889dcf199767201cb909';
+    r'ff22596435170e0bc1488de4e1c67d018a9c6d5e';
 
 /// One switch command of entity [entityId] on device [deviceId], without
 /// optimism (plan §12.2, M2 item 2).

@@ -58,6 +58,11 @@ _LoginResponse _$LoginResponseFromJson(Map<String, dynamic> json) =>
           'user',
           (v) => CurrentUser.fromJson(v as Map<String, dynamic>),
         ),
+        refreshToken: $checkedConvert('refreshToken', (v) => v as String?),
+        refreshExpiresIn: $checkedConvert(
+          'refreshExpiresIn',
+          (v) => (v as num?)?.toInt(),
+        ),
       );
       return val;
     });
@@ -67,6 +72,8 @@ Map<String, dynamic> _$LoginResponseToJson(_LoginResponse instance) =>
       'accessToken': instance.accessToken,
       'expiresIn': instance.expiresIn,
       'user': instance.user.toJson(),
+      'refreshToken': instance.refreshToken,
+      'refreshExpiresIn': instance.refreshExpiresIn,
     };
 
 _RefreshResponse _$RefreshResponseFromJson(Map<String, dynamic> json) =>
@@ -74,6 +81,11 @@ _RefreshResponse _$RefreshResponseFromJson(Map<String, dynamic> json) =>
       final val = _RefreshResponse(
         accessToken: $checkedConvert('accessToken', (v) => v as String),
         expiresIn: $checkedConvert('expiresIn', (v) => (v as num).toInt()),
+        refreshToken: $checkedConvert('refreshToken', (v) => v as String?),
+        refreshExpiresIn: $checkedConvert(
+          'refreshExpiresIn',
+          (v) => (v as num?)?.toInt(),
+        ),
       );
       return val;
     });
@@ -82,4 +94,6 @@ Map<String, dynamic> _$RefreshResponseToJson(_RefreshResponse instance) =>
     <String, dynamic>{
       'accessToken': instance.accessToken,
       'expiresIn': instance.expiresIn,
+      'refreshToken': instance.refreshToken,
+      'refreshExpiresIn': instance.refreshExpiresIn,
     };

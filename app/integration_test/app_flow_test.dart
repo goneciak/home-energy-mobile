@@ -8,6 +8,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/home_selection.dart';
+
 /// End-to-end flow on a device against the live dev GI Core.
 ///
 /// Run from `app/` in the dev flavor, with the dev credentials passed as
@@ -133,7 +135,16 @@ void main() {
       of: find.byType(DeviceTile),
       matching: find.text('Lampa w salonie'),
     );
-    await waitFor(tester, find.byType(NavigationBar));
+    await chooseSeededHome(tester);
+    // The list is there once its first rows are: the loading skeleton has
+    // nothing to scroll.
+    await waitFor(
+      tester,
+      find.byWidgetPredicate((widget) {
+        final key = widget.key;
+        return key is ValueKey<String> && key.value.startsWith('device-');
+      }),
+    );
     await showLamp(tester, lamp);
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.text('Salon'), findsWidgets);

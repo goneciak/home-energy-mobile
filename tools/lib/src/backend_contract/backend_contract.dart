@@ -26,7 +26,9 @@ final class ContractSources {
 
     final fixtureFiles = <String, List<String>>{};
     for (final endpoint in endpoints) {
-      final dir = Directory('${fixturesRoot(root).path}/$ref/${endpoint.id}');
+      final dir = Directory(
+        '${fixturesRoot(root).path}/${endpoint.addedIn ?? ref}/${endpoint.id}',
+      );
       fixtureFiles[endpoint.id] = dir.existsSync()
           ? ([
               for (final file in dir.listSync().whereType<File>())
@@ -149,7 +151,7 @@ const Set<UserRole> _allRoles = {
 };
 
 String _auth(Endpoint endpoint) {
-  if (endpoint.refreshCookie) return 'ciasteczko refresh';
+  if (endpoint.refreshCredential) return 'token refresh';
   if (endpoint.isPublic) return 'publiczny';
   if (endpoint.roles.containsAll(_allRoles)) return 'Bearer, każda rola';
   final roles = [
@@ -180,6 +182,12 @@ String _files(Set<String>? files) => files == null || files.isEmpty
     ? '**brak**'
     : (files.toList()..sort()).map((f) => '`$f`').join(', ');
 
+String _homeScope(Endpoint endpoint) => switch (endpoint.homeScope) {
+  HomeScope.none => '—',
+  HomeScope.query => 'query',
+  HomeScope.body => 'body',
+};
+
 String _cell(String text) => text.replaceAll('|', r'\|');
 
 /// Renders `docs/backend-contract.md` (plan §6.2). Deterministic: no dates,
@@ -205,10 +213,10 @@ String renderBackendContract(ContractSources sources) {
     )
     ..writeln()
     ..writeln(
-      '| Id | Metoda | Ścieżka | Autoryzacja | Kamień milowy | Funkcja '
-      "| Timeout | Fixture'y | Testy na żywo |",
+      '| Id | Metoda | Ścieżka | Autoryzacja | `homeId` | Kamień milowy '
+      "| Funkcja | Timeout | Fixture'y | Testy na żywo |",
     )
-    ..writeln('|---|---|---|---|---|---|---|---|---|');
+    ..writeln('|---|---|---|---|---|---|---|---|---|---|');
 
   for (final endpoint in sources.endpoints) {
     final exemption = sources.exemptions[endpoint.id];
@@ -223,6 +231,7 @@ String renderBackendContract(ContractSources sources) {
       endpoint.method.verb,
       '`${endpoint.path}`',
       _auth(endpoint),
+      _homeScope(endpoint),
       endpoint.milestone.label,
       '`${endpoint.feature}`',
       _timeout(endpoint),
@@ -237,6 +246,26 @@ String renderBackendContract(ContractSources sources) {
       if (sources.exemptions[endpoint.id] case final reason?)
         (endpoint.id, reason),
   ];
+  final newer = [
+    for (final endpoint in sources.endpoints)
+      if (endpoint.addedIn case final ref?) (endpoint.id, ref),
+  ];
+  if (newer.isNotEmpty) {
+    out
+      ..writeln()
+      ..writeln('## Trasy nowsze niż przypięty backend')
+      ..writeln()
+      ..writeln(
+        'Starsze wersje odpowiadają `HTTP_404`; aplikacja traktuje to jako '
+        'brak funkcji. Odpowiedzi z nowszej wersji są nagrane w jej folderze '
+        "fixture'ów.",
+      )
+      ..writeln();
+    for (final (id, ref) in newer) {
+      out.writeln('- `$id`: od `$ref`');
+    }
+  }
+
   out
     ..writeln()
     ..writeln('## Zwolnienia z testu na żywo')
@@ -254,10 +283,15 @@ String renderBackendContract(ContractSources sources) {
     ..writeln('## Legenda')
     ..writeln()
     ..writeln(
+      '- **`homeId`:** gdzie wpis przyjmuje identyfikator domu. Klient '
+      'wysyła go tylko wtedy, gdy `GET /homes` potwierdził obsługę domów; '
+      'w pozostałych wpisach go odrzuca.',
+    )
+    ..writeln(
       '- **Autoryzacja:** „Bearer” to token dostępu w nagłówku '
       '`Authorization`; 401 wyzwala jedno odświeżenie sesji. '
-      '„Ciasteczko refresh” to wyłącznie `POST /auth/refresh` z ręcznym '
-      'nagłówkiem `Cookie` (plan §7.2).',
+      '„Token refresh” to wyłącznie `POST /auth/refresh`: token w ręcznym '
+      'nagłówku `Cookie` i w body `refreshToken` (ADR 0020).',
     )
     ..writeln(
       '- **Timeout:** klasa z planu §6.6 (`read` 4/10 s, `write` 4/15 s, '

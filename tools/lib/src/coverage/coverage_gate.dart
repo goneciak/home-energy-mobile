@@ -41,6 +41,15 @@ const List<CoverageRule> defaultCoverageRules = [
     perFile: true,
     requireMatch: false,
   ),
+  // The one place that decides what the app offers to which role.
+  CoverageRule(
+    name: 'PermissionResolver',
+    include: 'app/lib/**/permission_resolver.dart',
+    minLinePercent: 100,
+    minBranchPercent: 100,
+    perFile: true,
+    requireMatch: false,
+  ),
 ];
 
 /// One lcov report and the workspace member it belongs to.

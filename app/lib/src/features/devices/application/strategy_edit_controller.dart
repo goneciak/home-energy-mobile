@@ -1,12 +1,15 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/core/platform/platform_providers.dart';
-import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/devices/application/device_detail_notifier.dart';
 import 'package:gi_home/src/features/devices/application/device_repositories.dart';
 import 'package:gi_home/src/features/devices/domain/heating_command_state.dart';
 import 'package:gi_home/src/features/devices/domain/heating_permission.dart';
 import 'package:gi_home/src/features/devices/domain/safety_policy.dart';
 import 'package:gi_home/src/features/devices/domain/strategy_edit.dart';
+import 'package:gi_home/src/features/homes/application/command_guard.dart';
+import 'package:gi_home/src/features/homes/application/data_scope.dart';
+import 'package:gi_home/src/features/homes/application/permission_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'strategy_edit_controller.g.dart';
@@ -24,7 +27,22 @@ part 'strategy_edit_controller.g.dart';
 @riverpod
 class StrategyEditController extends _$StrategyEditController {
   @override
-  StrategyEditState build(String deviceId) => const StrategyEditIdle();
+  StrategyEditState build(String deviceId) {
+    // Another home starts with nothing to report.
+    ref.watch(dataScopeProvider.select((scope) => scope.key?.home));
+    final id = (StrategyEditController, deviceId);
+    final guard = ref.guardCommands(id);
+    listenSelf((previous, next) {
+      if (previous == null) return;
+      guard.report(id, switch (next) {
+        _ when next.isBusy => CommandStanding.pending,
+        StrategyEditFailed(:final failure) when leavesOutcomeUnknown(failure) =>
+          CommandStanding.unknown,
+        _ => CommandStanding.settled,
+      });
+    });
+    return const StrategyEditIdle();
+  }
 
   /// Saves [draft], edited from [startedFrom]. To reapply after a
   /// conflict, call it again with the conflict's current baseline.
@@ -34,6 +52,8 @@ class StrategyEditController extends _$StrategyEditController {
   }) async {
     if (state.isBusy) return;
     state = const StrategyEditChecking();
+    // An edit started in one home is neither sent nor reported in another.
+    final buildRef = ref;
     final DeviceDetail fresh;
     final DateTime fetchedAt;
     try {
@@ -43,14 +63,17 @@ class StrategyEditController extends _$StrategyEditController {
       fresh = fetched.value;
       fetchedAt = fetched.fetchedAt;
     } on ApiFailure catch (failure) {
-      if (ref.mounted) state = StrategyEditFailed(failure);
+      if (buildRef.mounted) state = StrategyEditFailed(failure);
       return;
     }
-    if (!ref.mounted) return;
+    if (!buildRef.mounted) return;
 
     final decision = SafetyPolicy.evaluateStrategyEdit(
       data: DeviceSnapshot(device: fresh, fetchedAt: fetchedAt),
-      permission: HeatingPermission.of(ref.read(currentUserProvider)?.role),
+      permission: HeatingPermission.resolve(
+        ref.read(accessContextProvider),
+        homeId: fresh.homeId,
+      ),
       now: ref.read(clockProvider)(),
     );
     if (decision is Locked) {
@@ -67,20 +90,22 @@ class StrategyEditController extends _$StrategyEditController {
     }
 
     state = const StrategyEditSaving();
+    final release = ref.read(commandGuardProvider.notifier).hold();
     try {
       final result = await ref
           .read(deviceCommandSourceProvider)
-          .updateControlStrategy(deviceId, draft);
-      if (!ref.mounted) return;
+          .updateControlStrategy(deviceId, draft)
+          .whenComplete(release);
+      if (!buildRef.mounted) return;
       state = StrategyEditSaved(
         result: result,
         suspended: fresh.heatingSuspended,
       );
     } on ApiFailure catch (failure) {
-      if (!ref.mounted) return;
+      if (!buildRef.mounted) return;
       state = StrategyEditFailed(failure);
     }
-    await _refreshDevice();
+    if (buildRef.mounted) await _refreshDevice();
   }
 
   /// Forgets the outcome (closing the editor, discarding after a conflict).

@@ -19,6 +19,7 @@ _ApplianceProfile _$ApplianceProfileFromJson(Map<String, dynamic> json) =>
               const <String>[],
         ),
         deviceName: $checkedConvert('deviceName', (v) => v as String?),
+        customLabel: $checkedConvert('customLabel', (v) => v as String?),
         initializedAt: $checkedConvert(
           'initializedAt',
           (v) => v == null ? null : DateTime.parse(v as String),
@@ -40,6 +41,7 @@ Map<String, dynamic> _$ApplianceProfileToJson(_ApplianceProfile instance) =>
       'baseUrl': instance.baseUrl,
       'hosts': instance.hosts,
       'deviceName': instance.deviceName,
+      'customLabel': instance.customLabel,
       'initializedAt': instance.initializedAt?.toIso8601String(),
       'lastUserEmail': instance.lastUserEmail,
       'lastUserId': instance.lastUserId,

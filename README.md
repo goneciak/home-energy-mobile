@@ -18,6 +18,8 @@ i energii GI Home. Łączy się z lokalnym serwerem GI Core przez jego REST API
   grzania z nadwyżki PV.
 - **Historia** – wykresy pomiarów z 1 h do 7 dni oraz widok tabelaryczny
   dla czytników ekranu.
+- **Domy i wiele urządzeń** – wybór domu z uprawnieniami według roli oraz
+  przełączanie między zapisanymi urządzeniami GI Home.
 - **Konto** – profil, język, zmiana hasła, zarządzanie sesjami, reset hasła
   kodem odzyskiwania.
 - **Tryb demo** – pełna aplikacja na danych przykładowych, bez serwera.

@@ -5,7 +5,7 @@ enum DeviceGroupKind {
   /// Devices of one room.
   room,
 
-  /// Devices without a (known) room: "Bez pokoju".
+  /// Devices without a (known) room: "Nieprzypisane".
   unassigned,
 
   /// Every device, because the rooms could not be loaded.
@@ -31,7 +31,7 @@ final class DeviceGroup {
 /// `sortOrder`), then devices without a known room. Rooms without devices
 /// are left out. When [rooms] is `null` (not loaded), a single
 /// [DeviceGroupKind.all] group holds every device rather than wrongly
-/// putting them all under "Bez pokoju".
+/// putting them all under "Nieprzypisane".
 ///
 /// Within a group heating devices come first, then by name.
 List<DeviceGroup> groupDevicesByRoom(

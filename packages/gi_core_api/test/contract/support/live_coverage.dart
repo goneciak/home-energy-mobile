@@ -10,4 +10,25 @@ import 'package:gi_core_api/gi_core_api.dart';
 ///
 /// Every catalog entry has a live test at the moment; add an entry here
 /// (with its reason) only for an endpoint the contract stack cannot reach.
-const liveCoverageExemptions = <Endpoint, String>{};
+const liveCoverageExemptions = <Endpoint, String>{
+  GiEndpoints.boilerConfig:
+      'The contract stacks seed no GI Boiler device and the route is absent '
+      'on the pinned backend; covered by unit tests on a hand-written fixture '
+      'and by tools/mock_core.',
+  GiEndpoints.deviceEvents:
+      'The contract stacks record no device events and the route is absent '
+      'on the pinned backend; covered by unit tests on a hand-written '
+      'fixture and by tools/mock_core.',
+  GiEndpoints.homeMembers:
+      'Needs a home with members on the newer backend; covered by unit tests '
+      'on a hand-written fixture and by tools/mock_core.',
+  GiEndpoints.invitationAccept:
+      'Needs an invitation token, whose delivery is not part of the contract '
+      '(BL-6); covered by unit tests and by tools/mock_core.',
+  GiEndpoints.memberRoleChange:
+      'Changes memberships of the seeded homes, which the shared contract '
+      'stack must keep; covered by unit tests and by tools/mock_core.',
+  GiEndpoints.memberRemove:
+      'Changes memberships of the seeded homes, which the shared contract '
+      'stack must keep; covered by unit tests and by tools/mock_core.',
+};

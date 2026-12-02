@@ -14,8 +14,6 @@ import 'package:gi_home/src/features/appliance/application/appliance_profile_not
 import 'package:gi_home/src/features/appliance/application/appliance_search.dart';
 import 'package:gi_home/src/features/appliance/application/connect_controller.dart';
 import 'package:gi_home/src/features/appliance/domain/appliance_candidate.dart';
-import 'package:gi_home/src/features/appliance/presentation/change_appliance_dialog.dart';
-import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/demo/application/demo_mode.dart';
 import 'package:gi_home/src/features/settings/presentation/language_selector.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,8 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// "Znajdź GI Home" (plan §4.1, §9.2): the connection ladder runs as soon
 /// as the screen opens and lists every appliance it confirms; the address
 /// can always be typed in as well. A picked or typed appliance is confirmed
-/// before anything is saved, and one that would replace the saved profile
-/// (D1 = A) is asked about first.
+/// before anything is saved.
 class ConnectScreen extends ConsumerStatefulWidget {
   const new({super.key, this.onConnected});
 
@@ -111,21 +108,17 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
     ];
   }
 
-  /// "Tak, połącz": another appliance than the saved one replaces it only
-  /// after the same confirmation as "Zmień urządzenie" in Settings.
-  Future<void> _confirm(ProbeResult probe) async {
-    final controller = ref.read(connectControllerProvider.notifier);
-    final profile = ref.read(applianceProfileProvider);
-    if (profile != null && controller.replacesProfile(probe)) {
-      final signedIn = ref.read(authSessionProvider).value is AuthAuthenticated;
-      final confirmed = await confirmChangeAppliance(
-        context,
-        applianceLabel: profile.label,
-        canLogOut: signedIn,
-      );
-      if (!confirmed || !mounted) return;
+  /// "Tak, połącz": the appliance is saved (next to any saved before) and
+  /// put in use.
+  Future<void> _confirm() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final connected = await ref
+        .read(connectControllerProvider.notifier)
+        .confirm();
+    if (!connected) {
+      messenger.showSnackBar(localizedSnackBar((l10n) => l10n.instancesBusy));
+      return;
     }
-    await controller.confirm();
     if (mounted) widget.onConnected?.call(context);
   }
 
@@ -136,14 +129,14 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
     // Watched while the confirmation shows too, so "No" returns to the
     // results instead of searching again.
     final search = ref.watch(applianceSearchProvider);
-    // The confirmation depends on the saved profile (replace, notice).
+    // The confirmation depends on the saved instances (the notice).
     ref.watch(applianceProfileProvider);
     final probe = state.value;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.connectTitle)),
       body: CenteredForm(
         children: probe != null && !state.isLoading
-            ? [_ConfirmCard(probe: probe, onConfirm: () => _confirm(probe))]
+            ? [_ConfirmCard(probe: probe, onConfirm: _confirm)]
             : [
                 const LanguageSelector(),
                 ..._searchSection(context, search, probing: state.isLoading),

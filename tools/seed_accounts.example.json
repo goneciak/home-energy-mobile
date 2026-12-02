@@ -21,6 +21,14 @@
       "lastName": "Testowy",
       "email": "service@gihome.test",
       "password": "ServiceTest-2026"
+    },
+    {
+      "role": "USER",
+      "noHome": true,
+      "firstName": "Nowy",
+      "lastName": "Domownik",
+      "email": "nohome@gihome.test",
+      "password": "NoHomeTest-2026"
     }
   ]
 }

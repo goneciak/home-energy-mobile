@@ -77,6 +77,7 @@ void main() {
         SessionExpiry.of(DateTime(2026, 11, 20, 8), now: goldenNow),
       ),
       applianceRunningVersionProvider.overrideWith((ref) async => '1.4.2'),
+      applianceUpdateStatusProvider.overrideWith((ref) async => null),
       systemSettingsProvider.overrideWith((ref) async => null),
     ],
   );

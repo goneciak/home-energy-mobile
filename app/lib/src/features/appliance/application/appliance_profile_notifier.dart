@@ -1,149 +1,171 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/core/platform/platform_providers.dart';
-import 'package:gi_home/src/features/appliance/data/appliance_profile_store.dart';
+import 'package:gi_home/src/features/appliance/data/instance_store.dart';
 import 'package:gi_home/src/features/appliance/domain/appliance_profile.dart';
+import 'package:gi_home/src/features/appliance/domain/instance_registry.dart';
 import 'package:gi_home/src/features/demo/application/demo_mode.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'appliance_profile_notifier.g.dart';
 
 @Riverpod(keepAlive: true)
-ApplianceProfileStore applianceProfileStore(Ref ref) =>
-    ApplianceProfileStore(ref.watch(sharedPreferencesProvider));
+InstanceStore instanceStore(Ref ref) =>
+    InstanceStore(ref.watch(sharedPreferencesProvider));
 
-/// The saved appliance profile; `null` until the user connects.
+/// The saved GI Home instances. Demo mode never changes them.
+///
+/// Switching and removing go through `InstanceConnectionManager`, which also
+/// takes care of sessions and cached data.
+@Riverpod(keepAlive: true)
+class SavedInstances extends _$SavedInstances {
+  @override
+  InstanceRegistry build() => ref.watch(instanceStoreProvider).read();
+
+  /// Saves [profile] in place of the instance with its id, or adds it.
+  Future<void> put(ApplianceProfile profile, {bool activate = false}) =>
+      _save(state.put(profile, activate: activate));
+
+  /// Applies [update] to the instance [profileId]; nothing happens when it
+  /// is no longer saved, so a late answer never brings one back.
+  Future<void> change(
+    String profileId,
+    ApplianceProfile Function(ApplianceProfile current) update,
+  ) async {
+    final current = state.byId(profileId);
+    if (current == null) return;
+    await _save(state.put(update(current)));
+  }
+
+  Future<void> activate(String profileId) => _save(state.activate(profileId));
+
+  Future<void> remove(String profileId) => _save(state.without(profileId));
+
+  /// The state changes at once, so updates made while an earlier write is
+  /// still in flight (login and the session stream both record the user)
+  /// build on each other instead of overwriting.
+  Future<void> _save(InstanceRegistry next) async {
+    if (next == state) return;
+    state = next;
+    await ref.read(instanceStoreProvider).write(next);
+  }
+}
+
+/// The GI Home in use (the active one of [savedInstancesProvider]); `null`
+/// until the user connects.
 ///
 /// In demo mode it is the demo appliance's profile, held in memory: changes
-/// are never stored, and the saved profile is left as it was.
+/// are never stored, and the saved instances are left as they were.
+///
+/// Updates that answer a request name the instance it was sent to
+/// (`profileId`): after a switch they never touch the one now in use.
 @Riverpod(keepAlive: true)
 class ApplianceProfileNotifier extends _$ApplianceProfileNotifier {
   @override
   ApplianceProfile? build() {
     final demo = ref.watch(demoModeProvider);
     if (demo != null) return demo.profile;
-    return ref.watch(applianceProfileStoreProvider).read();
+    return ref.watch(savedInstancesProvider.select((saved) => saved.active));
   }
 
-  bool get _inDemo => ref.read(demoModeProvider) != null;
+  SavedInstances get _saved => ref.read(savedInstancesProvider.notifier);
 
-  ApplianceProfileStore get _store => ref.read(applianceProfileStoreProvider);
-
-  /// Saves the appliance confirmed on the connect screen.
+  /// Saves the appliance confirmed on the connect screen and puts it in use.
   /// [cleartextNoticeShown]: the confirmation showed the one-time
   /// "not encrypted" notice (plan §9.4).
   ///
-  /// The profile's own appliance ([ApplianceProfile.matches]) keeps the
-  /// profile, its id and so its stored session; the confirmed address
-  /// becomes the active one. Any other appliance gets a new profile: use
-  /// `AuthSessionNotifier.replaceAppliance` when a profile exists, which
-  /// wipes the old appliance's session first.
+  /// A saved instance it belongs to ([InstanceRegistry.match]) keeps its id
+  /// and so its stored session; the confirmed address becomes its active
+  /// one. Any other appliance is added as a new instance.
   Future<void> connect(ProbeResult probe, {bool cleartextNoticeShown = false}) {
-    final current = state;
-    if (current != null && current.matches(probe)) {
-      return _save(
-        current
-            .movedTo(probe.address.origin.toString())
-            .withSetup(probe.setup)
-            .copyWith(
-              cleartextNoticeShown:
-                  current.cleartextNoticeShown || cleartextNoticeShown,
-            ),
-      );
-    }
-    return _save(
-      ApplianceProfile.fromProbe(
-        probe,
-        cleartextNoticeShown: cleartextNoticeShown,
-      ),
-    );
+    final known = ref.read(savedInstancesProvider).match(probe);
+    final next = known == null
+        ? ApplianceProfile.fromProbe(
+            probe,
+            cleartextNoticeShown: cleartextNoticeShown,
+          )
+        : known
+              .movedTo(probe.address.origin.toString())
+              .withSetup(probe.setup)
+              .copyWith(
+                cleartextNoticeShown:
+                    known.cleartextNoticeShown || cleartextNoticeShown,
+              );
+    return _saved.put(next, activate: true);
   }
 
-  /// The saved appliance answers on [origin] now (plan §9.3: found with the
-  /// same fingerprint under its `.local` name): the profile follows it
-  /// silently and keeps its session.
-  Future<void> rebind(String origin) async {
-    final profile = state;
-    if (profile == null || profile.baseUrl == origin) return;
-    await _save(profile.movedTo(origin));
-  }
+  /// The appliance answers on [origin] now (plan §9.3: found with the same
+  /// fingerprint under its `.local` name): the profile follows it silently
+  /// and keeps its session.
+  Future<void> rebind(String origin, {String? profileId}) => _change(
+    profileId,
+    (profile) => profile.baseUrl == origin ? profile : profile.movedTo(origin),
+  );
 
-  /// Stores the fingerprint after the appliance has been set up.
-  Future<void> applySetup(SetupStatus setup) async {
-    final profile = state;
-    if (profile == null) return;
-    await _save(profile.withSetup(setup));
+  /// Stores the fingerprint after the appliance has been set up. Returns
+  /// `false`, changing nothing, when [setup] is another saved instance
+  /// answering on this one's address.
+  Future<bool> applySetup(SetupStatus setup, {String? profileId}) async {
+    final id = profileId ?? state?.profileId;
+    if (id == null) return true;
+    final saved = ref.read(savedInstancesProvider);
+    final taken =
+        saved.byId(id) != null &&
+        saved.instances.any(
+          (i) => i.profileId != id && i.isSameAppliance(setup),
+        );
+    if (taken) return false;
+    await _change(id, (profile) => profile.withSetup(setup));
+    return true;
   }
 
   /// Follows a rename of the appliance reported by the session's fingerprint
   /// check (plan §9.3).
-  Future<void> applyRename(String deviceName) async {
-    final profile = state;
-    if (profile == null) return;
-    final renamed = profile.renamedTo(deviceName);
-    if (renamed == profile) return;
-    await _save(renamed);
-  }
+  Future<void> applyRename(String deviceName, {String? profileId}) =>
+      _change(profileId, (profile) => profile.renamedTo(deviceName));
 
   /// Marks the appliance as reset (it reports `initialized: false`), which
   /// routes to the setup-required screen. Use `forgetResetAppliance`, which
-  /// also wipes the session cookie the reset made worthless.
-  Future<void> markReset() async {
-    final profile = state;
-    if (profile == null || !profile.isInitialized) return;
-    await _save(profile.asReset());
-  }
+  /// also wipes the session the reset made worthless.
+  Future<void> markReset({String? profileId}) =>
+      _change(profileId, (profile) => profile.asReset());
 
   /// After a login: pre-fills the next login with [email] and records the
   /// user (plan §7.1).
   Future<void> rememberUser({
     required String email,
     required String userId,
-  }) async {
-    final profile = state;
-    if (profile == null) return;
-    final next = profile.copyWith(lastUserEmail: email, lastUserId: userId);
-    if (next != profile) await _save(next);
-  }
+    String? profileId,
+  }) => _change(
+    profileId,
+    (profile) => profile.copyWith(lastUserEmail: email, lastUserId: userId),
+  );
 
   /// Records the signed-in user after `GET /auth/me` or a restore.
-  Future<void> rememberUserId(String userId) async {
-    final profile = state;
-    if (profile == null || profile.lastUserId == userId) return;
-    await _save(profile.copyWith(lastUserId: userId));
-  }
+  Future<void> rememberUserId(String userId, {String? profileId}) =>
+      _change(profileId, (profile) => profile.copyWith(lastUserId: userId));
 
   /// "Zmień użytkownika" (plan §7.8): unlike a logout, the next login starts
   /// with an empty email field and no user is remembered.
-  Future<void> forgetUser() async {
-    final profile = state;
-    if (profile == null) return;
-    final next = profile.copyWith(lastUserEmail: null, lastUserId: null);
-    if (next != profile) await _save(next);
-  }
+  Future<void> forgetUser() => _change(
+    null,
+    (profile) => profile.copyWith(lastUserEmail: null, lastUserId: null),
+  );
 
-  /// Puts [profile] in place of the saved one. Use
-  /// `AuthSessionNotifier.replaceAppliance`, which wipes the old session.
-  Future<void> replaceWith(ApplianceProfile profile) => _save(profile);
-
-  /// Removes the profile from this phone. Use
-  /// `AuthSessionNotifier.forgetAppliance`, which also ends and wipes the
-  /// stored session: the token vault depends on this provider, so it cannot
-  /// be reached from here.
-  /// In demo mode it ends the demo instead.
-  Future<void> forget() async {
-    if (_inDemo) {
-      ref.read(demoModeProvider.notifier).exit();
+  /// Changes the instance [profileId] (the one in use without it). The demo
+  /// profile changes in memory only.
+  Future<void> _change(
+    String? profileId,
+    ApplianceProfile Function(ApplianceProfile profile) update,
+  ) async {
+    final inUse = state;
+    final id = profileId ?? inUse?.profileId;
+    if (id == null) return;
+    final demo = ref.read(demoModeProvider);
+    if (demo != null && id == demo.profile.profileId) {
+      if (inUse != null) state = update(inUse);
       return;
     }
-    await _store.clear();
-    state = null;
-  }
-
-  /// The state changes at once, so updates made while an earlier write is
-  /// still in flight (login and the session stream both record the user)
-  /// build on each other instead of overwriting.
-  Future<void> _save(ApplianceProfile profile) async {
-    state = profile;
-    if (!_inDemo) await _store.write(profile);
+    await _saved.change(id, update);
   }
 }

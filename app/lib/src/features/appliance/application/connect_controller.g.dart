@@ -62,7 +62,7 @@ final class ConnectControllerProvider
   }
 }
 
-String _$connectControllerHash() => r'59cee3385cde3b0771879212e8bfaf4d076c3739';
+String _$connectControllerHash() => r'744b6644ececc87b1e2ba6ea43d8bc436fe5783b';
 
 /// Connect screen flow (plan §9.2): probe an address or pick a candidate
 /// the connection ladder found, show the appliance for confirmation, and

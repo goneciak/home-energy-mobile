@@ -30,10 +30,8 @@ void main() {
   late String? profileLocale;
   late List<Map<String, Object?>> sessions;
 
-  final storedCookie = RefreshCookie(
-    name: 'gi_refresh_token',
+  final storedCookie = RefreshCredential(
     value: '11111111-1111-4111-8111-111111111111.${'B' * 43}',
-    path: '/api/v1/auth/refresh',
     obtainedAt: DateTime.utc(2026, 11, 17),
     absoluteExpiry: DateTime.utc(2099),
   );
@@ -216,6 +214,7 @@ void main() {
       find.text('Your account has 2 other active sessions.'),
       findsOneWidget,
     );
+    expect(find.text('Review'), findsOneWidget);
 
     await container
         .read(languagePreferenceProvider.notifier)
@@ -226,6 +225,9 @@ void main() {
       find.text('Na Twoim koncie są jeszcze 2 aktywne sesje.'),
       findsOneWidget,
     );
+    // The button follows the language too, not only the text.
+    expect(find.text('Przejrzyj'), findsOneWidget);
+    expect(find.text('Review'), findsNothing);
   });
 
   testWidgets('no other session, no offer', (tester) async {
@@ -271,7 +273,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(container.read(currentUserProvider), isNull);
-    expect(vault.cookie, isNull);
+    expect(vault.credential, isNull);
     expect(find.text('Zaloguj się'), findsOneWidget);
   });
 
@@ -287,7 +289,7 @@ void main() {
 
     expect(core.requestedRoutes, contains('POST /api/v1/auth/logout-all'));
     expect(container.read(currentUserProvider), isNull);
-    expect(vault.cookie, isNull);
+    expect(vault.credential, isNull);
     expect(find.text('Zaloguj się'), findsOneWidget);
   });
 

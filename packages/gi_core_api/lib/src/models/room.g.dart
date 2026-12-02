@@ -15,6 +15,7 @@ _Room _$RoomFromJson(
     createdAt: $checkedConvert('createdAt', (v) => DateTime.parse(v as String)),
     updatedAt: $checkedConvert('updatedAt', (v) => DateTime.parse(v as String)),
     description: $checkedConvert('description', (v) => v as String?),
+    homeId: $checkedConvert('homeId', (v) => v as String?),
     sortOrder: $checkedConvert('sortOrder', (v) => (v as num?)?.toInt() ?? 0),
   );
   return val;
@@ -26,5 +27,6 @@ Map<String, dynamic> _$RoomToJson(_Room instance) => <String, dynamic>{
   'createdAt': instance.createdAt.toIso8601String(),
   'updatedAt': instance.updatedAt.toIso8601String(),
   'description': instance.description,
+  'homeId': instance.homeId,
   'sortOrder': instance.sortOrder,
 };

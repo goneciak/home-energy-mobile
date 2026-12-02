@@ -47,7 +47,8 @@ abstract final class GiEndpoints {
     feature: 'auth',
   );
 
-  /// Cookie-only; owned exclusively by `AuthSessionManager`.
+  /// Takes the refresh token, no Bearer; owned exclusively by
+  /// `AuthSessionManager`.
   static const authRefresh = Endpoint(
     id: 'AuthController_refresh',
     method: HttpMethod.post,
@@ -56,7 +57,7 @@ abstract final class GiEndpoints {
     timeout: TimeoutClass.refresh,
     milestone: Milestone.m1,
     feature: 'session',
-    refreshCookie: true,
+    refreshCredential: true,
   );
 
   static const authLogout = Endpoint(
@@ -101,6 +102,20 @@ abstract final class GiEndpoints {
     feature: 'password',
   );
 
+  /// `GET /homes`: the homes the user can access, with the role in each. An
+  /// older GI Core answers `HTTP_404`, which is how homes are detected.
+  static const homesList = Endpoint(
+    id: 'HomesController_list',
+    method: HttpMethod.get,
+    path: '/homes',
+    roles: _anyRole,
+    timeout: TimeoutClass.read,
+    milestone: Milestone.m4,
+    feature: 'homes',
+    maxRetries: 2,
+    addedIn: '0690b4f',
+  );
+
   static const roomsList = Endpoint(
     id: 'RoomsController_list',
     method: HttpMethod.get,
@@ -110,6 +125,7 @@ abstract final class GiEndpoints {
     milestone: Milestone.m1,
     feature: 'home',
     maxRetries: 2,
+    homeScope: HomeScope.query,
   );
 
   /// Called with `?limit=100` (the server maximum).
@@ -122,6 +138,7 @@ abstract final class GiEndpoints {
     milestone: Milestone.m1,
     feature: 'home',
     maxRetries: 2,
+    homeScope: HomeScope.query,
   );
 
   static const devicesDetail = Endpoint(
@@ -183,6 +200,67 @@ abstract final class GiEndpoints {
     timeout: TimeoutClass.write,
     milestone: Milestone.m2,
     feature: 'device',
+  );
+
+  /// `GET /automations` (OWNER, ADMIN): a plain array of rule rows with
+  /// their last ten executions. Never called for USER.
+  static const automationsList = Endpoint(
+    id: 'AutomationsController_list',
+    method: HttpMethod.get,
+    path: '/automations',
+    roles: _writeRoles,
+    timeout: TimeoutClass.read,
+    milestone: Milestone.m4,
+    feature: 'automations',
+    maxRetries: 2,
+    homeScope: HomeScope.query,
+  );
+
+  /// `PATCH /automations/:id/enabled` with `{"enabled": bool}` (OWNER,
+  /// ADMIN). Never retried or queued (ADR 0015).
+  static const automationsSetEnabled = Endpoint(
+    id: 'AutomationsController_setEnabled',
+    method: HttpMethod.patch,
+    path: '/automations/{id}/enabled',
+    roles: _writeRoles,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'automations',
+  );
+
+  /// `DELETE /automations/:id` (OWNER, ADMIN): answers 200
+  /// `{"deleted": true}`, not 204. Irreversible.
+  static const automationsDelete = Endpoint(
+    id: 'AutomationsController_remove',
+    method: HttpMethod.delete,
+    path: '/automations/{id}',
+    roles: _writeRoles,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'automations',
+  );
+
+  /// `POST /rooms` (OWNER, ADMIN): answers 201 with the new room.
+  static const roomsCreate = Endpoint(
+    id: 'RoomsController_create',
+    method: HttpMethod.post,
+    path: '/rooms',
+    roles: _writeRoles,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'rooms',
+    homeScope: HomeScope.body,
+  );
+
+  /// `PATCH /rooms/:id` (OWNER, ADMIN).
+  static const roomsUpdate = Endpoint(
+    id: 'RoomsController_update',
+    method: HttpMethod.patch,
+    path: '/rooms/{id}',
+    roles: _writeRoles,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'rooms',
   );
 
   /// `PATCH /devices/:id/control-strategy` (plan §12.5).
@@ -252,6 +330,7 @@ abstract final class GiEndpoints {
     timeout: TimeoutClass.read,
     milestone: Milestone.m3,
     feature: 'weather',
+    homeScope: HomeScope.query,
   );
 
   /// `GET /weather/hourly` (at most 72 rows). 503 = no data.
@@ -263,6 +342,7 @@ abstract final class GiEndpoints {
     timeout: TimeoutClass.read,
     milestone: Milestone.m3,
     feature: 'weather',
+    homeScope: HomeScope.query,
   );
 
   /// `GET /weather/daily`. 503 = no data.
@@ -274,6 +354,7 @@ abstract final class GiEndpoints {
     timeout: TimeoutClass.read,
     milestone: Milestone.m3,
     feature: 'weather',
+    homeScope: HomeScope.query,
   );
 
   /// `GET /solar/current`. 400 `HTTP_400` = no house coordinates.
@@ -286,6 +367,7 @@ abstract final class GiEndpoints {
     milestone: Milestone.m3,
     feature: 'weather',
     maxRetries: 2,
+    homeScope: HomeScope.query,
   );
 
   /// `GET /pv/forecast`. 400 = no coordinates or no PV; 500 = Open-Meteo
@@ -298,6 +380,7 @@ abstract final class GiEndpoints {
     timeout: TimeoutClass.read,
     milestone: Milestone.m3,
     feature: 'weather',
+    homeScope: HomeScope.query,
   );
 
   /// `GET /devices/:id/pv-heating-plan`; never fails for a missing PV setup.
@@ -310,6 +393,89 @@ abstract final class GiEndpoints {
     milestone: Milestone.m3,
     feature: 'device',
     maxRetries: 2,
+  );
+
+  /// `GET /devices/:id/boiler/config`: what a GI Boiler reports about its
+  /// configuration (read only; the app never calls the `PUT` of this path).
+  /// Older GI Core versions answer `HTTP_404`.
+  static const boilerConfig = Endpoint(
+    id: 'BoilerConfigController_get',
+    method: HttpMethod.get,
+    path: '/devices/{id}/boiler/config',
+    roles: _anyRole,
+    timeout: TimeoutClass.read,
+    milestone: Milestone.m4,
+    feature: 'boiler',
+    maxRetries: 2,
+    addedIn: '0690b4f',
+  );
+
+  /// `GET /devices/:id/events?limit=&severity=&module=&code=`: the device
+  /// event journal, newest first, at most `limit` (1-500) entries and no
+  /// cursor. Older GI Core versions answer `HTTP_404`.
+  static const deviceEvents = Endpoint(
+    id: 'DeviceEventsController_list',
+    method: HttpMethod.get,
+    path: '/devices/{id}/events',
+    roles: _anyRole,
+    timeout: TimeoutClass.read,
+    milestone: Milestone.m4,
+    feature: 'events',
+    maxRetries: 2,
+    addedIn: '0690b4f',
+  );
+
+  /// `GET /homes/:homeId/members`: the members of a home; only its owners
+  /// may read them (403 `HOME_FORBIDDEN` otherwise).
+  static const homeMembers = Endpoint(
+    id: 'HomesController_members',
+    method: HttpMethod.get,
+    path: '/homes/{homeId}/members',
+    roles: _anyRole,
+    timeout: TimeoutClass.read,
+    milestone: Milestone.m4,
+    feature: 'homes',
+    maxRetries: 2,
+    addedIn: '0690b4f',
+  );
+
+  /// `POST /homes/invitations/accept` with `{token}`: 200 `{homeId, role}`.
+  /// The token is a secret; it only ever travels in this body.
+  static const invitationAccept = Endpoint(
+    id: 'HomesController_accept',
+    method: HttpMethod.post,
+    path: '/homes/invitations/accept',
+    roles: _anyRole,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'homes',
+    addedIn: '0690b4f',
+  );
+
+  /// `PUT /homes/:homeId/members/:userId/role` with `{role}`: 204; only an
+  /// owner of the home; 409 `LAST_OWNER`.
+  static const memberRoleChange = Endpoint(
+    id: 'HomesController_role',
+    method: HttpMethod.put,
+    path: '/homes/{homeId}/members/{userId}/role',
+    roles: _anyRole,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'homes',
+    addedIn: '0690b4f',
+  );
+
+  /// `DELETE /homes/:homeId/members/:userId`: 204; an owner removes anyone,
+  /// any member may remove themselves; 409 `LAST_OWNER`.
+  static const memberRemove = Endpoint(
+    id: 'HomesController_remove',
+    method: HttpMethod.delete,
+    path: '/homes/{homeId}/members/{userId}',
+    roles: _anyRole,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'homes',
+    addedIn: '0690b4f',
   );
 
   /// `GET /devices/:deviceId/entities/:entityId/history?from=&to=&limit=`.
@@ -405,6 +571,7 @@ abstract final class GiEndpoints {
     authMe,
     usersMeProfile,
     usersMeChangePassword,
+    homesList,
     roomsList,
     devicesList,
     devicesDetail,
@@ -413,6 +580,11 @@ abstract final class GiEndpoints {
     setSwitchState,
     updateDevice,
     updateControlStrategy,
+    automationsList,
+    automationsSetEnabled,
+    automationsDelete,
+    roomsCreate,
+    roomsUpdate,
     schedulesList,
     scheduleCreate,
     scheduleUpdate,
@@ -423,6 +595,12 @@ abstract final class GiEndpoints {
     solarCurrent,
     pvForecast,
     pvHeatingPlan,
+    boilerConfig,
+    deviceEvents,
+    homeMembers,
+    invitationAccept,
+    memberRoleChange,
+    memberRemove,
     entityHistory,
     authSessionsList,
     authSessionRevoke,

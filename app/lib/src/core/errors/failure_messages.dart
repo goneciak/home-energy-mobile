@@ -16,6 +16,11 @@ String failureMessage(AppLocalizations l10n, Object error) =>
 String? _readFailureMessage(AppLocalizations l10n, ApiFailure failure) =>
     switch (failure.code) {
       GiErrorCodes.historyRangeInvalid => l10n.errorHistoryRangeInvalid,
+      GiErrorCodes.homeForbidden => l10n.errorHomeForbidden,
+      GiErrorCodes.homeNotFound => l10n.errorHomeNotFound,
+      GiErrorCodes.homeRequired => l10n.errorHomeRequired,
+      GiErrorCodes.sessionRenewedActionNotRepeated =>
+        l10n.errorSessionRenewedNotRepeated,
       _ => null,
     };
 
@@ -75,9 +80,9 @@ String _genericFailureMessage(AppLocalizations l10n, Object error) =>
 String sessionLostMessage(AppLocalizations l10n, SessionLostReason reason) =>
     switch (reason) {
       SessionLostReason.refreshTokenInvalid ||
-      SessionLostReason.refreshTokenReused ||
       SessionLostReason.sessionRevoked ||
       SessionLostReason.refreshRejected => l10n.sessionLostRevoked,
+      SessionLostReason.refreshTokenReused => l10n.sessionLostReused,
       SessionLostReason.userDisabled => l10n.sessionLostUserDisabled,
       SessionLostReason.expired => l10n.sessionLostExpired,
       SessionLostReason.noToken ||

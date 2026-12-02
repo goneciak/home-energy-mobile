@@ -62,6 +62,12 @@ final Map<String, ClientDecoder> clientDecoders = {
     (json) => ChangePasswordResult.fromJson(_object(json)),
     (value) => (value! as ChangePasswordResult).toJson(),
   ),
+  GiEndpoints.homesList.id: ClientDecoder(
+    (json) => [
+      for (final home in json! as List) HomeSummary.fromJson(_object(home)),
+    ],
+    (value) => [for (final home in value! as List<HomeSummary>) home.toJson()],
+  ),
   GiEndpoints.roomsList.id: ClientDecoder(
     (json) => [for (final room in json! as List) Room.fromJson(_object(room))],
     (value) => [for (final room in value! as List<Room>) room.toJson()],
@@ -93,6 +99,28 @@ final Map<String, ClientDecoder> clientDecoders = {
   GiEndpoints.updateDevice.id: ClientDecoder(
     (json) => DeviceListItem.fromJson(_object(json)),
     (value) => (value! as DeviceListItem).toJson(),
+  ),
+  GiEndpoints.automationsList.id: ClientDecoder(
+    (json) => [
+      for (final row in json! as List) Automation.fromJson(_object(row)),
+    ],
+    (value) => [for (final row in value! as List<Automation>) row.toJson()],
+  ),
+  GiEndpoints.automationsSetEnabled.id: ClientDecoder(
+    (json) => Automation.fromJson(_object(json)),
+    (value) => (value! as Automation).toJson(),
+  ),
+  GiEndpoints.automationsDelete.id: ClientDecoder(
+    (json) => AutomationDeleteResult.fromJson(_object(json)),
+    (value) => (value! as AutomationDeleteResult).toJson(),
+  ),
+  GiEndpoints.roomsCreate.id: ClientDecoder(
+    (json) => Room.fromJson(_object(json)),
+    (value) => (value! as Room).toJson(),
+  ),
+  GiEndpoints.roomsUpdate.id: ClientDecoder(
+    (json) => Room.fromJson(_object(json)),
+    (value) => (value! as Room).toJson(),
   ),
   GiEndpoints.updateControlStrategy.id: ClientDecoder(
     (json) => ControlStrategyUpdateResult.fromJson(_object(json)),

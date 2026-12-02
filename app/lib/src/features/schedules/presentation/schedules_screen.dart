@@ -12,6 +12,9 @@ import 'package:gi_home/src/core/widgets/open_app_settings_button.dart';
 import 'package:gi_home/src/core/widgets/state_views.dart';
 import 'package:gi_home/src/core/widgets/status_chip.dart';
 import 'package:gi_home/src/features/devices/presentation/device_labels.dart';
+import 'package:gi_home/src/features/homes/application/permission_providers.dart';
+import 'package:gi_home/src/features/homes/domain/permission_resolver.dart';
+import 'package:gi_home/src/features/homes/presentation/view_only_notice.dart';
 import 'package:gi_home/src/features/schedules/application/schedule_providers.dart';
 import 'package:gi_home/src/features/schedules/domain/schedule_clock.dart';
 import 'package:gi_home/src/features/schedules/domain/schedule_window.dart';
@@ -32,7 +35,9 @@ class SchedulesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final schedules = ref.watch(schedulesProvider(deviceId));
-    final canEdit = ref.watch(canEditSchedulesProvider);
+    final denial = ref.watch(scheduleEditDenialProvider(deviceId));
+    final canEdit = denial == null;
+    final explains = ref.watch(accessContextProvider).explainsDenials;
     final clock = ref.watch(scheduleClockProvider);
     final now = ref.watch(clockProvider)();
     Future<void> refresh() =>
@@ -47,6 +52,7 @@ class SchedulesScreen extends ConsumerWidget {
           clock: clock,
           now: now,
           canEdit: canEdit,
+          viewOnlyReason: explains ? denial : null,
           refreshError: schedules.error,
           onRefresh: refresh,
           onOpen: (schedule) =>
@@ -90,6 +96,7 @@ class ScheduleList extends StatelessWidget {
     required this.now,
     required this.canEdit,
     required this.onOpen,
+    this.viewOnlyReason,
     this.refreshError,
     this.onRefresh,
     super.key,
@@ -108,6 +115,9 @@ class ScheduleList extends StatelessWidget {
   final ScheduleClock clock;
   final DateTime now;
   final bool canEdit;
+
+  /// Why the list is read-only, when that is told (a GI Core with homes).
+  final PermissionDenial? viewOnlyReason;
   final ValueChanged<HeatingSchedule> onOpen;
 
   Widget? _refreshAction(BuildContext context, Object error) {
@@ -158,7 +168,14 @@ class ScheduleList extends StatelessWidget {
             child: MessageBanner(
               key: const ValueKey('schedules-view-only'),
               tone: MessageTone.info,
-              message: l10n.heatingViewOnlyHint,
+              message: switch (viewOnlyReason) {
+                final reason? => permissionDenialText(
+                  l10n,
+                  reason,
+                  instanceRole: l10n.heatingViewOnlyHint,
+                ),
+                null => l10n.heatingViewOnlyHint,
+              },
             ),
           ),
         Padding(

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:gi_core_api/gi_core_api.dart';
+import 'package:gi_home/src/features/appliance/domain/instance_parts.dart';
 
 part 'appliance_profile.freezed.dart';
 part 'appliance_profile.g.dart';
@@ -14,8 +15,8 @@ typedef ApplianceConnection = ({
   DateTime? initializedAt,
 });
 
-/// The one GI Home this phone talks to (v1: single profile, plan §7.1, D1).
-/// Holds no secrets; the refresh cookie lives in secure storage under
+/// One GI Home saved on this phone: its [identity] and the [path] to it, in
+/// one view. Holds no secrets; the session lives in secure storage under
 /// `p/<profileId>/rt`.
 @freezed
 abstract class ApplianceProfile with _$ApplianceProfile {
@@ -36,6 +37,10 @@ abstract class ApplianceProfile with _$ApplianceProfile {
     /// existed load with `[baseUrl]`.
     @Default(<String>[]) List<String> hosts,
     String? deviceName,
+
+    /// The name the user gave this instance on this phone; it wins over
+    /// [label] and survives renames of the appliance.
+    String? customLabel,
 
     /// Appliance fingerprint (plan §9.3); `null` until the appliance is set
     /// up. The session cookie is only ever sent to a matching appliance.
@@ -62,6 +67,23 @@ abstract class ApplianceProfile with _$ApplianceProfile {
   factory fromJson(Map<String, dynamic> json) =>
       _$ApplianceProfileFromJson(json)._withActiveFirst();
 
+  /// Puts a stored instance together.
+  factory fromParts(InstanceIdentity identity, ConnectionPath path) =>
+      switch (path) {
+        LanPath() => ApplianceProfile(
+          profileId: identity.profileId,
+          label: identity.label,
+          customLabel: identity.customLabel,
+          deviceName: identity.deviceName,
+          initializedAt: identity.initializedAt,
+          lastUserEmail: identity.lastUserEmail,
+          lastUserId: identity.lastUserId,
+          baseUrl: path.baseUrl,
+          hosts: path.hosts,
+          cleartextNoticeShown: path.cleartextNoticeShown,
+        )._withActiveFirst(),
+      };
+
   /// A new profile for an appliance confirmed on the connect screen.
   /// [cleartextNoticeShown]: the confirmation showed the cleartext notice.
   factory fromProbe(
@@ -85,6 +107,28 @@ abstract class ApplianceProfile with _$ApplianceProfile {
   /// How many origins [hosts] keeps.
   static const maxHosts = 5;
 
+  InstanceIdentity get identity => InstanceIdentity(
+    profileId: profileId,
+    label: label,
+    customLabel: customLabel,
+    deviceName: deviceName,
+    initializedAt: initializedAt,
+    lastUserEmail: lastUserEmail,
+    lastUserId: lastUserId,
+  );
+
+  LanPath get path => LanPath(
+    baseUrl: baseUrl,
+    hosts: knownHosts,
+    cleartextNoticeShown: cleartextNoticeShown,
+  );
+
+  /// The name shown to the user.
+  String get displayName {
+    final custom = customLabel?.trim();
+    return custom == null || custom.isEmpty ? label : custom;
+  }
+
   ApplianceAddress get address => ApplianceAddress.parse(baseUrl);
 
   bool get isInitialized => initializedAt != null;
@@ -98,9 +142,9 @@ abstract class ApplianceProfile with _$ApplianceProfile {
       setup.initializedAt == initializedAt;
 
   /// Whether [probe] reached this profile's appliance, so confirming it
-  /// keeps the profile and its session instead of replacing them (plan
-  /// §9.2, D1 = A): the fingerprint matches, or the profile has none yet
-  /// (the appliance was not set up) and [probe] answered on one of its
+  /// keeps the profile and its session instead of adding another instance
+  /// (plan §9.2, ADR 0021): the fingerprint matches, or the profile has none
+  /// yet (the appliance was not set up) and [probe] answered on one of its
   /// [knownHosts].
   bool matches(ProbeResult probe) =>
       isSameAppliance(probe.setup) ||

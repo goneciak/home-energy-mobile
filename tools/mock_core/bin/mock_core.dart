@@ -45,6 +45,39 @@ Future<void> main(List<String> args) async {
       defaultsTo: true,
       help: "Report the devices' lastSeenAt as the request time.",
     )
+    ..addOption(
+      'mode',
+      allowed: [for (final mode in MockCoreMode.values) mode.name],
+      defaultsTo: MockCoreMode.current.name,
+      help:
+          'GI Core generation: legacy (cookie sessions, no homes) or '
+          'current (mobile sessions and homes).',
+    )
+    ..addFlag(
+      'two-homes',
+      negatable: false,
+      help: 'Current mode: a second home with one device and one room.',
+    )
+    ..addOption(
+      'appliance-name',
+      help:
+          'Report this appliance name (and another setup date), so that the '
+          'app tells two mocks apart.',
+    )
+    ..addFlag(
+      'shadow-boiler',
+      negatable: false,
+      help:
+          'Current mode: add a synthetic GI Boiler in SHADOW mode (device, '
+          'entities and boiler/config).',
+    )
+    ..addFlag(
+      'test-hooks',
+      negatable: false,
+      help:
+          'Accept POST /__test/... (mode, membership, session revocation) '
+          'from integration tests. Development only.',
+    )
     ..addFlag('quiet', abbr: 'q', negatable: false, help: 'No request log.')
     ..addFlag('help', abbr: 'h', negatable: false);
 
@@ -72,11 +105,23 @@ Future<void> main(List<String> args) async {
     fixturesRoot(root),
     options.option('fixtures-ref') ?? readBackendRef(root),
   );
+  final fixtures = MockCoreFixtures.load(fixturesDir);
   final core = MockCore(
-    fixtures: MockCoreFixtures.load(fixturesDir),
+    fixtures: fixtures,
+    mode: MockCoreMode.values.byName(options.option('mode')!),
+    setupOverrides: {
+      if (options.option('appliance-name') case final name?) ...{
+        'deviceName': name,
+        'initializedAt': '2026-03-01T08:00:00.000Z',
+      },
+    },
+    homes: options.flag('two-homes')
+        ? MockCore.twoHomes(fixtures)
+        : const [MockHome(MockCore.defaultHomeId, 'Mój dom')],
     password: options.option('password'),
     accessTokenTtl: Duration(seconds: ttl),
     freshLastSeen: options.flag('fresh-last-seen'),
+    shadowBoiler: options.flag('shadow-boiler'),
   );
   final MockCoreServer server;
   try {
@@ -84,6 +129,7 @@ Future<void> main(List<String> args) async {
       core: core,
       host: options.option('host')!,
       port: port,
+      testHooks: options.flag('test-hooks'),
       log: options.flag('quiet') ? null : print,
     );
   } on SocketException catch (e) {

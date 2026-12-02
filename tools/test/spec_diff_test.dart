@@ -393,6 +393,7 @@ void main() {
 
       for (final endpoint in GiEndpoints.all) {
         if (bodylessEndpointIds.contains(endpoint.id)) continue;
+        if (endpoint.addedIn != null) continue;
         expect(
           shapes[endpoint.id]?.decodedFields,
           isNotEmpty,

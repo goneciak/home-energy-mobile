@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/features/appliance/application/core_client_providers.dart';
 import 'package:gi_home/src/features/environment/data/environment_source.dart';
+import 'package:gi_home/src/features/homes/application/data_scope.dart';
 import 'package:gi_home/src/features/schedules/application/schedule_providers.dart';
 import 'package:gi_home/src/features/schedules/domain/schedule_clock.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -14,7 +15,14 @@ part 'environment_providers.g.dart';
 EnvironmentSource environmentSource(Ref ref) {
   final client = ref.watch(giCoreClientProvider);
   if (client == null) return const _Detached();
-  return GiCoreEnvironmentSource(client);
+  final scope = ref.watch(
+    dataScopeProvider.select((scope) => (key: scope.key, homeId: scope.homeId)),
+  );
+  return GiCoreEnvironmentSource(
+    client,
+    homeId: scope.homeId,
+    cancelToken: ref.cancelOnDispose(),
+  );
 }
 
 /// The zone weather hours and sun times are shown in: the home zone from
@@ -29,33 +37,35 @@ ScheduleZone houseZone(Ref ref) =>
 @riverpod
 Future<EnvironmentResult<WeatherEnvelope<CurrentWeather>>> weatherCurrent(
   Ref ref,
-) => ref.watch(environmentSourceProvider).weatherCurrent();
+) =>
+    ref.holdForScope() ?? ref.watch(environmentSourceProvider).weatherCurrent();
 
 /// `GET /weather/hourly` (at most 72 hours, UTC).
 @riverpod
 Future<EnvironmentResult<WeatherEnvelope<List<HourlyWeather>>>> weatherHourly(
   Ref ref,
-) => ref.watch(environmentSourceProvider).weatherHourly();
+) => ref.holdForScope() ?? ref.watch(environmentSourceProvider).weatherHourly();
 
 /// `GET /weather/daily` (UTC days).
 @riverpod
 Future<EnvironmentResult<WeatherEnvelope<List<DailyWeather>>>> weatherDaily(
   Ref ref,
-) => ref.watch(environmentSourceProvider).weatherDaily();
+) => ref.holdForScope() ?? ref.watch(environmentSourceProvider).weatherDaily();
 
 /// `GET /solar/current`.
 @riverpod
 Future<EnvironmentResult<SolarStatus>> solarStatus(Ref ref) =>
-    ref.watch(environmentSourceProvider).solarCurrent();
+    ref.holdForScope() ?? ref.watch(environmentSourceProvider).solarCurrent();
 
 /// `GET /pv/forecast`.
 @riverpod
 Future<EnvironmentResult<PvForecast>> pvForecast(Ref ref) =>
-    ref.watch(environmentSourceProvider).pvForecast();
+    ref.holdForScope() ?? ref.watch(environmentSourceProvider).pvForecast();
 
 /// `GET /devices/:id/pv-heating-plan` of device [deviceId].
 @riverpod
 Future<PvHeatingPlan> pvHeatingPlan(Ref ref, String deviceId) =>
+    ref.holdForScope() ??
     ref.watch(environmentSourceProvider).pvHeatingPlan(deviceId);
 
 /// The source while there is no client (see `device_repositories.dart`).

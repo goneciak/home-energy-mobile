@@ -73,7 +73,7 @@ void main() {
     expect(find.text('Łączenie…'), findsOneWidget);
     expect(find.text('Nieznany stan łączności'), findsOneWidget);
     expect(find.text('Jeszcze nie połączone'), findsOneWidget);
-    expect(row('Pokój', 'Bez pokoju'), findsOneWidget);
+    expect(row('Pomieszczenie', 'Nieprzypisane'), findsOneWidget);
     expect(row('Producent', '—'), findsOneWidget);
     expect(find.text('To urządzenie nie ma jeszcze elementów.'), findsOne);
     expect(
@@ -132,7 +132,7 @@ void main() {
   testWidgets('flags, room, information and diagnostics', (tester) async {
     await pumpDetail(tester, rich.id);
 
-    expect(row('Pokój', 'Kotłownia'), findsOneWidget);
+    expect(row('Pomieszczenie', 'Kotłownia'), findsOneWidget);
     expect(row('Producent', 'GI Industries'), findsOneWidget);
     expect(row('Model', 'kotlownia'), findsOneWidget);
     expect(row('Wersja oprogramowania', '1.4.2'), findsOneWidget);

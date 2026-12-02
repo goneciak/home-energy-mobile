@@ -7,11 +7,11 @@ jest zmieniany (ADR-y backendu, np. „ADR 006”, to osobna numeracja).
 
 | Nr | Decyzja | Status | Plan |
 |---|---|---|---|
-| [0001](0001-cookie-refresh.md) | Refresh token jako ręcznie obsługiwane ciasteczko, bez cookie jar | Przyjęta, potwierdzona S1 | §7.2–7.4, L1, L2 |
+| [0001](0001-cookie-refresh.md) | Refresh token jako ręcznie obsługiwane ciasteczko, bez cookie jar | Zastąpiona w części przez 0020 | §7.2–7.4, L1, L2 |
 | [0002](0002-hand-written-api-client.md) | Ręcznie pisany klient API z katalogiem endpointów, bez generatora OpenAPI | Przyjęta | §6, §17.5, L19 |
 | [0003](0003-riverpod-state-management.md) | Stan w Riverpod z generatorem, routing w go_router | Przyjęta | §0, §5 |
 | [0004](0004-lan-transport-policy.md) | Transport tylko w LAN i TransportPolicy | Przyjęta, odstępstwo: `10/8` we wszystkich flavorach | §9, L13, L14, D6, D17 |
-| [0005](0005-appliance-fingerprint-single-profile.md) | Odcisk `initializedAt` i jeden profil | Przyjęta, doprecyzowanie: zmiana `deviceName` = zmiana nazwy; D1 czeka na właściciela | §7.1, §9.2, §9.3, D1 |
+| [0005](0005-appliance-fingerprint-single-profile.md) | Odcisk `initializedAt` i jeden profil | Przyjęta, doprecyzowanie: zmiana `deviceName` = zmiana nazwy; część o jednym profilu zastąpiona przez 0021 | §7.1, §9.2, §9.3, D1 |
 | [0006](0006-secure-storage-access-token.md) | Sekrety w secure storage; zapisywany access token | Przyjęta; D3 czeka na potwierdzenie właściciela | §7.1, D3 |
 | [0007](0007-contract-stack-unmodified-backend.md) | Testy kontraktowe na własnym stosie Docker | Przyjęta, odstępstwo: tag `contract` zamiast `live` | §17.3, §18.2, D15, D20 |
 | [0008](0008-feature-flags.md) | Typowane flagi funkcji per flavor, bez zdalnej konfiguracji | Przyjęta | §19.6, D8 |
@@ -25,6 +25,11 @@ jest zmieniany (ADR-y backendu, np. „ADR 006”, to osobna numeracja).
 | [0016](0016-home-card-cadence-request-budget.md) | Budżet żądań na Home: wolniejsze karty przy więcej niż dwóch kotłach | Przyjęta | M4, §11 |
 | [0017](0017-accessibility-verification-strategy.md) | Weryfikacja dostępności: zrzuty i wytyczne, testy semantyki, ręczna bramka czytników ekranu | Przyjęta, bramka ręczna zablokowana | M4 |
 | [0018](0018-beta-programme-and-metrics.md) | Program beta 3–5 gospodarstw i metryki stabilności | Przyjęta, realizacja czeka | M4, §19 |
+| [0019](0019-automations-enable-confirmation.md) | Automatyzacje: włączenie z potwierdzeniem, wyłączenie bez, opis budowany w aplikacji | Przyjęta | §4.3, v1.1 |
+| [0020](0020-mobile-session-mode.md) | Tryb mobilny sesji: token refresh w body, zgodność z ciasteczkiem, replay tylko dla GET | Przyjęta | §7.2–7.5 |
+| [0021](0021-saved-instances.md) | Wiele zapisanych instancji w LAN i InstanceConnectionManager | Przyjęta, zastępuje jeden profil z 0005 | §7.1, §9.2, §9.3, D1 |
+| [0022](0022-home-context-permissions.md) | Kontekst domu, wykrywanie możliwości i PermissionResolver | Przyjęta | §2, §12.8, §16 |
+| [0023](0023-data-scoping.md) | Zakres danych: instancja, konto i dom | Przyjęta | §8.3, §11, §12 |
 
 ## Odstępstwa od planu zapisane w ADR-ach
 
@@ -46,6 +51,6 @@ właściciela: [store-and-product-decisions.md](store-and-product-decisions.md).
 
 ## Nowy ADR
 
-Kolejny numer (`0010-…`), plik `NNNN-krotki-tytul.md` z sekcjami Status,
+Kolejny numer (`0024-…`), plik `NNNN-krotki-tytul.md` z sekcjami Status,
 Kontekst, Decyzja, Konsekwencje i odniesieniami do planu; dopisz wiersz do
 tabeli powyżej.

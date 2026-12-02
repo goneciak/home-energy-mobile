@@ -260,14 +260,19 @@ Future<void> main() async {
         expect(await physicalRelay(), anyOf(isNull, isFalse));
       });
 
-      seededTest('device id that is not a UUID: 400', () async {
+      seededTest('device id that is not a UUID: refused', () async {
         final response = await asAdmin(
           'PUT',
           '/devices/not-a-uuid/entities/$relayId/state',
           data: {'state': false},
         );
 
-        expect(response.statusCode, 400, reason: '${response.data}');
+        // A Core with homes looks the device up before parsing its id.
+        expect(
+          response.statusCode,
+          await coreHasHomes(admin) ? 404 : 400,
+          reason: '${response.data}',
+        );
         expect(ApiErrorEnvelope.tryParse(response.data), isNotNull);
       });
 

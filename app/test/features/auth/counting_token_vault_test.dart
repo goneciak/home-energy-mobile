@@ -16,10 +16,8 @@ class MockSecureStorage extends Mock implements FlutterSecureStorage;
 /// The "N = 3" rule of plan §7.1, part of the M1 failure test pack.
 void main() {
   const profileId = 'abc123';
-  final cookie = RefreshCookie(
-    name: 'gi_refresh_token',
+  final cookie = RefreshCredential(
     value: '11111111-1111-4111-8111-111111111111.${'A' * 43}',
-    path: '/api/v1/auth/refresh',
     obtainedAt: DateTime.utc(2026, 11, 17, 22),
     absoluteExpiry: DateTime.utc(2026, 12, 17, 22),
   );
@@ -64,7 +62,7 @@ void main() {
       final result = await vault.read();
       expect(result, isA<VaultUnavailable>());
       expect((result as VaultUnavailable).error, same(keychainLocked));
-      expect(inner.cookie, cookie, reason: 'attempt $attempt');
+      expect(inner.credential, cookie, reason: 'attempt $attempt');
     }
     expect(VaultReadFailures(prefs, profileId: profileId).count, 2);
   });
@@ -78,7 +76,7 @@ void main() {
     final third = await vault.read();
 
     expect(third, isA<VaultAbsent>().having((r) => r.wiped, 'wiped', isTrue));
-    expect(inner.cookie, isNull);
+    expect(inner.credential, isNull);
     // The next streak starts from zero.
     expect(VaultReadFailures(prefs, profileId: profileId).count, 0);
     expect(unavailableReports, 3);
@@ -96,7 +94,7 @@ void main() {
     inner.readError = keychainLocked;
     await vault.read();
     expect(await vault.read(), isA<VaultUnavailable>());
-    expect(inner.cookie, cookie);
+    expect(inner.credential, cookie);
   });
 
   test('an absent entry counts as a successful read', () async {
@@ -122,7 +120,7 @@ void main() {
     final third = await vaultFor(await restartPrefs()).read();
 
     expect(third, isA<VaultAbsent>().having((r) => r.wiped, 'wiped', isTrue));
-    expect(inner.cookie, isNull);
+    expect(inner.credential, isNull);
   });
 
   test('failures of another profile are not counted', () async {
@@ -131,7 +129,7 @@ void main() {
     await vaultFor(prefs, profile: 'old-profile').read();
 
     expect(await vaultFor(prefs).read(), isA<VaultUnavailable>());
-    expect(inner.cookie, cookie);
+    expect(inner.credential, cookie);
   });
 
   test('a vault that throws on read counts as unavailable', () async {
@@ -181,7 +179,7 @@ void main() {
       await vault.clearAccessToken();
 
       expect(inner.accessToken, isNull);
-      expect(inner.cookie, cookie);
+      expect(inner.credential, cookie);
     });
 
     test('an unreadable token is not counted as a vault failure', () async {
@@ -294,7 +292,7 @@ final class _ThrowingVault implements TokenVault {
   Future<VaultResult> read() => throw StateError('keystore corrupted');
 
   @override
-  Future<void> write(RefreshCookie cookie) async {}
+  Future<void> write(RefreshCredential cookie) async {}
 
   @override
   Future<void> clear() async {}
