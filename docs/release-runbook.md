@@ -272,7 +272,7 @@ wersje bety odróżniamy numerem builda.
 
 - [Lista kontrolna wydania](release-checklist.md): kroki techniczne i ręczne
   ścieżki czytników ekranu.
-- [Przekazanie M4](m4-handoff.md) i [ponowne nagranie zrzutów golden](m4-golden-rerecord.md)
+- [Przekazanie M4](m4-handoff.md)
 - [Lista kontrolna wyjścia M4](templates/m4-exit-checklist.md): kryteria v1.0,
   sposób pomiaru i dowody.
 - Audyt stanów: [state-audit.md](state-audit.md); budżet obciążenia:
