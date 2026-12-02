@@ -7,7 +7,6 @@ import 'package:gi_home/src/core/l10n/l10n.dart';
 import 'package:gi_home/src/core/theme/gi_tokens.dart';
 import 'package:gi_home/src/core/widgets/freshness_label.dart';
 import 'package:gi_home/src/core/widgets/message_banner.dart';
-import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/devices/application/switch_command_controller.dart';
 import 'package:gi_home/src/features/devices/domain/confirmation_policy.dart';
 import 'package:gi_home/src/features/devices/domain/freshness_policy.dart';
@@ -15,6 +14,8 @@ import 'package:gi_home/src/features/devices/domain/heating_permission.dart';
 import 'package:gi_home/src/features/devices/domain/safety_policy.dart';
 import 'package:gi_home/src/features/devices/domain/switch_command_state.dart';
 import 'package:gi_home/src/features/devices/presentation/heating_safety_labels.dart';
+import 'package:gi_home/src/features/homes/application/permission_providers.dart';
+import 'package:gi_home/src/features/homes/presentation/home_bound.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The control below a switch entity on the device details screen (plan
@@ -40,8 +41,9 @@ class SwitchEntityControl extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final device = detail.value;
-    final permission = HeatingPermission.of(
-      ref.watch(currentUserProvider.select((user) => user?.role)),
+    final permission = HeatingPermission.resolve(
+      ref.watch(accessContextProvider),
+      homeId: device.homeId,
     );
     final provider = switchCommandControllerProvider(device.id, entity.id);
     final command = ref.watch(provider);
@@ -105,8 +107,9 @@ Future<bool> showSwitchConfirmation(
   final confirmed = await showModalBottomSheet<bool>(
     context: context,
     showDragHandle: true,
-    builder: (context) =>
-        SwitchConfirmationSheet(name: name, requirement: requirement),
+    builder: (context) => HomeBound(
+      child: SwitchConfirmationSheet(name: name, requirement: requirement),
+    ),
   );
   return confirmed ?? false;
 }
@@ -246,6 +249,22 @@ class SwitchCommandPanel extends StatelessWidget {
     }
     // A role that may not switch sees the plain reading only (plan §12.8).
     if (decision is Locked && decision.hidesControl) {
+      // A refusal that comes from the home is explained, and a command sent
+      // before the access changed keeps its outcome.
+      if (decision.primary == LockReason.homeRoleForbids ||
+          decision.primary == LockReason.homeUnconfirmed) {
+        return Padding(
+          padding: EdgeInsets.fromLTRB(tokens.gap, 0, tokens.gap, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _LockLine(lockReasonText(l10n, decision.primary)),
+              ?commandedHint,
+              ?_outcome(l10n, now),
+            ],
+          ),
+        );
+      }
       return commandedHint == null
           ? const SizedBox.shrink()
           : Padding(

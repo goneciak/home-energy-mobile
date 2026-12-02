@@ -81,6 +81,9 @@ abstract class _$CoreVersionChanges extends $Notifier<int> {
 ///
 /// Until the probes finish, and for a probe that ended without a verdict,
 /// every feature stays visible: only a proven `HTTP_404` hides one.
+///
+/// What the appliance offers depends on the instance role alone, not on home
+/// roles.
 
 @ProviderFor(coreCapabilities)
 final coreCapabilitiesProvider = CoreCapabilitiesProvider._();
@@ -91,6 +94,9 @@ final coreCapabilitiesProvider = CoreCapabilitiesProvider._();
 ///
 /// Until the probes finish, and for a probe that ended without a verdict,
 /// every feature stays visible: only a proven `HTTP_404` hides one.
+///
+/// What the appliance offers depends on the instance role alone, not on home
+/// roles.
 
 final class CoreCapabilitiesProvider
     extends
@@ -106,6 +112,9 @@ final class CoreCapabilitiesProvider
   ///
   /// Until the probes finish, and for a probe that ended without a verdict,
   /// every feature stays visible: only a proven `HTTP_404` hides one.
+  ///
+  /// What the appliance offers depends on the instance role alone, not on home
+  /// roles.
   CoreCapabilitiesProvider._()
     : super(
         from: null,

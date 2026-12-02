@@ -34,6 +34,7 @@ _Automation _$AutomationFromJson(
     ),
     lastError: $checkedConvert('lastError', (v) => v as String?),
     createdById: $checkedConvert('createdById', (v) => v as String?),
+    homeId: $checkedConvert('homeId', (v) => v as String?),
     executions: $checkedConvert(
       'executions',
       (v) =>
@@ -62,6 +63,7 @@ Map<String, dynamic> _$AutomationToJson(_Automation instance) =>
       'lastTriggeredAt': instance.lastTriggeredAt?.toIso8601String(),
       'lastError': instance.lastError,
       'createdById': instance.createdById,
+      'homeId': instance.homeId,
       'executions': instance.executions.map((e) => e.toJson()).toList(),
     };
 

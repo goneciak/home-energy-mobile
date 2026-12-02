@@ -8,7 +8,6 @@ import 'package:gi_home/src/core/theme/gi_tokens.dart';
 import 'package:gi_home/src/core/widgets/hold_to_confirm_button.dart';
 import 'package:gi_home/src/core/widgets/message_banner.dart';
 import 'package:gi_home/src/core/widgets/section_header.dart';
-import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/devices/application/heating_suspension_controller.dart';
 import 'package:gi_home/src/features/devices/domain/confirmation_policy.dart';
 import 'package:gi_home/src/features/devices/domain/freshness_policy.dart';
@@ -19,6 +18,9 @@ import 'package:gi_home/src/features/devices/presentation/device_labels.dart';
 import 'package:gi_home/src/features/devices/presentation/heating_safety_labels.dart';
 import 'package:gi_home/src/features/devices/presentation/widgets/strategy_editor_sheet.dart';
 import 'package:gi_home/src/features/home/domain/heating_readings.dart';
+import 'package:gi_home/src/features/homes/application/permission_providers.dart';
+import 'package:gi_home/src/features/homes/presentation/home_bound.dart';
+import 'package:gi_home/src/features/homes/presentation/view_only_notice.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Heating controls of a heating device on its details screen (plan §12.1,
@@ -47,13 +49,17 @@ class HeatingControlPanel extends ConsumerWidget {
     final l10n = context.l10n;
     final tokens = GiTokens.of(context);
     final device = detail.value;
-    final permission = HeatingPermission.of(
-      ref.watch(currentUserProvider.select((user) => user?.role)),
+    final permission = HeatingPermission.resolve(
+      ref.watch(accessContextProvider),
+      homeId: device.homeId,
     );
     final provider = heatingSuspensionControllerProvider(device.id);
     final command = ref.watch(provider);
     if (!permission.canSuspend && !permission.canEditStrategy) {
-      return const SizedBox.shrink();
+      final denial = permission.denial;
+      return permission.explainsDenial && denial != null
+          ? ViewOnlyNotice(denial: denial)
+          : const SizedBox.shrink();
     }
     final snapshot = DeviceSnapshot(
       device: device,
@@ -160,20 +166,22 @@ Future<bool> showSuspendConfirmation(BuildContext context) async {
   final l10n = context.l10n;
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: Text(l10n.suspendConfirmTitle),
-      content: Text(consequenceText(l10n, Consequence.stopsHeating)),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.actionCancel),
-        ),
-        FilledButton(
-          key: const ValueKey('suspend-confirm'),
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(l10n.suspendConfirmAction),
-        ),
-      ],
+    builder: (context) => HomeBound(
+      child: AlertDialog(
+        title: Text(l10n.suspendConfirmTitle),
+        content: Text(consequenceText(l10n, Consequence.stopsHeating)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.actionCancel),
+          ),
+          FilledButton(
+            key: const ValueKey('suspend-confirm'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.suspendConfirmAction),
+          ),
+        ],
+      ),
     ),
   );
   return confirmed ?? false;
@@ -190,7 +198,9 @@ Future<bool> showResumeSheet(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    builder: (context) => ResumeSheet(detail: detail, now: now),
+    builder: (context) => HomeBound(
+      child: ResumeSheet(detail: detail, now: now),
+    ),
   );
   return confirmed ?? false;
 }

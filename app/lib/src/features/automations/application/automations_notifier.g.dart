@@ -8,23 +8,75 @@ part of 'automations_notifier.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Whether the signed-in role may use the automation endpoints (OWNER and
-/// ADMIN). Nothing in this feature calls GI Core without it, so USER and
-/// SERVICE never cause a 403.
+/// Why the automations are not shown, or `null` when they are: OWNER and
+/// ADMIN, with access to the active home on a GI Core with homes. Nothing in
+/// this feature calls GI Core without it.
+
+@ProviderFor(automationsDenial)
+final automationsDenialProvider = AutomationsDenialProvider._();
+
+/// Why the automations are not shown, or `null` when they are: OWNER and
+/// ADMIN, with access to the active home on a GI Core with homes. Nothing in
+/// this feature calls GI Core without it.
+
+final class AutomationsDenialProvider
+    extends
+        $FunctionalProvider<
+          PermissionDenial?,
+          PermissionDenial?,
+          PermissionDenial?
+        >
+    with $Provider<PermissionDenial?> {
+  /// Why the automations are not shown, or `null` when they are: OWNER and
+  /// ADMIN, with access to the active home on a GI Core with homes. Nothing in
+  /// this feature calls GI Core without it.
+  AutomationsDenialProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'automationsDenialProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$automationsDenialHash();
+
+  @$internal
+  @override
+  $ProviderElement<PermissionDenial?> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  PermissionDenial? create(Ref ref) {
+    return automationsDenial(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PermissionDenial? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PermissionDenial?>(value),
+    );
+  }
+}
+
+String _$automationsDenialHash() => r'1e205d32525a630753d91dabeefccfd50ba1c429';
+
+/// Whether the automations may be read.
 
 @ProviderFor(automationsAllowed)
 final automationsAllowedProvider = AutomationsAllowedProvider._();
 
-/// Whether the signed-in role may use the automation endpoints (OWNER and
-/// ADMIN). Nothing in this feature calls GI Core without it, so USER and
-/// SERVICE never cause a 403.
+/// Whether the automations may be read.
 
 final class AutomationsAllowedProvider
     extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
-  /// Whether the signed-in role may use the automation endpoints (OWNER and
-  /// ADMIN). Nothing in this feature calls GI Core without it, so USER and
-  /// SERVICE never cause a 403.
+  /// Whether the automations may be read.
   AutomationsAllowedProvider._()
     : super(
         from: null,
@@ -59,7 +111,101 @@ final class AutomationsAllowedProvider
 }
 
 String _$automationsAllowedHash() =>
-    r'07f7992641101b48a9375cae0bcefbf5055607c1';
+    r'c0532090a7437548cf0e71b155a9d6935d1236f6';
+
+/// Why the rules of home [homeId] may not be switched or deleted, or `null`.
+
+@ProviderFor(automationManageDenial)
+final automationManageDenialProvider = AutomationManageDenialFamily._();
+
+/// Why the rules of home [homeId] may not be switched or deleted, or `null`.
+
+final class AutomationManageDenialProvider
+    extends
+        $FunctionalProvider<
+          PermissionDenial?,
+          PermissionDenial?,
+          PermissionDenial?
+        >
+    with $Provider<PermissionDenial?> {
+  /// Why the rules of home [homeId] may not be switched or deleted, or `null`.
+  AutomationManageDenialProvider._({
+    required AutomationManageDenialFamily super.from,
+    required String? super.argument,
+  }) : super(
+         retry: null,
+         name: r'automationManageDenialProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$automationManageDenialHash();
+
+  @override
+  String toString() {
+    return r'automationManageDenialProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<PermissionDenial?> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  PermissionDenial? create(Ref ref) {
+    final argument = this.argument as String?;
+    return automationManageDenial(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PermissionDenial? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PermissionDenial?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is AutomationManageDenialProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$automationManageDenialHash() =>
+    r'dd6649ed9e2b777d3b51eb5c986ef595619ec554';
+
+/// Why the rules of home [homeId] may not be switched or deleted, or `null`.
+
+final class AutomationManageDenialFamily extends $Family
+    with $FunctionalFamilyOverride<PermissionDenial?, String?> {
+  AutomationManageDenialFamily._()
+    : super(
+        retry: null,
+        name: r'automationManageDenialProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Why the rules of home [homeId] may not be switched or deleted, or `null`.
+
+  AutomationManageDenialProvider call(String? homeId) =>
+      AutomationManageDenialProvider._(argument: homeId, from: this);
+
+  @override
+  String toString() => r'automationManageDenialProvider';
+}
 
 /// `GET /automations` (OWNER, ADMIN only; empty and silent otherwise).
 /// Every change comes from the server: a row is replaced by the one the
@@ -96,7 +242,7 @@ final class AutomationsNotifierProvider
 }
 
 String _$automationsNotifierHash() =>
-    r'119955049668c49eb1dca072e1840e435235a8d3';
+    r'3a910c33ef0e54ce65b071d67445caeb0e9f49a0';
 
 /// `GET /automations` (OWNER, ADMIN only; empty and silent otherwise).
 /// Every change comes from the server: a row is replaced by the one the
@@ -163,7 +309,7 @@ final class AutomationActionsProvider
   }
 }
 
-String _$automationActionsHash() => r'45c6ad66d1867f93b7da345387a8bb2147b95585';
+String _$automationActionsHash() => r'cb31fb40f34a70f0f1f6c5d127183e316ad2ef5e';
 
 /// The writes of the automations screen: the ids of the rules with a write
 /// in flight (their controls are disabled), and the writes themselves.
@@ -241,4 +387,4 @@ final class AutomationEntityNamesProvider
 }
 
 String _$automationEntityNamesHash() =>
-    r'53b7e51cca61ca65cef0e9220ff914d25113ffb1';
+    r'7e8751b33444962d007f765eb2b02300a4a0c80d';

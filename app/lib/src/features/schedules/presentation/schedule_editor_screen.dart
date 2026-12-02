@@ -9,6 +9,9 @@ import 'package:gi_home/src/core/widgets/message_banner.dart';
 import 'package:gi_home/src/core/widgets/state_views.dart';
 import 'package:gi_home/src/features/devices/domain/strategy_edit.dart';
 import 'package:gi_home/src/features/devices/presentation/device_labels.dart';
+import 'package:gi_home/src/features/homes/application/permission_providers.dart';
+import 'package:gi_home/src/features/homes/presentation/home_bound.dart';
+import 'package:gi_home/src/features/homes/presentation/view_only_notice.dart';
 import 'package:gi_home/src/features/schedules/application/schedule_providers.dart';
 import 'package:gi_home/src/features/schedules/domain/api_weekday.dart';
 import 'package:gi_home/src/features/schedules/domain/schedule_clock.dart';
@@ -48,16 +51,23 @@ class ScheduleEditorScreen extends ConsumerWidget {
     });
     final state = ref.watch(mutation);
     final schedules = ref.watch(schedulesProvider(deviceId));
-    final canEdit = ref.watch(canEditSchedulesProvider);
+    final denial = ref.watch(scheduleEditDenialProvider(deviceId));
+    final explains = ref.watch(accessContextProvider).explainsDenials;
     final clock = ref.watch(scheduleClockProvider);
     final now = ref.watch(clockProvider)();
     final id = scheduleId;
 
     final Widget body;
-    if (!canEdit) {
+    if (denial != null) {
       body = EmptyState(
         icon: Icons.lock_outline,
-        title: l10n.heatingViewOnlyHint,
+        title: explains
+            ? permissionDenialText(
+                l10n,
+                denial,
+                instanceRole: l10n.heatingViewOnlyHint,
+              )
+            : l10n.heatingViewOnlyHint,
       );
     } else if (schedules.hasValue) {
       final list = schedules.requireValue;
@@ -268,22 +278,24 @@ class _ScheduleEditorFormState extends State<ScheduleEditorForm> {
     if (onDelete == null) return;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.scheduleDeleteConfirmTitle),
-        content: Text(
-          l10n.scheduleDeleteConfirmBody(widget.initial?.name ?? ''),
+      builder: (context) => HomeBound(
+        child: AlertDialog(
+          title: Text(l10n.scheduleDeleteConfirmTitle),
+          content: Text(
+            l10n.scheduleDeleteConfirmBody(widget.initial?.name ?? ''),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.actionCancel),
+            ),
+            FilledButton(
+              key: const ValueKey('schedule-delete-confirm'),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.scheduleDeleteConfirm),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.actionCancel),
-          ),
-          FilledButton(
-            key: const ValueKey('schedule-delete-confirm'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.scheduleDeleteConfirm),
-          ),
-        ],
       ),
     );
     if (confirmed ?? false) await onDelete();

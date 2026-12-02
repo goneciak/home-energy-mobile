@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// before `GET /users/me/profile` answers.
 ///
 /// One key holds `{profileId, userId, languageCode}`: the preferences cache
-/// needs a fixed allow-list, and v1 has a single profile. A value stored
+/// needs a fixed allow-list, so only the latest one is kept. A value stored
 /// for another profile or user reads as `null`. It belongs to the user
 /// remembered on the appliance: a logout keeps it, so the login screen
 /// stays in the user's language (plan §13.2); "Zmień użytkownika" and
@@ -69,6 +69,22 @@ final class SessionLocaleStore {
     } on Object {
       // The next cold start shows the phone language first.
     }
+  }
+
+  /// [clear], unless the stored language belongs to another instance than
+  /// [profileId].
+  Future<void> clearFor(String profileId) async {
+    try {
+      final raw = _prefs.getString(key);
+      if (raw == null) return;
+      if (jsonDecode(raw) case {'profileId': final String stored}
+          when stored != profileId) {
+        return;
+      }
+    } on Object {
+      // Unreadable: removed below.
+    }
+    await clear();
   }
 
   Future<void> clear() async {

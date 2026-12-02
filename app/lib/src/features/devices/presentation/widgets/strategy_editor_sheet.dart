@@ -12,6 +12,7 @@ import 'package:gi_home/src/features/devices/domain/strategy_edit.dart';
 import 'package:gi_home/src/features/devices/presentation/device_labels.dart';
 import 'package:gi_home/src/features/devices/presentation/heating_safety_labels.dart';
 import 'package:gi_home/src/features/devices/presentation/widgets/heating_control_panel.dart';
+import 'package:gi_home/src/features/homes/presentation/home_bound.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens the control strategy editor for [detail]'s device.
@@ -22,7 +23,7 @@ Future<void> showStrategyEditor(
   context: context,
   showDragHandle: true,
   isScrollControlled: true,
-  builder: (context) => StrategyEditorSheet(detail: detail),
+  builder: (context) => HomeBound(child: StrategyEditorSheet(detail: detail)),
 );
 
 /// Edits the BASE control strategy (plan §12.5, M2 item 4): target,
@@ -125,30 +126,32 @@ class _StrategyEditorSheetState extends ConsumerState<StrategyEditorSheet> {
     final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.strategyConfirmTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final consequence in requirement.consequences)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(consequenceText(l10n, consequence)),
-              ),
+      builder: (context) => HomeBound(
+        child: AlertDialog(
+          title: Text(l10n.strategyConfirmTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final consequence in requirement.consequences)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(consequenceText(l10n, consequence)),
+                ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.actionCancel),
+            ),
+            FilledButton(
+              key: const ValueKey('strategy-confirm'),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.strategyConfirmSave),
+            ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.actionCancel),
-          ),
-          FilledButton(
-            key: const ValueKey('strategy-confirm'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.strategyConfirmSave),
-          ),
-        ],
       ),
     );
     return confirmed ?? false;

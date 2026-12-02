@@ -1,0 +1,27 @@
+[
+  {
+    "id": "cmx3jtftb00cr01otbgyr1pex",
+    "homeId": "00000000-0000-4000-8000-000000000001",
+    "name": "Fixture",
+    "enabled": false,
+    "trigger": {
+      "type": "entity_value_changed",
+      "roleCode": "nonexistent_contract_role"
+    },
+    "conditions": [],
+    "actions": [
+      {
+        "type": "set_switch",
+        "state": false,
+        "roleCode": "nonexistent_contract_role"
+      }
+    ],
+    "cooldownSeconds": 0,
+    "lastTriggeredAt": null,
+    "lastError": null,
+    "createdById": "cmx3jkf8z000501otff9q1or4",
+    "createdAt": "2026-11-30T17:35:11.951Z",
+    "updatedAt": "2026-11-30T17:35:11.951Z",
+    "executions": []
+  }
+]

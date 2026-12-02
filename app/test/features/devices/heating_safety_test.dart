@@ -9,6 +9,7 @@ import 'package:gi_home/src/features/devices/domain/safety_policy.dart';
 import 'package:gi_home/src/features/devices/presentation/heating_safety_labels.dart';
 
 import '../../support/fixtures.dart';
+import '../../support/home_access.dart';
 
 const _heatingRelay = 'heating-relay';
 const _pumpRelay = 'pump-relay';
@@ -77,8 +78,8 @@ DeviceSnapshot _data(
   currentState: currentState,
 );
 
-final _owner = HeatingPermission.of(UserRole.owner);
-final _user = HeatingPermission.of(UserRole.user);
+final HeatingPermission _owner = heatingPermission(UserRole.owner);
+final HeatingPermission _user = heatingPermission(UserRole.user);
 
 SafetyDecision _switch(
   DeviceSnapshot data, {
@@ -104,7 +105,7 @@ void main() {
       (null, false),
     ]) {
       test('$role ${control ? 'controls' : 'is view-only'}', () {
-        final permission = HeatingPermission.of(role);
+        final permission = heatingPermission(role);
         expect(permission.canSwitch, control);
         expect(permission.canSuspend, control);
         expect(permission.canEditStrategy, control);
@@ -152,7 +153,7 @@ void main() {
       for (final role in [UserRole.user, UserRole.service]) {
         final decision = _switch(
           _data(_device()),
-          permission: HeatingPermission.of(role),
+          permission: heatingPermission(role),
         );
         expect(decision, Locked(const [LockReason.notOwnerAdmin]));
         expect((decision as Locked).hidesControl, isTrue);

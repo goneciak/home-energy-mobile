@@ -5,8 +5,11 @@ import 'package:gi_core_api/gi_core_api.dart';
 
 /// [TokenVault] backed by the Keychain / Android Keystore through
 /// `flutter_secure_storage`, one pair of entries per appliance profile (plan
-/// §7.1): the refresh cookie under `p/<profileId>/rt` and the access token
+/// §7.1): the refresh token under `p/<profileId>/rt` and the access token
 /// with its wall-clock expiry under `p/<profileId>/at` (D3).
+///
+/// An entry written before mobile session mode (a cookie record) decodes as
+/// one, so an upgraded install stays signed in (ADR 0020).
 class SecureTokenVault implements TokenVault {
   new({required this._storage, required String profileId})
     : key = keyFor(profileId),
@@ -14,7 +17,7 @@ class SecureTokenVault implements TokenVault {
 
   final FlutterSecureStorage _storage;
 
-  /// Storage key of the refresh cookie.
+  /// Storage key of the refresh token.
   final String key;
 
   /// Storage key of the access token.
@@ -39,7 +42,7 @@ class SecureTokenVault implements TokenVault {
     if (raw == null) return const VaultAbsent();
     try {
       return VaultPresent(
-        RefreshCookie.fromJson(jsonDecode(raw) as Map<String, dynamic>),
+        RefreshCredential.fromJson(jsonDecode(raw) as Map<String, dynamic>),
       );
     } on Object {
       try {
@@ -52,11 +55,12 @@ class SecureTokenVault implements TokenVault {
   }
 
   @override
-  Future<void> write(RefreshCookie cookie) async {
-    await _storage.write(key: key, value: jsonEncode(cookie.toJson()));
+  Future<void> write(RefreshCredential credential) async {
+    await _storage.write(key: key, value: jsonEncode(credential.toJson()));
   }
 
-  /// Removes the cookie first: without it the access token is never used.
+  /// Removes the refresh token first: without it the access token is never
+  /// used.
   @override
   Future<void> clear() async {
     await _storage.delete(key: key);

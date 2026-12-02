@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:gi_core_api/src/catalog/endpoint.dart';
 import 'package:gi_core_api/src/failures/api_error_envelope.dart';
 import 'package:gi_core_api/src/failures/api_failure.dart';
+import 'package:gi_core_api/src/failures/error_codes.dart';
 import 'package:gi_core_api/src/failures/failure_mapping.dart';
 import 'package:gi_core_api/src/http/client_info.dart';
 import 'package:gi_core_api/src/http/response_decoding.dart';
@@ -96,8 +97,13 @@ final class HeadersInterceptor extends Interceptor {
   }
 }
 
-/// Attaches the Bearer token to non-public endpoints and replays a request
-/// once after a 401 and a single refresh (plan §6.5, §7.5).
+/// Attaches the Bearer token to non-public endpoints and, after a 401,
+/// refreshes the session once (plan §6.5, §7.5).
+///
+/// Only a GET is then sent again. A `POST`, `PUT`, `PATCH` or `DELETE` is
+/// never repeated: it fails with
+/// [GiErrorCodes.sessionRenewedActionNotRepeated], and the user decides
+/// whether to do it again (ADR 0020).
 final class AuthInterceptor extends Interceptor {
   new(this._tokens);
 
@@ -177,14 +183,31 @@ final class AuthInterceptor extends Interceptor {
       handler.next(err.copyWith(error: failure));
       return;
     }
-    // A write rejected by AuthGuard never reached its handler, so replaying
-    // it once is safe.
+    if (options.method.toUpperCase() != 'GET') {
+      handler.next(_notRepeated(err, code));
+      return;
+    }
     options.extra[_replayedKey] = true;
     try {
       handler.resolve(await _dio.fetch<Object?>(options));
     } on DioException catch (replayError) {
       handler.next(replayError);
     }
+  }
+
+  /// The failure of a write whose access token was refused. A 401 with any
+  /// other code says something else and is reported as it is.
+  static DioException _notRepeated(DioException err, String? code) {
+    if (code != 'AUTH_UNAUTHORIZED' &&
+        !(code?.startsWith('AUTH_ACCESS_TOKEN_') ?? false)) {
+      return err;
+    }
+    return err.copyWith(
+      error: ApiFailure.unauthorized(
+        code: GiErrorCodes.sessionRenewedActionNotRepeated,
+        envelope: ApiErrorEnvelope.tryParse(err.response?.data),
+      ),
+    );
   }
 }
 

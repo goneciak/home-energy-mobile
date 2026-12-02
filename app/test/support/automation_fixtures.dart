@@ -6,8 +6,11 @@ import 'package:gi_home/src/core/platform/platform_providers.dart';
 import 'package:gi_home/src/features/appliance/application/core_client_providers.dart';
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 
+import 'package:gi_home/src/features/homes/domain/home_context.dart';
+
 import 'fake_core_adapter.dart';
 import 'golden.dart';
+import 'home_access.dart';
 
 CurrentUser automationTestUser(UserRole role) => CurrentUser(
   id: 'u1',
@@ -145,11 +148,21 @@ final class AutomationsCore {
       retryBackoff: (_) => Duration.zero,
     );
     await client.login(email: 'a@gihome.test', password: 'Secret123');
+    // A client takes a homeId only once its GI Core is proven to have homes;
+    // what the app does with them is set by the overrides.
+    adapter.routes['GET /api/v1/homes'] = (_) => jsonReply(<Object?>[]);
+    await client.homes();
     adapter.requests.clear();
     return client;
   }
 
-  List<Override> overrides(GiCoreClient client, UserRole role) => [
+  /// A GI Core without homes, unless [homes] says otherwise.
+  List<Override> overrides(
+    GiCoreClient client,
+    UserRole role, {
+    HomeContext homes = const HomeContext.unsupported(),
+  }) => [
+    homesOverride(homes),
     giCoreClientProvider.overrideWithValue(client),
     currentUserProvider.overrideWithValue(automationTestUser(role)),
     clockProvider.overrideWithValue(() => goldenNow),

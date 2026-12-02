@@ -18,6 +18,16 @@ final class FreshnessPolicy {
     interval: PollingBudget.deviceDetail,
   );
 
+  /// `GET /devices/:id/boiler/config` while the GI Boiler screen is open.
+  static const boilerConfig = FreshnessPolicy(
+    interval: PollingBudget.boilerConfig,
+  );
+
+  /// `GET /devices/:id/events` while the events screen is open.
+  static const deviceEvents = FreshnessPolicy(
+    interval: PollingBudget.deviceEvents,
+  );
+
   /// `GET /devices/:id` on the details screen once the user has not touched
   /// or scrolled it for [deviceDetailIdleAfter].
   static const deviceDetailIdle = FreshnessPolicy(

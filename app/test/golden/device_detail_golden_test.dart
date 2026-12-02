@@ -15,6 +15,7 @@ import '../support/environment_fixtures.dart';
 import '../support/fake_device_source.dart';
 import '../support/fixtures.dart';
 import '../support/golden.dart';
+import '../support/home_access.dart';
 import 'golden_devices.dart';
 
 /// Read-only device details (plan §17.1): normal, heating suspended,
@@ -61,6 +62,7 @@ void main() {
       deviceReadSourceProvider.overrideWithValue(source),
       environmentSourceProvider.overrideWithValue(FakeEnvironmentSource()),
       currentUserProvider.overrideWithValue(null),
+      homesOverride(),
       appForegroundProvider.overrideWithValue(AppForeground()),
       clockProvider.overrideWithValue(() => clock),
     ],

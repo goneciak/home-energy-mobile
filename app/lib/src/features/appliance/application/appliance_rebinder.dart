@@ -48,7 +48,9 @@ final class ApplianceRebinder {
           current.initializedAt != profile.initializedAt) {
         return false;
       }
-      await _ref.read(applianceProfileProvider.notifier).rebind(moved.host);
+      await _ref
+          .read(applianceProfileProvider.notifier)
+          .rebind(moved.host, profileId: profile.profileId);
       // A new address starts with a clean slate.
       _ref.read(applianceReachabilityProvider).reset();
       return true;

@@ -109,6 +109,14 @@ docker compose -p gi-mobile-contract-a -f contract/compose.contract.yml down -v
 
 - Folder backendu: `GI_BACKEND_DIR` (domyślnie `../home-energy-poc` obok tego
   repo); przypięty ref jest w [`contract/backend.lock`](../contract/backend.lock).
+  Wskazując inny checkout, uruchamiasz stos nowszego GI Core; backend jest
+  tylko kontekstem budowania i nie jest modyfikowany. Każda generacja wymaga
+  osobnego przebiegu (osobny `-RunId`).
+- `-MultiHome` (`--multi-home`, razem z `-Seed`) zakłada drugi dom, członkostwa
+  i konto bez domu; działa tylko na GI Core z domami. Bez tej flagi testy
+  wymagające kilku domów są pomijane.
+- Stosy kontraktowe nie wywołują usług publicznych: adresy dostawców pogody i
+  geokodowania w `contract/contract.env` wskazują zamknięty port lokalny.
 - Środowisko Core jest w [`contract/contract.env`](../contract/contract.env): same
   wartości testowe, Swagger włączony (`/docs`, `/docs-json`), bez `HTTP_PROXY`.
 - `fake-esphome` jest osiągalny dla Core pod `fake-esphome:80` (DNS Dockera,
@@ -125,6 +133,7 @@ dart run tools/seed_core.dart --init                 # z katalogu głównego rep
 dart run tools/seed_core.dart --base-url http://localhost:3000 --init --allow-initialized
 dart run tools/seed_core.dart --base-url <GI_CORE_URL> --init --yes   # stos kontraktowy (CI)
 dart run tools/seed_core.dart --base-url <GI_CORE_URL> --fixtures --allow-initialized
+dart run tools/seed_core.dart --base-url <GI_CORE_URL> --fixtures --fixtures-ref <ref> --allow-initialized
 dart run tools/seed_core.dart --help
 ```
 
@@ -134,7 +143,7 @@ Kroki (plan §17.3), każdy idempotentny:
    Pierwszy wywołujący zostaje właścicielem, więc seeder najpierw pyta y/N
    (`--yes` pomija pytanie).
 2. Logowanie właściciela z `tools/backend/dev.env`.
-3. `POST /users`: konta ADMIN i USER z
+3. `POST /users`: konta testowe (m.in. ADMIN i USER) z
    [`tools/seed_accounts.example.json`](../tools/seed_accounts.example.json)
    (albo z `tools/seed_accounts.json`, gitignored, jeśli istnieje).
 4. Pokoje „Salon” i „Kotłownia” oraz trzy urządzenia demo (po nazwach).
@@ -164,6 +173,9 @@ Kroki (plan §17.3), każdy idempotentny:
   `<case>.set-cookie.txt`). Istniejących plików nie nadpisuje (testy zależą od
   ich wartości), chyba że dodasz `--overwrite-fixtures`. Refresh, zmianę hasła
   i wylogowanie nagrywa na koncie USER, nie właściciela.
+- `--fixtures-ref <ref>` zapisuje nagrania do `fixtures/core/<ref>/`, dla GI
+  Core innego niż przypięty. Przed commitem sprawdź, że zawierają wyłącznie
+  dane testowe.
 - GI Core pozwala na 5 logowań na minutę z jednego IP. Seeder loguje się raz
   (z `--fixtures` do czterech razy, jeśli brakuje nagrań).
 
@@ -264,6 +276,27 @@ W aplikacji (flavor dev) wpisz `10.0.2.2:3100` na emulatorze Androida,
 procesie aplikacji, `app/lib/src/core/dev/mock_core_adapter.dart`):
 `mock_core` przechodzi przez prawdziwy HTTP, drabinę połączenia i
 `AuthSessionManager`. Nie służy do testów aplikacji i nigdy do wydań.
+
+### Tryby `legacy` i `current`, domy
+
+`--mode current` (domyślny) udaje Core z domami i sesją mobilną: z
+`X-GI-Client: mobile` token odświeżania jest w treści odpowiedzi, `GET /homes`
+zwraca domy konta, a listy i uprawnienia zależą od roli instancji i roli w
+domu. `--mode legacy` udaje starszy Core (tylko ciasteczko, `GET /homes` daje
+404, `homeId` jest odrzucane). `--two-homes` dodaje drugi dom z jednym
+urządzeniem i pokojem, `--appliance-name` pozwala odróżnić dwa mocki jako dwa
+urządzenia, a `--test-hooks` włącza `POST /__test/mode`, `/__test/membership`
+i `/__test/revoke-sessions` dla testów integracyjnych.
+
+Przepływy dla obu trybów (połączenie, logowanie, aktualizacja Core pod zapisaną
+sesją, wybór i zmiana domu, odebranie dostępu, kilka instancji) działają bez
+urządzenia w `app/test/app/mock_core_flow_test.dart`. Te same kroki na
+emulatorze lub telefonie uruchamia `app/integration_test/homes_flow_test.dart`
+(polecenia w komentarzu na początku pliku).
+
+Stos kontraktowy nowszego Core z drugim domem:
+`dev-up.ps1 -Contract -RunId <id> -Seed -MultiHome` (`dev-up.sh --multi-home`),
+z `GI_BACKEND_DIR` wskazującym ten backend.
 
 ## `tools/import_web_messages.dart`: jednorazowy import słownictwa (plan §13.1)
 
@@ -793,7 +826,7 @@ dart run tools/check_coverage.dart          # -v: wszystkie pliki
 ```
 
 Progi: ≥ 90% linii w `packages/gi_core_api/lib` i w `app/lib/**/domain/**`, 100% linii i
-gałęzi w `transport_policy.dart` (oraz w `SafetyPolicy`/`ConfirmationPolicy`, gdy
+gałęzi w `transport_policy.dart` i `permission_resolver.dart` (oraz w `SafetyPolicy`/`ConfirmationPolicy`, gdy
 powstaną). `*.g.dart` i `*.freezed.dart` są pominięte. Gałęzie liczą się tam, gdzie lcov
 ma dane `BRDA` (`--branch-coverage`); bez nich zostaje próg linii. Pliki, których nie ma
 w raporcie (żaden test ich nie ładuje albo nie mają wykonywalnych linii), są wypisywane

@@ -15,7 +15,6 @@ import 'package:gi_home/src/features/appliance/application/core_client_providers
 import 'package:gi_home/src/features/appliance/data/host_resolver.dart';
 import 'package:gi_home/src/features/appliance/domain/appliance_profile.dart';
 import 'package:gi_home/src/features/appliance/presentation/connect_screen.dart';
-import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/diagnostics/application/diagnostics_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -366,16 +365,12 @@ void main() {
       expect(find.text('10.0.2.2:3000 · Obecne urządzenie'), findsOneWidget);
     });
 
-    testWidgets('another appliance replaces the profile only after the '
-        'replacement confirmation, which wipes the old session', (
-      tester,
-    ) async {
+    testWidgets('another appliance is added and put in use; the saved one '
+        'and its session stay', (tester) async {
       setupByHost['gi-home-2.local'] = boilerRoomSetup;
       await vault.write(
-        RefreshCookie(
-          name: 'gi_refresh_token',
+        RefreshCredential(
           value: '11111111-1111-4111-8111-111111111111.${'B' * 43}',
-          path: '/api/v1/auth/refresh',
           obtainedAt: DateTime.utc(2026, 11, 17),
           absoluteExpiry: DateTime.utc(2099),
         ),
@@ -385,48 +380,27 @@ void main() {
         profile: testProfile,
         resolver: const StaticHostResolver({'gi-home-2.local'}),
       );
-      // The stored session is restored, as on the restore screen.
-      final session = container.listen(authSessionProvider, (_, _) {});
-      addTearDown(session.close);
-      await tester.pumpAndSettle();
-      expect(session.read().value, isA<AuthAuthenticated>());
 
       await tester.tap(candidate('http://gi-home-2.local'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tak, połącz'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Zmienić urządzenie?'), findsOneWidget);
-      expect(
-        find.text(
-          'Spowoduje wylogowanie i usunięcie danych GI Home „GI Home Dev” '
-          'z tego telefonu.',
-        ),
-        findsOneWidget,
-      );
-
-      // Cancelling keeps everything.
-      await tester.tap(find.text('Anuluj'));
-      await tester.pumpAndSettle();
-      expect(
-        container.read(applianceProfileProvider)?.profileId,
-        testProfile.profileId,
-      );
-      expect(await vault.read(), isA<VaultPresent>());
-
-      await tester.tap(find.text('Tak, połącz'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Zmień urządzenie'));
-      await tester.pumpAndSettle();
-
+      expect(find.byType(AlertDialog), findsNothing);
       final profile = container.read(applianceProfileProvider)!;
       expect(profile.profileId, isNot(testProfile.profileId));
       expect(profile.baseUrl, 'http://gi-home-2.local');
       expect(profile.label, 'Kotłownia');
       expect(profile.lastUserEmail, isNull);
-      expect(core.requestedRoutes, contains('POST /api/v1/auth/logout'));
-      expect(await vault.read(), isA<VaultAbsent>());
-      expect(await vault.readAccessToken(), isNull);
+      expect(
+        container
+            .read(savedInstancesProvider)
+            .instances
+            .map((i) => i.profileId),
+        [testProfile.profileId, profile.profileId],
+      );
+      expect(core.requestedRoutes, isNot(contains('POST /api/v1/auth/logout')));
+      expect(await vault.read(), isA<VaultPresent>());
     });
 
     testWidgets('the saved appliance on a new address keeps its profile', (
@@ -448,7 +422,7 @@ void main() {
 
   group('cleartext notice (plan §9.4)', () {
     testWidgets('shows on the first confirmation of a profile only, and '
-        'again for a replacing profile', (tester) async {
+        'again for another appliance', (tester) async {
       setupByHost['192.168.1.30'] = boilerRoomSetup;
       await pumpConnect(tester);
 
@@ -470,15 +444,13 @@ void main() {
       await tester.tap(find.text('Tak, połącz'));
       await tester.pumpAndSettle();
 
-      // Another appliance replaces the profile: the notice is due again.
+      // Another appliance is added: the notice is due again.
       await tester.tap(find.text('Nie, wpisz inny adres'));
       await tester.pumpAndSettle();
       await probe(tester, '192.168.1.30');
       expect(find.text('Kotłownia · 192.168.1.30'), findsOneWidget);
       expect(cleartextNotice, findsOneWidget);
       await tester.tap(find.text('Tak, połącz'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Zmień urządzenie'));
       await tester.pumpAndSettle();
 
       final replaced = container.read(applianceProfileProvider)!;

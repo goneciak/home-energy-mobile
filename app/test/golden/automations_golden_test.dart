@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/core/platform/platform_providers.dart';
+import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/automations/application/automations_notifier.dart';
 import 'package:gi_home/src/features/automations/presentation/automations_screen.dart';
 import 'package:gi_home/src/features/devices/domain/confirmation_policy.dart';
@@ -12,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/automation_fixtures.dart';
 import '../support/golden.dart';
+import '../support/home_access.dart';
 
 class _FakeAutomations extends AutomationsNotifier {
   new({this.rules = const [], this.fail = false});
@@ -74,7 +76,8 @@ void main() {
   ];
 
   List<Override> overrides(_FakeAutomations notifier) => [
-    automationsAllowedProvider.overrideWithValue(true),
+    homesOverride(),
+    currentUserProvider.overrideWithValue(automationTestUser(UserRole.owner)),
     automationsProvider.overrideWith(() => notifier),
     automationEntityNamesProvider.overrideWith(
       (ref) async => {

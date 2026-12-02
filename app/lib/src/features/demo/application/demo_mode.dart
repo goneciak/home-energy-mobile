@@ -39,7 +39,7 @@ final class DemoSession {
   /// Held in memory in place of the saved profile.
   final ApplianceProfile profile;
 
-  /// The demo session's refresh cookie, in memory only.
+  /// The demo session's refresh token, in memory only.
   final TokenVault vault;
 }
 
@@ -89,10 +89,9 @@ class DemoMode extends _$DemoMode {
       ),
       // A stored session, so the app restores it like a returning user.
       vault: InMemoryTokenVault(
-        RefreshCookie(
-          name: 'gi_refresh_token',
-          value: '00000000-0000-4000-8000-000000000000.${'D' * 43}',
-          path: '/api/v1/auth/refresh',
+        RefreshCredential(
+          value: DemoCore.initialRefreshToken,
+          transport: RefreshTransport.body,
           obtainedAt: now,
           absoluteExpiry: now.add(const Duration(days: 30)),
         ),

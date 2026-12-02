@@ -13,6 +13,7 @@ import 'package:gi_home/src/features/devices/presentation/widgets/switch_command
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_device_source.dart';
+import '../../support/home_access.dart';
 import '../../support/switch_fixtures.dart';
 import '../../support/test_app.dart';
 
@@ -54,6 +55,7 @@ void main() {
               role: role,
             ),
           ),
+          homesOverride(),
           appForegroundProvider.overrideWithValue(AppForeground()),
           clockProvider.overrideWithValue(() => clock),
         ],

@@ -32,13 +32,16 @@ ADR [0009](decisions/0009-switch-confirmation-semantics.md).
 
 ## Role
 
+Tabela opisuje role w urządzeniu (instancji). Na GI Core z domami liczy się
+dodatkowo rola w domu: patrz [Domy](#domy).
+
 | Rola | Podgląd | Przełączniki, wstrzymanie, nastawa |
 |---|---|---|
 | OWNER, ADMIN | tak | tak |
 | USER, SERVICE | tak | nie: kontrolki ukryte, podpowiedź „Zmiany ogrzewania może wprowadzić właściciel.”; serwer i tak zwraca `HTTP_403` |
 
-Uprawnienia wynikają z katalogu endpointów (`Endpoint.roles`), nie z kodu UI
-(`HeatingPermission.of`). Konta testowe ADMIN, USER i SERVICE zakłada
+Role instancji wynikają z katalogu endpointów (`Endpoint.roles`), a z rolą w
+domu łączy je `PermissionResolver` (`HeatingPermission.resolve`). Konta testowe ADMIN, USER i SERVICE zakłada
 seeder (`tools/seed_accounts.example.json`).
 
 ## Testy kontraktowe sterowania
@@ -108,7 +111,7 @@ cd ..\..; .\tools\dev-up.ps1 -Contract -RunId m3 -Down
 
 Stos kontraktowy nie ma lokalizacji domu ani PV, więc pogoda (503), słońce i
 prognoza PV (400) są testowane tylko ścieżką błędu; kształty 200 pochodzą z
-fixture'ów `*_handwritten`. Reset hasła ma limit 5 na 15 minut.
+fixture'ów opisanych w `docs/backend-contract.md`.
 
 ## Benchmark historii 7 d
 
@@ -240,3 +243,166 @@ $env:GI_CORE_URL='<z dev-up>'; $env:FAKE_ESPHOME_URL='<z dev-up>'
 dart test -t contract -j 1 test/contract/management_contract_test.dart
 cd ..\..; .\tools\dev-up.ps1 -Contract -RunId m5 -Down
 ```
+
+# Domy, sesja i kilka urządzeń
+
+## Domy
+
+Dotyczy nowszego GI Core; na starszym aplikacja nie pokazuje niczego z tej
+sekcji. Decyzje: ADR [0022](decisions/0022-home-context-permissions.md) i
+[0023](decisions/0023-data-scoping.md).
+
+- **Wybór domu** jest pamiętany per urządzenie i konto. Przy jednym domu
+  aplikacja nie pyta; przełącznik pojawia się przy kilku. Aktywny dom z rolą
+  widać na ekranie głównym i w ustawieniach.
+- **Brak dostępu:** konto bez żadnego domu widzi ekran z informacją, że dostęp
+  nadaje właściciel, i przyciskiem odświeżenia.
+- **Role:** potrzebne są jednocześnie rola w urządzeniu i rola w domu.
+  Właściciel domu może wszystko, na co pozwala rola w urządzeniu; domownik
+  steruje przełącznikami i harmonogramami, ale nie zmienia wstrzymania, nastawy,
+  pomieszczeń ani automatyzacji; „tylko podgląd” i dostęp serwisowy niczego nie
+  zmieniają.
+- **Zmiana domu** czyści widoki poprzedniego domu i zamyka jego ekrany. Jest
+  zablokowana, dopóki polecenie czeka na wynik.
+- **Odebranie dostępu** w trakcie pracy aplikacja wykrywa po odmowie serwera, po
+  powrocie na pierwszy plan lub po odświeżeniu.
+
+## Sesja
+
+Aplikacja prosi o tryb mobilny (token refresh w treści odpowiedzi) i działa
+też z ciasteczkiem starszego GI Core; aktualizacja nie wylogowuje (ADR
+[0020](decisions/0020-mobile-session-mode.md)). Po odświeżeniu tokenu
+ponawiane są tylko odczyty. Zapis, który trafił na wygasły token, kończy się
+prośbą o powtórzenie czynności.
+
+## Kilka urządzeń GI Home
+
+**Ustawienia → Moje GI Home**: dodawanie, przełączanie, własna nazwa i
+usuwanie urządzeń w sieci lokalnej. Każde ma osobną sesję i dane (ADR
+[0021](decisions/0021-saved-instances.md)).
+
+# GI Boiler: podgląd w trybie obserwacji
+
+Ekran „GI Boiler” pokazuje kocioł pracujący w trybie obserwacji (SHADOW),
+w którym dotychczasowy sterownik nadal steruje kotłem, a GI Boiler jedynie
+oblicza i raportuje swoje decyzje. Ekran jest **wyłącznie do odczytu**: nie ma
+na nim żadnego przełącznika, pola ani przycisku wysyłającego dane, niezależnie
+od roli użytkownika. Otwiera się z szczegółów urządzenia (wiersz „GI Boiler:
+podgląd instalacji”, widoczny dla urządzeń rozpoznanych po nazwach encji).
+
+## Zawartość
+
+- tytuł z plakietką „Tryb obserwacji” i stały, niezamykalny baner „Tryb
+  obserwacji — kotłem steruje dotychczasowy sterownik”;
+- trzy kafle: temperatura w domu z nastawą potwierdzoną przez urządzenie,
+  temperatura zewnętrzna i prognoza (lub „--”);
+- uproszczony schemat instalacji (zasobnik paliwa, podajnik, kocioł z płomieniem,
+  dmuchawa, zbiornik CWU, zawór 4-drogowy, pompa CO, powrót). Elementy
+  obliczane przez sterownik są rysowane linią przerywaną i opisane „hipotet.”;
+- lista „Pomiary” z wartością, pochodzeniem (pomiar, symulacja, obliczone)
+  i wiekiem odczytu („12 s temu”);
+- sekcja „Obliczone przez sterownik (hipotetyczne)”: stan regulatora, nastawa,
+  zapotrzebowanie mocy i polecenia dla podajnika, dmuchawy, pomp i zaworu;
+- alarmy odczytane z maski bitowej, diagnostyka i uwaga, że wartości
+  hipotetyczne nie opisują rzeczywistych wyjść.
+
+## Zasady
+
+- Wartość starsza niż 2 minuty (według `lastSeenAt` encji) lub brakująca jest
+  pokazywana jako „--” z napisem „brak aktualnych danych”, nigdy jako zero.
+- Szacunki (np. ilość paliwa) mają dopisek „szac.”.
+- Wartości obliczane nie są przedstawiane jako stan rzeczywistych wyjść; ekran
+  nie pokazuje stanu wyjść w ogóle.
+- Tryb urządzenia jest sprawdzany osobno. Gdy nie jest potwierdzony jako
+  SHADOW, albo urządzenie zgłasza uzbrojone wyjścia, ekran pokazuje
+  ostrzeżenie i nadal niczego nie pozwala zmienić.
+- Odczyt obejmuje encje urządzenia (odświeżane co 5 s) oraz konfigurację
+  urządzenia (co 30 s). Starszy GI Core bez tej trasy pokazuje same odczyty.
+- Ekran działa w trybie demo (urządzenie „GI Boiler (obserwacja)”) oraz wobec
+  `tools/mock_core --shadow-boiler`.
+- Dostępność: tekst do 200%, schemat jest czytany jako jedno zdanie, a wartości
+  i pochodzenie nie są oznaczane samym kolorem.
+
+Zapis nastaw z aplikacji nie jest zaimplementowany.
+
+# Zdarzenia urządzenia
+
+Ekran „Zdarzenia” pokazuje dziennik, który zgłasza urządzenie: od najnowszego
+wpisu, tak jak zwraca go GI Core. Otwiera się z szczegółów urządzenia (wiersz
+„Zdarzenia urządzenia”) i jest wyłącznie do odczytu. Każdy użytkownik, który
+może czytać dane domu urządzenia, widzi go niezależnie od roli w instancji.
+
+## Zawartość
+
+- liczba pokazanych wpisów i informacja o kolejności (od najnowszego);
+- wpis: poziom ważności (słowem i ikoną, nie samym kolorem), moduł, surowy kod
+  zdarzenia, czas odebrania przez GI Core i numer wpisu w dzienniku urządzenia;
+- poziom lub moduł, którego aplikacja nie zna, jest pokazywany tak, jak go
+  przysłano (poziom jako „Nieznany poziom”).
+
+## Zasady
+
+- GI Core zwraca najnowsze N wpisów i nie ma kursora ani sumy. Odpowiedź
+  liczona dokładnie N wpisów może więc pomijać starsze. Aplikacja zaczyna od
+  100, na żądanie prosi o 250, potem o 500 (najwięcej, na ile pozwala GI Core).
+  Przy pełnej stronie ekran mówi, że mogą istnieć starsze zdarzenia; przy
+  maksimum, że starszych nie da się odczytać.
+- Pokazywany jest czas odebrania przez GI Core. Zegar urządzenia nie jest
+  zamieniany na datę, bo zgłoszony czas nie jest czasem zegarowym.
+- Zawartość zdarzenia (ładunek) nie jest interpretowana ani pokazywana.
+- Dziennik jest odczytywany co 60 s, gdy ekran jest widoczny, i po
+  przeciągnięciu w dół. Brak łączności zachowuje wpisy i pokazuje, od kiedy
+  dane pochodzą. Starszy GI Core bez tej trasy dostaje komunikat zamiast listy.
+- Dane są ograniczone do aktywnego domu i instancji: po zmianie domu lista jest
+  czytana od nowa.
+- Dziennika całego domu GI Core nie udostępnia, więc aplikacja go nie pokazuje.
+- Ekran działa w trybie demo (GI Boiler ma ponad stronę wpisów) oraz wobec
+  `tools/mock_core`.
+
+# Dom i członkowie
+
+**Ustawienia → Dom i członkowie** (na GI Core z domami) pokazuje domy
+użytkownika z rolą w każdym, członków bieżącego domu oraz przyjmowanie
+zaproszenia. Ten sam przycisk „Przyjmij zaproszenie” jest na ekranie braku
+dostępu do domu.
+
+## Co można zrobić
+
+| Czynność | Kto |
+|---|---|
+| zobaczyć członków domu | właściciel domu |
+| zmienić rolę członka (właściciel, domownik, tylko podgląd) | właściciel domu |
+| usunąć członka z domu | właściciel domu |
+| opuścić dom | każdy członek (właściciel dopiero, gdy jest drugi) |
+| przyjąć zaproszenie kodem | każdy zalogowany |
+
+Czynności niedostępne dla roli nie są oferowane, a przy członku, który nie może
+zobaczyć listy, ekran wyjaśnia dlaczego. Ukrycie przycisku nie zastępuje
+autoryzacji: każda czynność jest sprawdzana przez GI Core, a odmowa jest
+pokazywana użytkownikowi. Usunięcie członka i opuszczenie domu wymagają
+potwierdzenia, podobnie nadanie roli właściciela.
+
+## Zasady
+
+- Dom musi mieć co najmniej jednego właściciela. Aplikacja nie pozwala opuścić
+  domu jedynemu właścicielowi i tłumaczy, co zrobić najpierw; odmowę serwera
+  też pokazuje.
+- Kod zaproszenia jest wpisywany w polu, które nie podpowiada ani nie uczy się
+  treści. Nie jest zapisywany, logowany ani pokazywany w komunikatach, a pole
+  znika razem z oknem. Zaproszenie działa jednorazowo i tylko dla konta, do
+  którego zostało wysłane.
+- Dane członków (adresy e-mail, imiona) są pokazywane tylko właścicielowi,
+  wyłącznie na ekranie i nie są zapisywane na urządzeniu.
+- Po przyjęciu zaproszenia lub opuszczeniu domu aplikacja odczytuje domy od
+  nowa; zmiana domu jest wstrzymana, gdy czynność czeka na wynik.
+- Dostęp serwisowy (czasowy) nie jest członkostwem, więc nie można go opuścić.
+
+## Czego aplikacja nie robi
+
+Zapraszanie osób, cofanie zaproszeń, lista i odrzucanie otrzymanych zaproszeń,
+dostęp serwisowy, usuwanie domu, zmiana nazwy domu, przenoszenie urządzeń
+między domami i dziennik zmian domu nie są zaimplementowane. Pierwsze cztery
+czekają na ustalenia po stronie GI Core.
+
+Ekran działa w trybie demo (zaproszenie `DEMO-INVITATION` dołącza do trzeciego
+domu) oraz wobec `tools/mock_core`.

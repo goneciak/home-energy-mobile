@@ -55,35 +55,142 @@ final class ScheduleSourceProvider
   }
 }
 
-String _$scheduleSourceHash() => r'b2eb65f8604d1819b02de7a4f32fae6599b9fef7';
+String _$scheduleSourceHash() => r'aa41a5c06615aee015a160d0c2d30ced43c82ed4';
 
-/// Whether the signed-in user may create, change and delete schedules,
-/// from the endpoint catalog (OWNER, ADMIN); USER and SERVICE only read.
+/// Why the schedules of device [deviceId] are read-only, or `null` when the
+/// user may create, change and delete them (OWNER and ADMIN, with control in
+/// the device's home).
+
+@ProviderFor(scheduleEditDenial)
+final scheduleEditDenialProvider = ScheduleEditDenialFamily._();
+
+/// Why the schedules of device [deviceId] are read-only, or `null` when the
+/// user may create, change and delete them (OWNER and ADMIN, with control in
+/// the device's home).
+
+final class ScheduleEditDenialProvider
+    extends
+        $FunctionalProvider<
+          PermissionDenial?,
+          PermissionDenial?,
+          PermissionDenial?
+        >
+    with $Provider<PermissionDenial?> {
+  /// Why the schedules of device [deviceId] are read-only, or `null` when the
+  /// user may create, change and delete them (OWNER and ADMIN, with control in
+  /// the device's home).
+  ScheduleEditDenialProvider._({
+    required ScheduleEditDenialFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'scheduleEditDenialProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$scheduleEditDenialHash();
+
+  @override
+  String toString() {
+    return r'scheduleEditDenialProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<PermissionDenial?> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  PermissionDenial? create(Ref ref) {
+    final argument = this.argument as String;
+    return scheduleEditDenial(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PermissionDenial? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PermissionDenial?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ScheduleEditDenialProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$scheduleEditDenialHash() =>
+    r'f5343e9ddb8678b3ee7768d9029ad40834671b93';
+
+/// Why the schedules of device [deviceId] are read-only, or `null` when the
+/// user may create, change and delete them (OWNER and ADMIN, with control in
+/// the device's home).
+
+final class ScheduleEditDenialFamily extends $Family
+    with $FunctionalFamilyOverride<PermissionDenial?, String> {
+  ScheduleEditDenialFamily._()
+    : super(
+        retry: null,
+        name: r'scheduleEditDenialProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Why the schedules of device [deviceId] are read-only, or `null` when the
+  /// user may create, change and delete them (OWNER and ADMIN, with control in
+  /// the device's home).
+
+  ScheduleEditDenialProvider call(String deviceId) =>
+      ScheduleEditDenialProvider._(argument: deviceId, from: this);
+
+  @override
+  String toString() => r'scheduleEditDenialProvider';
+}
+
+/// Whether the schedules of device [deviceId] may be changed.
 
 @ProviderFor(canEditSchedules)
-final canEditSchedulesProvider = CanEditSchedulesProvider._();
+final canEditSchedulesProvider = CanEditSchedulesFamily._();
 
-/// Whether the signed-in user may create, change and delete schedules,
-/// from the endpoint catalog (OWNER, ADMIN); USER and SERVICE only read.
+/// Whether the schedules of device [deviceId] may be changed.
 
 final class CanEditSchedulesProvider
     extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
-  /// Whether the signed-in user may create, change and delete schedules,
-  /// from the endpoint catalog (OWNER, ADMIN); USER and SERVICE only read.
-  CanEditSchedulesProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'canEditSchedulesProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
+  /// Whether the schedules of device [deviceId] may be changed.
+  CanEditSchedulesProvider._({
+    required CanEditSchedulesFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'canEditSchedulesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
   String debugGetCreateSourceHash() => _$canEditSchedulesHash();
+
+  @override
+  String toString() {
+    return r'canEditSchedulesProvider'
+        ''
+        '($argument)';
+  }
 
   @$internal
   @override
@@ -92,7 +199,8 @@ final class CanEditSchedulesProvider
 
   @override
   bool create(Ref ref) {
-    return canEditSchedules(ref);
+    final argument = this.argument as String;
+    return canEditSchedules(ref, argument);
   }
 
   /// {@macro riverpod.override_with_value}
@@ -102,9 +210,41 @@ final class CanEditSchedulesProvider
       providerOverride: $SyncValueProvider<bool>(value),
     );
   }
+
+  @override
+  bool operator ==(Object other) {
+    return other is CanEditSchedulesProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
 }
 
-String _$canEditSchedulesHash() => r'73c59c019a0e113b6f57088d161c908098e2f285';
+String _$canEditSchedulesHash() => r'e49ec96174d07557cfe273176773f6a482788f66';
+
+/// Whether the schedules of device [deviceId] may be changed.
+
+final class CanEditSchedulesFamily extends $Family
+    with $FunctionalFamilyOverride<bool, String> {
+  CanEditSchedulesFamily._()
+    : super(
+        retry: null,
+        name: r'canEditSchedulesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Whether the schedules of device [deviceId] may be changed.
+
+  CanEditSchedulesProvider call(String deviceId) =>
+      CanEditSchedulesProvider._(argument: deviceId, from: this);
+
+  @override
+  String toString() => r'canEditSchedulesProvider';
+}
 
 /// The clock schedule times are shown and edited in (plan §13.4, D8): the
 /// home zone from `/settings/system` when the role may read it, otherwise
@@ -212,7 +352,7 @@ final class SchedulesProvider
   }
 }
 
-String _$schedulesHash() => r'f24dde7347f1f04a1317cb79a9899bf313ae9337';
+String _$schedulesHash() => r'1f7c00bc4895211d62c4f4b2e866830e79117103';
 
 /// The heating schedules of device [deviceId], oldest first (the order GI
 /// Core applies them in). Loaded when the schedule list opens; reloaded
@@ -336,7 +476,7 @@ final class ScheduleMutationProvider
   }
 }
 
-String _$scheduleMutationHash() => r'a8697b81f4f4b7fdcd3dc3da348b8f8016ccd5be';
+String _$scheduleMutationHash() => r'2a900523370a6d89988b66ef424f4ed3a27230f0';
 
 /// Creates, changes and deletes the schedules of device [deviceId]. Each
 /// save reloads the list and the device, whose effective strategy GI Core

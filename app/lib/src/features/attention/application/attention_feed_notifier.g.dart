@@ -57,7 +57,7 @@ final class AttentionFeedNotifierProvider
 }
 
 String _$attentionFeedNotifierHash() =>
-    r'871a535083be48db02a7ad77aff770db1dce4d43';
+    r'161ba9df7a16bdb8c4880c0e2c21204f8a2a409d';
 
 /// The "Uwaga" list and the badge count (plan §15), from the latest device
 /// list and the signed-in user. It never polls by itself: the list is

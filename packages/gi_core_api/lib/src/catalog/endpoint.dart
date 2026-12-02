@@ -41,6 +41,19 @@ enum Milestone {
   String get label => name.toUpperCase();
 }
 
+/// Where an endpoint takes the optional `homeId` of GI Core versions with
+/// homes.
+enum HomeScope {
+  /// Nowhere: sending it is refused.
+  none,
+
+  /// The `homeId` query parameter.
+  query,
+
+  /// The `homeId` key of the JSON body.
+  body,
+}
+
 /// One GI Core operation. The catalog drives role gating, timeouts and the
 /// retry policy (plan §6.2).
 final class Endpoint {
@@ -53,7 +66,9 @@ final class Endpoint {
     required this.milestone,
     required this.feature,
     this.maxRetries = 0,
-    this.refreshCookie = false,
+    this.refreshCredential = false,
+    this.homeScope = HomeScope.none,
+    this.addedIn,
   }) : assert(
          maxRetries == 0 || method == HttpMethod.get,
          'Only idempotent reads may be retried automatically.',
@@ -71,12 +86,22 @@ final class Endpoint {
   final TimeoutClass timeout;
 
   /// Automatic retries after transient failures (GET only). Writes are never
-  /// retried, apart from the single replay after a 401 refresh.
+  /// retried or replayed.
   final int maxRetries;
 
-  /// Authenticated by the httpOnly refresh cookie (`Cookie:
-  /// gi_refresh_token=…`) instead of a Bearer token. Only `/auth/refresh`.
-  final bool refreshCookie;
+  /// Authenticated by the refresh token (as the `gi_refresh_token` cookie and
+  /// the body `refreshToken`) instead of a Bearer token. Only
+  /// `/auth/refresh`.
+  final bool refreshCredential;
+
+  /// Whether the call may name a home. `homeId` is sent only to a GI Core
+  /// proven to have homes.
+  final HomeScope homeScope;
+
+  /// Set for a route that the pinned backend (`contract/backend.lock`) does
+  /// not have: the short ref of the version that added it, which is also the
+  /// folder of its success fixtures. `null` for every other endpoint.
+  final String? addedIn;
 
   /// First milestone that needs the endpoint (documentation metadata).
   final Milestone milestone;

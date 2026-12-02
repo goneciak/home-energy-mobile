@@ -8,6 +8,7 @@ import 'package:gi_home/src/core/widgets/status_chip.dart';
 import 'package:gi_home/src/features/devices/domain/heating_permission.dart';
 import 'package:gi_home/src/features/devices/presentation/device_labels.dart';
 import 'package:gi_home/src/features/home/domain/heating_strategy.dart';
+import 'package:gi_home/src/features/homes/presentation/view_only_notice.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Control settings of a heating device on its card (plan §12.5, §20 M2
@@ -68,7 +69,15 @@ class HeatingStrategySection extends StatelessWidget {
           detail: [
             l10n.heatingSuspendedEffect,
             if (!permission.canSuspend)
-              l10n.heatingSuspendedAskOwner
+              switch (permission.denial) {
+                final denial? when permission.explainsDenial =>
+                  permissionDenialText(
+                    l10n,
+                    denial,
+                    instanceRole: l10n.heatingSuspendedAskOwner,
+                  ),
+                _ => l10n.heatingSuspendedAskOwner,
+              }
             else if (onResume == null)
               l10n.heatingSuspendedResumeHint,
           ].join(' '),

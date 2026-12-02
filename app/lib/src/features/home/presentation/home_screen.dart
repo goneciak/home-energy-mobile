@@ -12,7 +12,6 @@ import 'package:gi_home/src/core/widgets/permission_state.dart';
 import 'package:gi_home/src/core/widgets/section_header.dart';
 import 'package:gi_home/src/core/widgets/skeleton.dart';
 import 'package:gi_home/src/core/widgets/state_views.dart';
-import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/devices/application/device_list_notifier.dart';
 import 'package:gi_home/src/features/devices/application/heating_suspension_controller.dart';
 import 'package:gi_home/src/features/devices/application/rooms_notifier.dart';
@@ -27,6 +26,9 @@ import 'package:gi_home/src/features/home/domain/device_groups.dart';
 import 'package:gi_home/src/features/home/presentation/widgets/attention_list.dart';
 import 'package:gi_home/src/features/home/presentation/widgets/condition_card.dart';
 import 'package:gi_home/src/features/home/presentation/widgets/heating_card.dart';
+import 'package:gi_home/src/features/homes/application/home_context_notifier.dart';
+import 'package:gi_home/src/features/homes/application/permission_providers.dart';
+import 'package:gi_home/src/features/homes/presentation/home_picker.dart';
 import 'package:gi_home/src/features/rooms/application/room_actions.dart';
 import 'package:gi_home/src/features/rooms/presentation/room_form_dialog.dart';
 import 'package:go_router/go_router.dart';
@@ -48,6 +50,7 @@ class HomeScreen extends ConsumerWidget {
     }
 
     Future<void> refresh() => Future.wait([
+      ref.read(homeContextProvider.notifier).refresh(),
       ref.read(deviceListProvider.notifier).refresh(),
       ref.read(roomsProvider.notifier).refresh(),
       // Only cards on screen exist; the others are fetched once in view.
@@ -86,7 +89,14 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.homeTitle)),
-      body: body,
+      body: ActiveHomeTile.isShown(ref)
+          ? Column(
+              children: [
+                const ActiveHomeTile(),
+                Expanded(child: body),
+              ],
+            )
+          : body,
     );
   }
 }
@@ -302,8 +312,9 @@ class _HeatingCardSlot extends ConsumerWidget {
       now: now,
       onTap: onTap,
       freshness: ref.watch(heatingCardPolicyProvider),
-      permission: HeatingPermission.of(
-        ref.watch(currentUserProvider.select((user) => user?.role)),
+      permission: HeatingPermission.resolve(
+        ref.watch(accessContextProvider),
+        homeId: device.homeId,
       ),
       onResume: fetched == null || command.isBusy
           ? null

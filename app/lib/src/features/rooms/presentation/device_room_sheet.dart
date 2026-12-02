@@ -5,6 +5,7 @@ import 'package:gi_home/src/core/l10n/l10n.dart';
 import 'package:gi_home/src/core/widgets/localized_snack_bar.dart';
 import 'package:gi_home/src/core/widgets/message_banner.dart';
 import 'package:gi_home/src/features/devices/application/rooms_notifier.dart';
+import 'package:gi_home/src/features/homes/presentation/home_bound.dart';
 import 'package:gi_home/src/features/rooms/application/room_actions.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,8 +20,9 @@ Future<void> showDeviceRoomSheet(
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
-  builder: (context) =>
-      DeviceRoomSheet(deviceId: deviceId, currentRoomId: currentRoomId),
+  builder: (context) => HomeBound(
+    child: DeviceRoomSheet(deviceId: deviceId, currentRoomId: currentRoomId),
+  ),
 );
 
 /// The rooms and "Nieprzypisane" to choose from. Picking one sends only the

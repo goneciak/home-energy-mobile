@@ -213,6 +213,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'GI Home did not send session data. Try logging in again.';
 
   @override
+  String get errorSessionRenewedNotRepeated =>
+      'Your session was renewed, but this action was not carried out. Check the current state and repeat it if you still want to.';
+
+  @override
   String get errorVaultUnavailable =>
       'Cannot read your login data – please try again.';
 
@@ -367,6 +371,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sessionLostRevoked =>
       'Your session expired or was ended on another device (e.g. the limit of 10 logged-in devices).';
+
+  @override
+  String get sessionLostReused =>
+      'Your session was ended for safety because its sign-in data was used twice, for example after an interrupted connection. Please log in again.';
 
   @override
   String get sessionLostExpired =>
@@ -2931,4 +2939,718 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updatesRetry => 'Try again';
+
+  @override
+  String get viewOnlyHomeRole =>
+      'Your role in this home only lets you view this.';
+
+  @override
+  String get viewOnlyUnconfirmed =>
+      'Your access to this home is not confirmed yet, so changes are turned off.';
+
+  @override
+  String get automationsUnavailable =>
+      'This automation is not available. The list and your permissions were refreshed.';
+
+  @override
+  String get errorHomeForbidden =>
+      'Your role in this home does not allow this action.';
+
+  @override
+  String get errorHomeNotFound =>
+      'This home does not exist or you no longer have access to it.';
+
+  @override
+  String get errorHomeRequired =>
+      'GI Home does not know which home this is for. Refresh the screen and try again.';
+
+  @override
+  String get homesRoleOwner => 'Home owner';
+
+  @override
+  String get homesRoleMember => 'Member';
+
+  @override
+  String get homesRoleViewer => 'View only';
+
+  @override
+  String get homesRoleService => 'Service access';
+
+  @override
+  String get homesRoleUnknown => 'Unknown role';
+
+  @override
+  String homesYourRole(String role) {
+    return 'Your role: $role';
+  }
+
+  @override
+  String get homesSection => 'Home';
+
+  @override
+  String get homesSwitch => 'Switch home';
+
+  @override
+  String get homesPickTitle => 'Choose a home';
+
+  @override
+  String get homesPickBody =>
+      'You have access to several homes. Choose the one you want to use now. You can switch later.';
+
+  @override
+  String get homesSwitchBlocked =>
+      'Wait for the result of the command you sent before switching homes.';
+
+  @override
+  String get homesNoneTitle => 'No access to a home';
+
+  @override
+  String get homesNoneBody =>
+      'This account does not have access to any home on this GI Home yet. An owner has to grant it. Once they have, refresh this screen.';
+
+  @override
+  String get homesRefresh => 'Refresh';
+
+  @override
+  String get homesLeftScreen =>
+      'That screen belonged to another home, or to one you can no longer access.';
+
+  @override
+  String get homesCommandAbandoned =>
+      'The home changed before the result of a command was known. Do not assume it was carried out: check the device in the previous home.';
+
+  @override
+  String get homesEnvironmentRequiredTitle =>
+      'Which home these data are for is unknown';
+
+  @override
+  String get homesEnvironmentRequiredBody =>
+      'Refresh to read your homes again.';
+
+  @override
+  String get homesEnvironmentGoneTitle => 'This home is no longer available';
+
+  @override
+  String get instancesTitle => 'My GI Home devices';
+
+  @override
+  String get instancesSettingsSubtitle => 'Add, switch and remove devices';
+
+  @override
+  String get instancesActive => 'In use';
+
+  @override
+  String get instancesAdd => 'Add GI Home';
+
+  @override
+  String instancesOptions(String name) {
+    return 'Options: $name';
+  }
+
+  @override
+  String get instancesRename => 'Rename';
+
+  @override
+  String get instancesRenameTitle => 'Name on this phone';
+
+  @override
+  String get instancesRenameLabel => 'Name';
+
+  @override
+  String get instancesRenameHelper =>
+      'Leave empty to use the device\'s own name.';
+
+  @override
+  String get instancesRenameSave => 'Save';
+
+  @override
+  String get instancesRemove => 'Remove from phone';
+
+  @override
+  String get instancesRemoveTitle => 'Remove GI Home?';
+
+  @override
+  String instancesRemoveBody(String name) {
+    return 'You will be logged out and the data of GI Home “$name” will be removed from this phone. Other devices are not affected.';
+  }
+
+  @override
+  String instancesRemoveBodyTry(String name) {
+    return 'The data of GI Home “$name” will be removed from this phone. The app will try to log out; if the device does not answer, the session stays active there until it expires. Other devices are not affected.';
+  }
+
+  @override
+  String instancesRemoveBodyNoLogout(String name) {
+    return 'The data of GI Home “$name” will be removed from this phone. Logging out on the device is not possible now, so the session stays active there until it expires (after 30 days at the latest). Other devices are not affected.';
+  }
+
+  @override
+  String get instancesRemoving => 'Removing the device…';
+
+  @override
+  String get instancesBusy => 'Wait for the command to finish.';
+
+  @override
+  String get boilerScreenTitle => 'GI Boiler';
+
+  @override
+  String get boilerEntryTitle => 'GI Boiler: installation view';
+
+  @override
+  String get boilerEntrySubtitle => 'Observation mode, read only';
+
+  @override
+  String get boilerObservationPill => 'Observation mode';
+
+  @override
+  String get boilerReadOnlyPill => 'Read only';
+
+  @override
+  String get boilerObservationBanner =>
+      'Observation mode — the existing controller still runs the boiler';
+
+  @override
+  String get boilerWarnModeUnknown =>
+      'The device mode is not confirmed. This screen stays read only.';
+
+  @override
+  String get boilerWarnModeNotShadow =>
+      'The device reports a mode other than observation. This screen stays read only and the values may not be hypothetical.';
+
+  @override
+  String get boilerWarnArmed =>
+      'The device reports armed outputs, so this is not observation only and the boiler may be driven. Nothing can be changed here.';
+
+  @override
+  String get boilerWarnActuator =>
+      'The device reports an output state this app does not show. This screen stays read only.';
+
+  @override
+  String get boilerNoDataBanner =>
+      'No current data from the device. Values appear when new readings arrive.';
+
+  @override
+  String get boilerConfigUnavailable =>
+      'The device configuration is unavailable. Showing the readings only.';
+
+  @override
+  String get boilerTileHome => 'Home';
+
+  @override
+  String get boilerTileOutdoor => 'Outdoors';
+
+  @override
+  String get boilerTileForecast => 'Forecast';
+
+  @override
+  String boilerSetpointValue(String value) {
+    return 'set to $value';
+  }
+
+  @override
+  String get boilerNoValue => '--';
+
+  @override
+  String get boilerNoCurrentData => 'no current data';
+
+  @override
+  String boilerAgeSeconds(int seconds) {
+    return '$seconds s ago';
+  }
+
+  @override
+  String boilerLastReading(String age) {
+    return 'last reading $age';
+  }
+
+  @override
+  String boilerTemperatureValue(String value) {
+    return '$value °C';
+  }
+
+  @override
+  String boilerPercentValue(String value) {
+    return '$value%';
+  }
+
+  @override
+  String boilerEstimateKg(String value) {
+    return '~ $value kg est.';
+  }
+
+  @override
+  String get boilerMeasurementsSection => 'Measurements';
+
+  @override
+  String get boilerLabelBoiler => 'Boiler (supply)';
+
+  @override
+  String get boilerLabelReturn => 'Return';
+
+  @override
+  String get boilerLabelValve => 'After the valve';
+
+  @override
+  String get boilerLabelDhw => 'Hot water (tank)';
+
+  @override
+  String get boilerLabelRoom => 'Room';
+
+  @override
+  String get boilerLabelOutdoor => 'Outdoor';
+
+  @override
+  String get boilerLabelFlueSurface => 'Flue temperature';
+
+  @override
+  String get boilerLabelFlueGas => 'Flue gas temperature';
+
+  @override
+  String get boilerLabelFeeder => 'Feeder temperature';
+
+  @override
+  String get boilerLabelFuel => 'Fuel in the hopper';
+
+  @override
+  String get boilerOriginMeasured => 'measured';
+
+  @override
+  String get boilerOriginSimulated => 'simulation';
+
+  @override
+  String get boilerOriginComputed => 'computed, hypothetical';
+
+  @override
+  String get boilerComputedSection =>
+      'Computed by the controller (hypothetical)';
+
+  @override
+  String get boilerLabelState => 'Controller state';
+
+  @override
+  String get boilerLabelEffectiveSetpoint => 'Boiler setpoint (computed)';
+
+  @override
+  String get boilerLabelPower => 'Power demand';
+
+  @override
+  String get boilerLabelFeederCmd => 'Feeder: computed command';
+
+  @override
+  String get boilerLabelFanCmd => 'Fan: computed command';
+
+  @override
+  String get boilerLabelPumpCoCmd => 'Heating pump: computed command';
+
+  @override
+  String get boilerLabelPumpDhwCmd => 'Hot water pump: computed command';
+
+  @override
+  String get boilerLabelValveCmd => '4-way valve: computed command';
+
+  @override
+  String get boilerLabelWeatherTarget => 'Supply by weather';
+
+  @override
+  String get boilerCmdRequested => 'yes (hypothetical)';
+
+  @override
+  String get boilerCmdNotRequested => 'no (hypothetical)';
+
+  @override
+  String get boilerValveOpen => 'opening (hypothetical)';
+
+  @override
+  String get boilerValveClose => 'closing (hypothetical)';
+
+  @override
+  String get boilerValveHold => 'no change (hypothetical)';
+
+  @override
+  String get boilerStateOff => 'off';
+
+  @override
+  String get boilerStateIgnition => 'ignition';
+
+  @override
+  String get boilerStateWorking => 'working';
+
+  @override
+  String get boilerStateSustain => 'sustain';
+
+  @override
+  String get boilerStateExtinction => 'extinction';
+
+  @override
+  String get boilerStateAlarm => 'alarm';
+
+  @override
+  String get boilerAlarmsSection => 'Alarms';
+
+  @override
+  String get boilerAlarmsNone => 'No alarms';
+
+  @override
+  String get boilerAlarmBoilerSensor => 'Boiler sensor';
+
+  @override
+  String get boilerAlarmOverheat => 'Overheating';
+
+  @override
+  String get boilerAlarmFeederOverheat => 'Feeder overheating';
+
+  @override
+  String get boilerAlarmIgnitionFailed => 'Ignition failed';
+
+  @override
+  String get boilerAlarmHardwareNotApproved => 'Hardware not approved';
+
+  @override
+  String get boilerAlarmValveBlocked => 'Valve blocked';
+
+  @override
+  String get boilerAlarmNoFuel => 'No fuel';
+
+  @override
+  String get boilerAlarmExtinguished => 'Fire out';
+
+  @override
+  String get boilerAlarmHardOverheat => 'Hard overheating (95 °C)';
+
+  @override
+  String boilerAlarmUnknownBit(int bit) {
+    return 'Unknown alarm (bit $bit)';
+  }
+
+  @override
+  String get boilerDiagnosticsSection => 'Diagnostics';
+
+  @override
+  String get boilerLabelSupervisor => 'Combustion supervisor';
+
+  @override
+  String get boilerSupervisorOk => 'normal';
+
+  @override
+  String get boilerSupervisorFeedLimited => 'feed limited';
+
+  @override
+  String get boilerSupervisorSuspectedOutage => 'suspected outage';
+
+  @override
+  String get boilerSupervisorConfirmedOutage => 'confirmed outage';
+
+  @override
+  String get boilerLabelConfigRevision => 'Configuration revision';
+
+  @override
+  String get boilerLabelConfigFresh => 'Configuration from the device';
+
+  @override
+  String get boilerConfigFresh => 'current';
+
+  @override
+  String get boilerConfigNotFresh => 'not current';
+
+  @override
+  String get boilerLabelDeviceMode => 'Device mode';
+
+  @override
+  String get boilerFooterNote =>
+      'Hypothetical values are what the controller computes in observation mode. They do not describe real outputs or how the boiler runs.';
+
+  @override
+  String get boilerReadOnlyNote => 'Read only: this screen changes nothing.';
+
+  @override
+  String get boilerSchemaHopper => 'Hopper';
+
+  @override
+  String get boilerSchemaFeeder => 'Feeder';
+
+  @override
+  String get boilerSchemaBoiler => 'Boiler';
+
+  @override
+  String get boilerSchemaFan => 'Fan';
+
+  @override
+  String get boilerSchemaValve => '4-way valve';
+
+  @override
+  String get boilerSchemaPumpCo => 'Heating pump';
+
+  @override
+  String get boilerSchemaDhw => 'Hot water';
+
+  @override
+  String get boilerSchemaReturn => 'Return';
+
+  @override
+  String get boilerSchemaHypothetical => 'hypothetical';
+
+  @override
+  String boilerSchemaSemantics(
+    String boiler,
+    String returnTemp,
+    String valve,
+    String dhw,
+  ) {
+    return 'Installation diagram. Boiler $boiler, return $returnTemp, after the valve $valve, hot water $dhw. Computed commands are hypothetical and do not describe real outputs.';
+  }
+
+  @override
+  String get boilerNotABoiler => 'This device is not a GI Boiler.';
+
+  @override
+  String get eventsEntryTitle => 'Device events';
+
+  @override
+  String get eventsEntrySubtitle => 'Journal reported by the device';
+
+  @override
+  String get eventsScreenTitle => 'Events';
+
+  @override
+  String get eventsEmptyTitle => 'No events recorded';
+
+  @override
+  String get eventsEmptyBody =>
+      'GI Core has not received any event from this device.';
+
+  @override
+  String get eventsUnsupported =>
+      'This GI Core does not provide device events.';
+
+  @override
+  String eventsShowing(int count) {
+    return 'Newest events: $count, newest first.';
+  }
+
+  @override
+  String get eventsMayBeMore =>
+      'There may be older events than the ones shown.';
+
+  @override
+  String get eventsMore => 'Show more events';
+
+  @override
+  String eventsTruncatedFinal(int count) {
+    return 'GI Core cannot return events older than these $count.';
+  }
+
+  @override
+  String get eventSeverityTrace => 'Trace';
+
+  @override
+  String get eventSeverityDebug => 'Debug';
+
+  @override
+  String get eventSeverityInfo => 'Info';
+
+  @override
+  String get eventSeverityNotice => 'Notice';
+
+  @override
+  String get eventSeverityWarning => 'Warning';
+
+  @override
+  String get eventSeverityError => 'Error';
+
+  @override
+  String get eventSeverityCritical => 'Critical';
+
+  @override
+  String get eventSeverityFatal => 'Fatal';
+
+  @override
+  String get eventSeverityUnknown => 'Unknown level';
+
+  @override
+  String get eventModuleNetwork => 'Network';
+
+  @override
+  String get eventModuleWifi => 'Wi-Fi';
+
+  @override
+  String get eventModuleOta => 'Update (OTA)';
+
+  @override
+  String get eventModuleSafety => 'Safety';
+
+  @override
+  String get eventModuleWatchdog => 'Watchdog';
+
+  @override
+  String get eventModuleSensors => 'Sensors';
+
+  @override
+  String get eventModuleRelay => 'Relays';
+
+  @override
+  String get eventModuleModbus => 'Modbus';
+
+  @override
+  String get eventModuleConfig => 'Configuration';
+
+  @override
+  String get eventModuleSystem => 'System';
+
+  @override
+  String get eventModuleHeating => 'Heating';
+
+  @override
+  String get eventModuleTransport => 'Transport';
+
+  @override
+  String get eventModuleStorage => 'Storage';
+
+  @override
+  String get eventModuleSecurity => 'Security';
+
+  @override
+  String eventEntryId(String id) {
+    return 'Entry $id';
+  }
+
+  @override
+  String eventReceived(String time) {
+    return 'Received $time';
+  }
+
+  @override
+  String eventSemantics(
+    String severity,
+    String module,
+    String code,
+    String time,
+  ) {
+    return '$severity, $module, $code, received $time';
+  }
+
+  @override
+  String get homesManageEntryTitle => 'Home and members';
+
+  @override
+  String get homesManageEntrySubtitle => 'Members, roles, joining a home';
+
+  @override
+  String get homesManageTitle => 'Home and members';
+
+  @override
+  String get homesManageYourHomes => 'Your homes';
+
+  @override
+  String get homesManageCurrent => 'Current home';
+
+  @override
+  String membersSection(String home) {
+    return 'Members of $home';
+  }
+
+  @override
+  String membersOwnerOnly(String home) {
+    return 'Only an owner of $home can see and manage its members.';
+  }
+
+  @override
+  String get membersYou => 'You';
+
+  @override
+  String membersMenu(String name) {
+    return 'Actions for $name';
+  }
+
+  @override
+  String membersMakeRole(String role) {
+    return 'Change role to: $role';
+  }
+
+  @override
+  String get membersRemove => 'Remove from home';
+
+  @override
+  String membersRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get membersRemoveBody =>
+      'They lose access to this home. They can only come back with a new invitation.';
+
+  @override
+  String get membersRemoveConfirm => 'Remove';
+
+  @override
+  String membersPromoteTitle(String name) {
+    return 'Make $name an owner?';
+  }
+
+  @override
+  String get membersPromoteBody =>
+      'An owner can see and manage all members of the home.';
+
+  @override
+  String get membersPromoteConfirm => 'Make owner';
+
+  @override
+  String get membersLeave => 'Leave this home';
+
+  @override
+  String get membersLeaveOnlyOwner =>
+      'You are the only owner. Make someone else an owner first.';
+
+  @override
+  String membersLeaveTitle(String home) {
+    return 'Leave $home?';
+  }
+
+  @override
+  String get membersLeaveBody =>
+      'You lose access to this home. You can only come back with a new invitation.';
+
+  @override
+  String get membersLeaveConfirm => 'Leave';
+
+  @override
+  String get membersRoleChanged => 'Role changed.';
+
+  @override
+  String get membersRemoved => 'Member removed.';
+
+  @override
+  String get membersLeft => 'You left the home.';
+
+  @override
+  String get membersLastOwner =>
+      'A home must keep at least one owner. Make someone else an owner first.';
+
+  @override
+  String get membersInviteUnavailable =>
+      'Inviting people is not available in the app yet.';
+
+  @override
+  String get inviteAcceptTitle => 'Accept invitation';
+
+  @override
+  String get inviteAcceptSubtitle => 'Join a home with an invitation token';
+
+  @override
+  String get inviteTokenLabel => 'Invitation token';
+
+  @override
+  String get inviteTokenHelp =>
+      'Paste the token you got from the home owner. It works once and only for the account it was sent to.';
+
+  @override
+  String get inviteAcceptConfirm => 'Join';
+
+  @override
+  String get inviteInvalid =>
+      'The invitation is invalid, has expired or was sent to another account.';
+
+  @override
+  String inviteAccepted(String role) {
+    return 'You joined the home. Your role: $role.';
+  }
 }

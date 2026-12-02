@@ -62,6 +62,12 @@ final Map<String, ClientDecoder> clientDecoders = {
     (json) => ChangePasswordResult.fromJson(_object(json)),
     (value) => (value! as ChangePasswordResult).toJson(),
   ),
+  GiEndpoints.homesList.id: ClientDecoder(
+    (json) => [
+      for (final home in json! as List) HomeSummary.fromJson(_object(home)),
+    ],
+    (value) => [for (final home in value! as List<HomeSummary>) home.toJson()],
+  ),
   GiEndpoints.roomsList.id: ClientDecoder(
     (json) => [for (final room in json! as List) Room.fromJson(_object(room))],
     (value) => [for (final room in value! as List<Room>) room.toJson()],

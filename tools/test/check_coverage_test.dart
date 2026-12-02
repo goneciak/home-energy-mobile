@@ -257,6 +257,9 @@ void main() {
     expect(byName['app domain']!.minLinePercent, 90);
     expect(byName['TransportPolicy']!.minLinePercent, 100);
     expect(byName['TransportPolicy']!.minBranchPercent, 100);
+    final resolver = byName['PermissionResolver']!;
+    expect(resolver.minLinePercent, 100);
+    expect(resolver.minBranchPercent, 100);
   });
 
   group('tools/check_coverage.dart', () {

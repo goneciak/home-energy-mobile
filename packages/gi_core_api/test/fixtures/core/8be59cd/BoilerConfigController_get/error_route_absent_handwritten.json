@@ -1,0 +1,8 @@
+{
+  "statusCode": 404,
+  "code": "HTTP_404",
+  "message": "Cannot GET /api/v1/devices/00000000-0000-4000-8000-0000000000b1/boiler/config",
+  "path": "/api/v1/devices/00000000-0000-4000-8000-0000000000b1/boiler/config",
+  "requestId": "e82b45e2-3338-47a7-8113-bf1b81112bc1",
+  "timestamp": "2026-11-30T17:31:01.749Z"
+}

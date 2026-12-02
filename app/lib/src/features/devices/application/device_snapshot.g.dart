@@ -127,13 +127,15 @@ String _$deviceSnapshotKeeperHash() =>
     r'cce82b7da216d537f74094fcfbe711fbb5a7799e';
 
 /// The snapshot a cold start without a connection can show: the one of the
-/// profile's last signed-in user (plan §8.3), or `null`.
+/// profile's last signed-in user, in the home they had selected (plan
+/// §8.3), or `null`.
 
 @ProviderFor(offlineSnapshot)
 final offlineSnapshotProvider = OfflineSnapshotProvider._();
 
 /// The snapshot a cold start without a connection can show: the one of the
-/// profile's last signed-in user (plan §8.3), or `null`.
+/// profile's last signed-in user, in the home they had selected (plan
+/// §8.3), or `null`.
 
 final class OfflineSnapshotProvider
     extends
@@ -144,7 +146,8 @@ final class OfflineSnapshotProvider
         >
     with $FutureModifier<DeviceSnapshot?>, $FutureProvider<DeviceSnapshot?> {
   /// The snapshot a cold start without a connection can show: the one of the
-  /// profile's last signed-in user (plan §8.3), or `null`.
+  /// profile's last signed-in user, in the home they had selected (plan
+  /// §8.3), or `null`.
   OfflineSnapshotProvider._()
     : super(
         from: null,
@@ -171,7 +174,7 @@ final class OfflineSnapshotProvider
   }
 }
 
-String _$offlineSnapshotHash() => r'953407250c061dc3703f6ead0eb007696015f68f';
+String _$offlineSnapshotHash() => r'64984e8655ff2b1ad51e064a8309c646622ff5cd';
 
 /// The latest device list known to the app, without polling for it: set by
 /// the device list poll (and its snapshot seed), cleared with the session.

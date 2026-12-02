@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gi_core_api/gi_core_api.dart' show HomeSupport;
 import 'package:gi_home/src/app/router/app_shell.dart';
 import 'package:gi_home/src/app/router/route_guard.dart';
 import 'package:gi_home/src/core/config/config_providers.dart';
@@ -8,6 +10,7 @@ import 'package:gi_home/src/features/account/presentation/recovery_reset_screen.
 import 'package:gi_home/src/features/account/presentation/sessions_screen.dart';
 import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
 import 'package:gi_home/src/features/appliance/presentation/connect_screen.dart';
+import 'package:gi_home/src/features/appliance/presentation/instances_screen.dart';
 import 'package:gi_home/src/features/appliance/presentation/setup_required_screen.dart';
 import 'package:gi_home/src/features/attention/presentation/attention_screen.dart';
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
@@ -16,12 +19,20 @@ import 'package:gi_home/src/features/auth/presentation/login_screen.dart';
 import 'package:gi_home/src/features/auth/presentation/session_restore_screen.dart';
 import 'package:gi_home/src/features/automations/application/automations_notifier.dart';
 import 'package:gi_home/src/features/automations/presentation/automations_screen.dart';
+import 'package:gi_home/src/features/boiler/presentation/boiler_screen.dart';
+import 'package:gi_home/src/features/devices/application/device_detail_notifier.dart';
 import 'package:gi_home/src/features/devices/presentation/device_detail_screen.dart';
 import 'package:gi_home/src/features/environment/presentation/weather_screen.dart';
+import 'package:gi_home/src/features/events/presentation/device_events_screen.dart';
 import 'package:gi_home/src/features/experimental/presentation/experimental_features_screen.dart';
 import 'package:gi_home/src/features/history/domain/history_window.dart';
 import 'package:gi_home/src/features/history/presentation/history_screen.dart';
 import 'package:gi_home/src/features/home/presentation/home_screen.dart';
+import 'package:gi_home/src/features/homes/application/home_context_notifier.dart';
+import 'package:gi_home/src/features/homes/domain/home_context.dart';
+import 'package:gi_home/src/features/homes/presentation/home_bound.dart';
+import 'package:gi_home/src/features/homes/presentation/home_gate_screens.dart';
+import 'package:gi_home/src/features/homes/presentation/homes_manage_screen.dart';
 import 'package:gi_home/src/features/rooms/presentation/rooms_screen.dart';
 import 'package:gi_home/src/features/schedules/presentation/schedule_editor_screen.dart';
 import 'package:gi_home/src/features/schedules/presentation/schedules_screen.dart';
@@ -42,6 +53,15 @@ RouteGuardState routeGuardState(Ref ref) {
     session: SessionPhase.of(auth),
     mustChangePassword:
         ref.watch(currentUserProvider)?.mustChangePassword ?? false,
+    homes: ref.watch(
+      homeContextProvider.select(
+        (homes) => switch (homes) {
+          HomesNeedSelection() => HomeGate.select,
+          HomesNone() => HomeGate.noHome,
+          _ => HomeGate.none,
+        },
+      ),
+    ),
   );
 }
 
@@ -72,12 +92,22 @@ GoRouter goRouter(Ref ref) {
             ConnectScreen(onConnected: (context) => context.go(AppRoutes.home)),
       ),
       GoRoute(
+        path: AppRoutes.instances,
+        builder: (context, state) => const InstancesScreen(),
+      ),
+      GoRoute(
         path: AppRoutes.setupRequired,
         builder: (context, state) => const SetupRequiredScreen(),
       ),
       GoRoute(
         path: AppRoutes.restore,
-        builder: (context, state) => const SessionRestoreScreen(),
+        // Without a transition: switching the appliance goes through here and
+        // back to the shell, possibly within one animation, and the shell
+        // being left must be gone before it is built again.
+        pageBuilder: (context, state) => NoTransitionPage(
+          key: state.pageKey,
+          child: const SessionRestoreScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.login,
@@ -91,6 +121,14 @@ GoRouter goRouter(Ref ref) {
         path: AppRoutes.recover,
         builder: (context, state) => const RecoveryResetScreen(),
       ),
+      GoRoute(
+        path: AppRoutes.selectHome,
+        builder: (context, state) => const HomeSelectionScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.noHome,
+        builder: (context, state) => const NoHomeScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             AppShell(navigationShell: navigationShell),
@@ -103,42 +141,102 @@ GoRouter goRouter(Ref ref) {
                 routes: [
                   GoRoute(
                     path: 'weather',
-                    builder: (context, state) => const WeatherScreen(),
+                    builder: (context, state) => const HomeBound(
+                      leaveTo: AppRoutes.home,
+                      child: WeatherScreen(),
+                    ),
                   ),
                   GoRoute(
                     path: 'devices/:id',
-                    builder: (context, state) => DeviceDetailScreen(
-                      deviceId: state.pathParameters['id']!,
-                    ),
+                    builder: (context, state) {
+                      final id = state.pathParameters['id']!;
+                      return HomeBound(
+                        key: ValueKey('bound-device-$id'),
+                        leaveTo: AppRoutes.home,
+                        resourceHome: (ref) => ref.watch(
+                          deviceDetailProvider(id)
+                              .select((detail) => detail.data?.value.homeId),
+                        ),
+                        child: DeviceDetailScreen(deviceId: id),
+                      );
+                    },
                     routes: [
                       GoRoute(
                         path: 'history/:entityId',
-                        builder: (context, state) => HistoryScreen(
-                          deviceId: state.pathParameters['id']!,
-                          entityId: state.pathParameters['entityId']!,
-                          initialWindow: HistoryWindow.parse(
-                            state.uri.queryParameters[AppRoutes
-                                .historyWindowParam],
+                        builder: (context, state) => HomeBound(
+                          leaveTo: AppRoutes.home,
+                          resourceHome: homeOfDevice(
+                            state.pathParameters['id']!,
+                          ),
+                          child: HistoryScreen(
+                            deviceId: state.pathParameters['id']!,
+                            entityId: state.pathParameters['entityId']!,
+                            initialWindow: HistoryWindow.parse(
+                              state.uri.queryParameters[AppRoutes
+                                  .historyWindowParam],
+                            ),
+                          ),
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'boiler',
+                        builder: (context, state) => HomeBound(
+                          leaveTo: AppRoutes.home,
+                          resourceHome: homeOfDevice(
+                            state.pathParameters['id']!,
+                          ),
+                          child: BoilerScreen(
+                            deviceId: state.pathParameters['id']!,
+                          ),
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'events',
+                        builder: (context, state) => HomeBound(
+                          leaveTo: AppRoutes.home,
+                          resourceHome: homeOfDevice(
+                            state.pathParameters['id']!,
+                          ),
+                          child: DeviceEventsScreen(
+                            deviceId: state.pathParameters['id']!,
                           ),
                         ),
                       ),
                       GoRoute(
                         path: 'schedules',
-                        builder: (context, state) => SchedulesScreen(
-                          deviceId: state.pathParameters['id']!,
+                        builder: (context, state) => HomeBound(
+                          leaveTo: AppRoutes.home,
+                          resourceHome: homeOfDevice(
+                            state.pathParameters['id']!,
+                          ),
+                          child: SchedulesScreen(
+                            deviceId: state.pathParameters['id']!,
+                          ),
                         ),
                         routes: [
                           GoRoute(
                             path: 'new',
-                            builder: (context, state) => ScheduleEditorScreen(
-                              deviceId: state.pathParameters['id']!,
+                            builder: (context, state) => HomeBound(
+                              leaveTo: AppRoutes.home,
+                              resourceHome: homeOfDevice(
+                                state.pathParameters['id']!,
+                              ),
+                              child: ScheduleEditorScreen(
+                                deviceId: state.pathParameters['id']!,
+                              ),
                             ),
                           ),
                           GoRoute(
                             path: ':scheduleId',
-                            builder: (context, state) => ScheduleEditorScreen(
-                              deviceId: state.pathParameters['id']!,
-                              scheduleId: state.pathParameters['scheduleId'],
+                            builder: (context, state) => HomeBound(
+                              leaveTo: AppRoutes.home,
+                              resourceHome: homeOfDevice(
+                                state.pathParameters['id']!,
+                              ),
+                              child: ScheduleEditorScreen(
+                                deviceId: state.pathParameters['id']!,
+                                scheduleId: state.pathParameters['scheduleId'],
+                              ),
                             ),
                           ),
                         ],
@@ -181,6 +279,17 @@ GoRouter goRouter(Ref ref) {
                         builder: (context, state) => const RecoveryCodeScreen(),
                       ),
                     ],
+                  ),
+                  GoRoute(
+                    path: 'homes',
+                    // Without homes there is nothing to manage, not even by
+                    // link.
+                    redirect: (context, state) =>
+                        ref.read(homeContextProvider).support ==
+                            HomeSupport.supported
+                        ? null
+                        : AppRoutes.settings,
+                    builder: (context, state) => const HomesManageScreen(),
                   ),
                   GoRoute(
                     path: 'rooms',

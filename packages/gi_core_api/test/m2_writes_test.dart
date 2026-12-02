@@ -217,7 +217,7 @@ void main() {
       expect(core.requestsTo('PUT', _statePath), hasLength(1));
     });
 
-    test('a 401 refreshes and replays the write exactly once', () async {
+    test('a 401 refreshes but never sends the command again', () async {
       core.on(
         'PUT',
         _statePath,
@@ -231,9 +231,24 @@ void main() {
             : FakeResponse.error(401, 'AUTH_ACCESS_TOKEN_EXPIRED'),
       );
 
-      await client.setSwitchState(_deviceId, _entityId, state: true);
+      await expectLater(
+        client.setSwitchState(_deviceId, _entityId, state: true),
+        throwsA(
+          isA<UnauthorizedFailure>()
+              .having(
+                (f) => f.code,
+                'code',
+                GiErrorCodes.sessionRenewedActionNotRepeated,
+              )
+              .having(
+                (f) => f.isCommandOutcomeUnknown,
+                'unknown outcome',
+                isFalse,
+              ),
+        ),
+      );
 
-      expect(core.requestsTo('PUT', _statePath), hasLength(2));
+      expect(core.requestsTo('PUT', _statePath), hasLength(1));
       expect(core.requestsTo('POST', '/auth/refresh'), hasLength(1));
     });
   });

@@ -1,0 +1,87 @@
+{
+  "id": "844dd29f-baa5-4dfe-ab95-e9dbdbebb75f",
+  "name": "Fake kotłownia",
+  "description": null,
+  "manufacturer": "GI Contract Fakes",
+  "model": "fake-esphome",
+  "firmwareVersion": "0.1.0-fake",
+  "status": "online",
+  "roomId": "316775bf-aa3b-444f-898f-916b2e40f3a1",
+  "homeId": "00000000-0000-4000-8000-000000000001",
+  "enabled": true,
+  "lastSeenAt": "2026-11-30T17:30:31.017Z",
+  "entities": [
+    {
+      "id": "cmx3jki6o000a01otyst7ppne",
+      "displayName": "Przekaźnik grzania",
+      "sourceName": "Przekaźnik grzania",
+      "domain": "switch",
+      "deviceClass": null,
+      "value": false,
+      "unit": null,
+      "readable": true,
+      "writable": true,
+      "availability": true,
+      "lastSeenAt": "2026-11-30T17:30:31.096Z",
+      "assignedFunction": null,
+      "assignedRole": {
+        "code": "boiler",
+        "name": "Boiler"
+      },
+      "enabled": true
+    },
+    {
+      "id": "cmx3jki79000b01otmbk4l5dq",
+      "displayName": "Temperatura zasilania",
+      "sourceName": "Temperatura zasilania",
+      "domain": "sensor",
+      "deviceClass": "temperature",
+      "value": 45.5,
+      "unit": "°C",
+      "readable": true,
+      "writable": false,
+      "availability": true,
+      "lastSeenAt": "2026-11-30T17:30:31.096Z",
+      "assignedFunction": null,
+      "assignedRole": {
+        "code": "co_supply",
+        "name": "CO Supply"
+      },
+      "enabled": true
+    }
+  ],
+  "communicationMode": "LEGACY_ESPHOME",
+  "inverterIntegrationMode": "DISABLED",
+  "inverterVendorProfileId": null,
+  "heatingRelayEntityId": "cmx3jki6o000a01otyst7ppne",
+  "controlTemperatureEntityId": "cmx3jki79000b01otmbk4l5dq",
+  "heatingSuspended": false,
+  "fallbackThresholdMs": 120000,
+  "boilerEstimateWindowMinutes": 10,
+  "localControlTemperatureSource": "SUPPLY",
+  "dryRun": false,
+  "pumpRelayEntityId": null,
+  "pumpComparisonEntityId": null,
+  "connectivityState": "ONLINE",
+  "lastConnectionError": null,
+  "lastConnectionAttemptAt": "2026-11-30T17:30:30.914Z",
+  "lastKnownIp": "fake-esphome",
+  "hostname": "fake-esphome",
+  "mac": "02:00:00:00:00:01",
+  "diagnostics": null,
+  "controlStrategy": {
+    "mode": "MANUAL",
+    "hysteresisCelsius": 4,
+    "targetTemperatureCelsius": 55
+  },
+  "baseControlStrategy": {
+    "mode": "MANUAL",
+    "hysteresisCelsius": 4,
+    "targetTemperatureCelsius": 55
+  },
+  "configurationVersion": 7,
+  "pvHeatingConfig": null,
+  "pvProductionEntityId": null,
+  "pvConsumptionEntityId": null,
+  "pvBoostActive": false
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "316775bf-aa3b-444f-898f-916b2e40f3a1",
+    "homeId": "00000000-0000-4000-8000-000000000001",
+    "name": "Kotłownia",
+    "description": null,
+    "sortOrder": 0,
+    "createdAt": "2026-11-30T17:28:13.865Z",
+    "updatedAt": "2026-11-30T17:28:13.865Z"
+  },
+  {
+    "id": "fb24cc99-b476-49a5-808e-6aa86e3d6283",
+    "homeId": "00000000-0000-4000-8000-000000000001",
+    "name": "Salon",
+    "description": null,
+    "sortOrder": 0,
+    "createdAt": "2026-11-30T17:28:13.837Z",
+    "updatedAt": "2026-11-30T17:28:13.837Z"
+  },
+  {
+    "id": "449ebb71-537a-4c11-a82b-e527cc253be7",
+    "homeId": "0a93048f-1c17-495f-9d0e-19b200f5651a",
+    "name": "Weranda",
+    "description": null,
+    "sortOrder": 0,
+    "createdAt": "2026-11-30T17:28:25.230Z",
+    "updatedAt": "2026-11-30T17:28:25.230Z"
+  }
+]

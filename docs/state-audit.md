@@ -30,7 +30,7 @@ powodu podanego w komórce. Nie ma komórek z nierozwiązaną luką.
 | Historia | tak | tak | nie dotyczy: historia pokazuje to, co zapisano | tak | nie dotyczy: dane są pobierane przy otwarciu okna, bez odświeżania w tle | nie dotyczy | tak | tak | nie dotyczy | nie dotyczy | nie dotyczy |
 | Uwaga | tak | tak | tak | tak | tak | tak | tak | tak | tak | tak | tak |
 | Pogoda i PV | tak | tak | nie dotyczy: dane pochodzą z prognozy, nie z czujnika | tak | tak | nie dotyczy | tak | tak | nie dotyczy | nie dotyczy | nie dotyczy |
-| Ustawienia | nie dotyczy: ekran czyta tylko dane lokalne | nie dotyczy | nie dotyczy | nie dotyczy: wiersze z GI Home (wersja, strefa) są opcjonalne i znikają bez błędu | nie dotyczy | nie dotyczy | nie dotyczy: akcje (wylogowanie, zmiana urządzenia) pokazują komunikat w pasku | nie dotyczy | nie dotyczy | nie dotyczy | nie dotyczy |
+| Ustawienia | nie dotyczy: ekran czyta tylko dane lokalne | nie dotyczy | nie dotyczy | nie dotyczy: wiersze z GI Home (wersja, strefa) są opcjonalne i znikają bez błędu | nie dotyczy | nie dotyczy | nie dotyczy: akcje (wylogowanie, zmiana urządzenia w demo) pokazują komunikat w pasku | nie dotyczy | nie dotyczy | nie dotyczy | nie dotyczy |
 | Konto (profil) | tak | nie dotyczy | nie dotyczy | tak | nie dotyczy | nie dotyczy | tak | tak | nie dotyczy | nie dotyczy | nie dotyczy |
 | Sesje | tak | tak | nie dotyczy | tak | nie dotyczy | nie dotyczy | tak | tak | nie dotyczy | nie dotyczy | nie dotyczy |
 | Kod odzyskiwania i reset | tak | nie dotyczy | nie dotyczy | tak | nie dotyczy | nie dotyczy | tak | tak | nie dotyczy | nie dotyczy | nie dotyczy |

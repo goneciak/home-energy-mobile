@@ -54,6 +54,8 @@ Future<void> main() async {
     late GiCoreClient owner;
     late GiCoreClient user;
     String? notSeeded;
+    // Set with several homes: writes then have to name one.
+    String? homeId;
 
     Future<Response<Object?>> asOwner(
       String method,
@@ -104,7 +106,9 @@ Future<void> main() async {
         );
       } on UnauthorizedFailure {
         notSeeded = 'no seeded owner and USER at $base';
+        return;
       }
+      homeId = await contractHomeId(owner);
     });
 
     tearDownAll(() async {
@@ -131,7 +135,10 @@ Future<void> main() async {
       String? originalRoomId;
 
       Future<Room> newRoom(String suffix) async {
-        final room = await owner.createRoom('contract-$runId-$suffix');
+        final room = await owner.createRoom(
+          'contract-$runId-$suffix',
+          homeId: homeId,
+        );
         createdRooms.add(room.id);
         return room;
       }
@@ -209,7 +216,7 @@ Future<void> main() async {
       seededTest('a taken name answers 409 ROOM_NAME_EXISTS', () async {
         final room = await newRoom('dup');
         await expectLater(
-          owner.createRoom(room.name),
+          owner.createRoom(room.name, homeId: homeId),
           throwsA(failureWithCode(GiErrorCodes.roomNameExists)),
         );
       });
@@ -289,7 +296,7 @@ Future<void> main() async {
         // Disabled, never matching, switch OFF: see the library comment.
         final response = await asOwner(
           'POST',
-          '/automations',
+          homeId == null ? '/automations' : '/automations?homeId=$homeId',
           data: {
             'name': 'contract-$runId',
             'enabled': false,

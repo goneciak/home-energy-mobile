@@ -17,6 +17,15 @@ abstract final class PollingBudget {
   /// `GET /devices/:id` while the device details screen is in use.
   static const deviceDetail = Duration(seconds: 5);
 
+  /// `GET /devices/:id/boiler/config` while the GI Boiler screen is open: the
+  /// device confirms its configuration rarely, the entities (every 5 s via
+  /// [deviceDetail]) carry the live values.
+  static const boilerConfig = Duration(seconds: 30);
+
+  /// `GET /devices/:id/events` while the events screen is open: a journal
+  /// that grows slowly.
+  static const deviceEvents = Duration(seconds: 60);
+
   /// `GET /devices/:id` on the details screen once the user is idle.
   static const deviceDetailIdle = Duration(seconds: 15);
 

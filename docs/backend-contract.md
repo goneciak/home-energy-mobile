@@ -9,54 +9,79 @@
 
 Wpisy katalogu `GiEndpoints.all` (`packages/gi_core_api/lib/src/catalog/endpoints.dart`, plan §6.2). Ścieżki są względne wobec `/api/v1`. Backend: `8be59cd` (`contract/backend.lock`), snapshot specyfikacji: `contract/openapi/core-8be59cd.json` (`tools/spec_diff.dart`).
 
-| Id | Metoda | Ścieżka | Autoryzacja | Kamień milowy | Funkcja | Timeout | Fixture'y | Testy na żywo |
-|---|---|---|---|---|---|---|---|---|
-| `HealthController_live` | GET | `/health/live` | publiczny | M1 | `connect` | `read` | `ok` | `appliance_fingerprint_contract_test.dart`, `auth_flow_contract_test.dart` |
-| `SetupController_getStatus` | GET | `/setup/status` | publiczny | M1 | `connect` | `read`, 2 ponowienia | `initialized`, `uninitialized` | `appliance_fingerprint_contract_test.dart`, `auth_flow_contract_test.dart`, `core_quirks_contract_test.dart`, `session_rotation_contract_test.dart` |
-| `AuthController_login` | POST | `/auth/login` | publiczny | M1 | `auth` | `write` | `error_invalid_credentials`, `error_validation`, `ok`, `ok.set-cookie.txt` | `appliance_fingerprint_contract_test.dart`, `auth_flow_contract_test.dart`, `capability_probe_contract_test.dart`, `core_quirks_contract_test.dart`, `devices_contract_test.dart`, `management_contract_test.dart`, `session_rotation_contract_test.dart` |
-| `AuthController_refresh` | POST | `/auth/refresh` | ciasteczko refresh | M1 | `session` | `refresh` | `ok`, `ok.set-cookie.txt` | `appliance_fingerprint_contract_test.dart`, `auth_flow_contract_test.dart`, `session_rotation_contract_test.dart` |
-| `AuthController_logout` | POST | `/auth/logout` | Bearer, każda rola | M1 | `settings` | `write` | `ok.set-cookie.txt` | `auth_flow_contract_test.dart` |
-| `AuthController_getMe` | GET | `/auth/me` | Bearer, każda rola | M1 | `session` | `read`, 2 ponowienia | `error_unauthorized`, `owner` | `auth_flow_contract_test.dart`, `session_rotation_contract_test.dart` |
-| `UsersController_getProfile` | GET | `/users/me/profile` | Bearer, każda rola | M1 | `session` | `read`, 2 ponowienia | `owner` | `auth_flow_contract_test.dart` |
-| `UsersController_changePassword` | POST | `/users/me/change-password` | Bearer, każda rola | M1 | `password` | `write` | `ok` | `auth_flow_contract_test.dart` |
-| `RoomsController_list` | GET | `/rooms` | Bearer, każda rola | M1 | `home` | `read`, 2 ponowienia | `seeded` | `auth_flow_contract_test.dart`, `management_contract_test.dart` |
-| `DevicesController_list` | GET | `/devices` | Bearer, każda rola | M1 | `home` | `read`, 2 ponowienia | `seeded` | `auth_flow_contract_test.dart`, `core_quirks_contract_test.dart`, `devices_contract_test.dart` |
-| `DevicesController_get` | GET | `/devices/{id}` | Bearer, każda rola | M1 | `device` | `read`, 2 ponowienia | `fake_esphome`, `no_room_no_entities` | `auth_flow_contract_test.dart`, `core_quirks_contract_test.dart`, `devices_contract_test.dart` |
-| `SettingsController_getSystem` | GET | `/settings/system` | Bearer: OWNER, ADMIN, SERVICE | M2 | `settings` | `read`, 2 ponowienia | `ok` | `environment_history_contract_test.dart` |
-| `ApplianceUpdateController_getStatus` | GET | `/appliance/updates/status` | Bearer: OWNER, ADMIN | M2 | `settings` | `read`, 2 ponowienia | `checked_handwritten`, `unconfigured_handwritten` | `capability_probe_contract_test.dart` |
-| `DeviceEspHomeSyncController_setSwitchState` | PUT | `/devices/{id}/entities/{entityId}/state` | Bearer: OWNER, ADMIN | M2 | `device` | `write` | `error_entity_not_found`, `error_entity_not_writable`, `error_validation`, `gi_edge_dry_run_handwritten`, `gi_edge_requested_handwritten`, `legacy_off`, `legacy_ok_handwritten`, `legacy_on` | `control_contract_test.dart`, `edge_contract_test.dart` |
-| `DevicesController_update` | PATCH | `/devices/{id}` | Bearer: OWNER, ADMIN | M2 | `device` | `write` | `resumed`, `suspended_handwritten` | `control_contract_test.dart`, `edge_contract_test.dart`, `management_contract_test.dart` |
-| `DevicesController_updateControlStrategy` | PATCH | `/devices/{id}/control-strategy` | Bearer: OWNER, ADMIN | M2 | `device` | `write` | `error_validation`, `null_base_handwritten`, `ok_handwritten`, `seeded`, `suspended_handwritten` | `control_contract_test.dart` |
-| `AutomationsController_list` | GET | `/automations` | Bearer: OWNER, ADMIN | M4 | `automations` | `read`, 2 ponowienia | `empty_handwritten`, `rules_handwritten` | `management_contract_test.dart` |
-| `AutomationsController_setEnabled` | PATCH | `/automations/{id}/enabled` | Bearer: OWNER, ADMIN | M4 | `automations` | `write` | `enabled_handwritten` | `management_contract_test.dart` |
-| `AutomationsController_remove` | DELETE | `/automations/{id}` | Bearer: OWNER, ADMIN | M4 | `automations` | `write` | `deleted_handwritten` | `management_contract_test.dart` |
-| `RoomsController_create` | POST | `/rooms` | Bearer: OWNER, ADMIN | M4 | `rooms` | `write` | `created_handwritten`, `error_name_exists_handwritten` | `management_contract_test.dart` |
-| `RoomsController_update` | PATCH | `/rooms/{id}` | Bearer: OWNER, ADMIN | M4 | `rooms` | `write` | `renamed_handwritten` | `management_contract_test.dart` |
-| `HeatingScheduleController_list` | GET | `/devices/{id}/schedules` | Bearer, każda rola | M3 | `schedules` | `read`, 2 ponowienia | `empty`, `one_row`, `two_rows_handwritten` | `schedules_contract_test.dart` |
-| `HeatingScheduleController_create` | POST | `/devices/{id}/schedules` | Bearer: OWNER, ADMIN | M3 | `schedules` | `write` | `created`, `created_handwritten`, `error_validation`, `error_validation_handwritten` | `schedules_contract_test.dart` |
-| `HeatingScheduleController_update` | PATCH | `/devices/{id}/schedules/{scheduleId}` | Bearer: OWNER, ADMIN | M3 | `schedules` | `write` | `disabled_handwritten`, `error_not_found`, `error_not_found_handwritten`, `renamed` | `schedules_contract_test.dart` |
-| `HeatingScheduleController_remove` | DELETE | `/devices/{id}/schedules/{scheduleId}` | Bearer: OWNER, ADMIN | M3 | `schedules` | `write` | `error_not_found`, `error_not_found_handwritten` | `schedules_contract_test.dart` |
-| `EnvironmentController_current` | GET | `/weather/current` | Bearer, każda rola | M3 | `weather` | `read` | `error_no_data`, `error_no_data_handwritten`, `ok_handwritten`, `stale_nulls_handwritten` | `environment_history_contract_test.dart` |
-| `EnvironmentController_hourly` | GET | `/weather/hourly` | Bearer, każda rola | M3 | `weather` | `read` | `error_no_data`, `ok_handwritten` | `environment_history_contract_test.dart` |
-| `EnvironmentController_daily` | GET | `/weather/daily` | Bearer, każda rola | M3 | `weather` | `read` | `error_no_data`, `ok_handwritten` | `environment_history_contract_test.dart` |
-| `EnvironmentController_solarCurrent` | GET | `/solar/current` | Bearer, każda rola | M3 | `weather` | `read`, 2 ponowienia | `error_no_location`, `error_no_location_handwritten`, `ok_handwritten`, `polar_night_handwritten` | `environment_history_contract_test.dart` |
-| `EnvironmentController_pvForecast` | GET | `/pv/forecast` | Bearer, każda rola | M3 | `weather` | `read` | `error_not_configured`, `error_not_configured_handwritten`, `error_provider_handwritten`, `ok_handwritten` | `environment_history_contract_test.dart` |
-| `PvHeatingController_getPlan` | GET | `/devices/{id}/pv-heating-plan` | Bearer, każda rola | M3 | `device` | `read`, 2 ponowienia | `disabled`, `disabled_handwritten`, `hybrid_handwritten` | `schedules_contract_test.dart` |
-| `HistoryController_getEntityHistory` | GET | `/devices/{id}/entities/{entityId}/history` | Bearer, każda rola | M3 | `history` | `read`, 2 ponowienia | `error_entity_not_found`, `error_entity_not_found_handwritten`, `error_range_invalid`, `error_range_invalid_handwritten`, `error_validation`, `mixed_kinds_handwritten`, `relay`, `switch_handwritten`, `temperature_empty` | `environment_history_contract_test.dart` |
-| `AuthController_listSessions` | GET | `/auth/sessions` | Bearer, każda rola | M3 | `sessions` | `read`, 2 ponowienia | `owner` | `account_contract_test.dart` |
-| `AuthController_revokeSession` | DELETE | `/auth/sessions/{sessionId}` | Bearer, każda rola | M3 | `sessions` | `write` | `error_forbidden_handwritten`, `error_not_found`, `error_not_found_handwritten` | `account_contract_test.dart` |
-| `AuthController_logoutAll` | POST | `/auth/logout-all` | Bearer, każda rola | M3 | `sessions` | `write` | `error_session_revoked_handwritten` | `account_contract_test.dart` |
-| `AuthController_regenerateRecoveryCode` | POST | `/auth/recovery/regenerate` | Bearer, każda rola | M3 | `recovery` | `write` | `ok_handwritten` | `account_contract_test.dart` |
-| `AuthController_recoveryReset` | POST | `/auth/recovery/reset` | publiczny | M3 | `recovery` | `write` | `error_invalid_handwritten`, `error_rate_limited_handwritten` | `account_contract_test.dart` |
-| `UsersController_updateProfile` | PATCH | `/users/me/profile` | Bearer, każda rola | M3 | `settings` | `write` | `ok_handwritten`, `unchanged` | `account_contract_test.dart` |
+| Id | Metoda | Ścieżka | Autoryzacja | `homeId` | Kamień milowy | Funkcja | Timeout | Fixture'y | Testy na żywo |
+|---|---|---|---|---|---|---|---|---|---|
+| `HealthController_live` | GET | `/health/live` | publiczny | — | M1 | `connect` | `read` | `ok` | `appliance_fingerprint_contract_test.dart`, `auth_flow_contract_test.dart` |
+| `SetupController_getStatus` | GET | `/setup/status` | publiczny | — | M1 | `connect` | `read`, 2 ponowienia | `initialized`, `uninitialized` | `appliance_fingerprint_contract_test.dart`, `auth_flow_contract_test.dart`, `core_quirks_contract_test.dart`, `session_rotation_contract_test.dart` |
+| `AuthController_login` | POST | `/auth/login` | publiczny | — | M1 | `auth` | `write` | `error_invalid_credentials`, `error_validation`, `ok`, `ok.set-cookie.txt` | `appliance_fingerprint_contract_test.dart`, `auth_flow_contract_test.dart`, `capability_probe_contract_test.dart`, `core_quirks_contract_test.dart`, `devices_contract_test.dart`, `homes_contract_test.dart`, `management_contract_test.dart`, `session_rotation_contract_test.dart` |
+| `AuthController_refresh` | POST | `/auth/refresh` | token refresh | — | M1 | `session` | `refresh` | `ok`, `ok.set-cookie.txt` | `appliance_fingerprint_contract_test.dart`, `auth_flow_contract_test.dart`, `session_rotation_contract_test.dart` |
+| `AuthController_logout` | POST | `/auth/logout` | Bearer, każda rola | — | M1 | `settings` | `write` | `ok.set-cookie.txt` | `auth_flow_contract_test.dart` |
+| `AuthController_getMe` | GET | `/auth/me` | Bearer, każda rola | — | M1 | `session` | `read`, 2 ponowienia | `error_unauthorized`, `owner` | `auth_flow_contract_test.dart`, `session_rotation_contract_test.dart` |
+| `UsersController_getProfile` | GET | `/users/me/profile` | Bearer, każda rola | — | M1 | `session` | `read`, 2 ponowienia | `owner` | `auth_flow_contract_test.dart` |
+| `UsersController_changePassword` | POST | `/users/me/change-password` | Bearer, każda rola | — | M1 | `password` | `write` | `ok` | `auth_flow_contract_test.dart` |
+| `HomesController_list` | GET | `/homes` | Bearer, każda rola | — | M4 | `homes` | `read`, 2 ponowienia | `owner` | `homes_contract_test.dart` |
+| `RoomsController_list` | GET | `/rooms` | Bearer, każda rola | query | M1 | `home` | `read`, 2 ponowienia | `seeded` | `auth_flow_contract_test.dart`, `homes_contract_test.dart`, `management_contract_test.dart` |
+| `DevicesController_list` | GET | `/devices` | Bearer, każda rola | query | M1 | `home` | `read`, 2 ponowienia | `seeded` | `auth_flow_contract_test.dart`, `core_quirks_contract_test.dart`, `devices_contract_test.dart`, `homes_contract_test.dart` |
+| `DevicesController_get` | GET | `/devices/{id}` | Bearer, każda rola | — | M1 | `device` | `read`, 2 ponowienia | `fake_esphome`, `no_room_no_entities` | `auth_flow_contract_test.dart`, `core_quirks_contract_test.dart`, `devices_contract_test.dart` |
+| `SettingsController_getSystem` | GET | `/settings/system` | Bearer: OWNER, ADMIN, SERVICE | — | M2 | `settings` | `read`, 2 ponowienia | `ok` | `environment_history_contract_test.dart` |
+| `ApplianceUpdateController_getStatus` | GET | `/appliance/updates/status` | Bearer: OWNER, ADMIN | — | M2 | `settings` | `read`, 2 ponowienia | `checked_handwritten`, `unconfigured_handwritten` | `capability_probe_contract_test.dart` |
+| `DeviceEspHomeSyncController_setSwitchState` | PUT | `/devices/{id}/entities/{entityId}/state` | Bearer: OWNER, ADMIN | — | M2 | `device` | `write` | `error_entity_not_found`, `error_entity_not_writable`, `error_validation`, `gi_edge_dry_run_handwritten`, `gi_edge_requested_handwritten`, `legacy_off`, `legacy_ok_handwritten`, `legacy_on` | `control_contract_test.dart`, `edge_contract_test.dart` |
+| `DevicesController_update` | PATCH | `/devices/{id}` | Bearer: OWNER, ADMIN | — | M2 | `device` | `write` | `resumed`, `suspended_handwritten` | `control_contract_test.dart`, `edge_contract_test.dart`, `management_contract_test.dart` |
+| `DevicesController_updateControlStrategy` | PATCH | `/devices/{id}/control-strategy` | Bearer: OWNER, ADMIN | — | M2 | `device` | `write` | `error_validation`, `null_base_handwritten`, `ok_handwritten`, `seeded`, `suspended_handwritten` | `control_contract_test.dart` |
+| `AutomationsController_list` | GET | `/automations` | Bearer: OWNER, ADMIN | query | M4 | `automations` | `read`, 2 ponowienia | `empty_handwritten`, `rules_handwritten` | `homes_contract_test.dart`, `management_contract_test.dart` |
+| `AutomationsController_setEnabled` | PATCH | `/automations/{id}/enabled` | Bearer: OWNER, ADMIN | — | M4 | `automations` | `write` | `enabled_handwritten` | `management_contract_test.dart` |
+| `AutomationsController_remove` | DELETE | `/automations/{id}` | Bearer: OWNER, ADMIN | — | M4 | `automations` | `write` | `deleted_handwritten` | `management_contract_test.dart` |
+| `RoomsController_create` | POST | `/rooms` | Bearer: OWNER, ADMIN | body | M4 | `rooms` | `write` | `created_handwritten`, `error_name_exists_handwritten` | `management_contract_test.dart` |
+| `RoomsController_update` | PATCH | `/rooms/{id}` | Bearer: OWNER, ADMIN | — | M4 | `rooms` | `write` | `renamed_handwritten` | `management_contract_test.dart` |
+| `HeatingScheduleController_list` | GET | `/devices/{id}/schedules` | Bearer, każda rola | — | M3 | `schedules` | `read`, 2 ponowienia | `empty`, `one_row`, `two_rows_handwritten` | `schedules_contract_test.dart` |
+| `HeatingScheduleController_create` | POST | `/devices/{id}/schedules` | Bearer: OWNER, ADMIN | — | M3 | `schedules` | `write` | `created`, `created_handwritten`, `error_validation`, `error_validation_handwritten` | `schedules_contract_test.dart` |
+| `HeatingScheduleController_update` | PATCH | `/devices/{id}/schedules/{scheduleId}` | Bearer: OWNER, ADMIN | — | M3 | `schedules` | `write` | `disabled_handwritten`, `error_not_found`, `error_not_found_handwritten`, `renamed` | `schedules_contract_test.dart` |
+| `HeatingScheduleController_remove` | DELETE | `/devices/{id}/schedules/{scheduleId}` | Bearer: OWNER, ADMIN | — | M3 | `schedules` | `write` | `error_not_found`, `error_not_found_handwritten` | `schedules_contract_test.dart` |
+| `EnvironmentController_current` | GET | `/weather/current` | Bearer, każda rola | query | M3 | `weather` | `read` | `error_no_data`, `error_no_data_handwritten`, `ok_handwritten`, `stale_nulls_handwritten` | `environment_history_contract_test.dart`, `homes_contract_test.dart` |
+| `EnvironmentController_hourly` | GET | `/weather/hourly` | Bearer, każda rola | query | M3 | `weather` | `read` | `error_no_data`, `ok_handwritten` | `environment_history_contract_test.dart` |
+| `EnvironmentController_daily` | GET | `/weather/daily` | Bearer, każda rola | query | M3 | `weather` | `read` | `error_no_data`, `ok_handwritten` | `environment_history_contract_test.dart` |
+| `EnvironmentController_solarCurrent` | GET | `/solar/current` | Bearer, każda rola | query | M3 | `weather` | `read`, 2 ponowienia | `error_no_location`, `error_no_location_handwritten`, `ok_handwritten`, `polar_night_handwritten` | `environment_history_contract_test.dart` |
+| `EnvironmentController_pvForecast` | GET | `/pv/forecast` | Bearer, każda rola | query | M3 | `weather` | `read` | `error_not_configured`, `error_not_configured_handwritten`, `error_provider_handwritten`, `ok_handwritten` | `environment_history_contract_test.dart` |
+| `PvHeatingController_getPlan` | GET | `/devices/{id}/pv-heating-plan` | Bearer, każda rola | — | M3 | `device` | `read`, 2 ponowienia | `disabled`, `disabled_handwritten`, `hybrid_handwritten` | `schedules_contract_test.dart` |
+| `BoilerConfigController_get` | GET | `/devices/{id}/boiler/config` | Bearer, każda rola | — | M4 | `boiler` | `read`, 2 ponowienia | `shadow_handwritten`, `unsupported_handwritten` | zwolniony (niżej) |
+| `DeviceEventsController_list` | GET | `/devices/{id}/events` | Bearer, każda rola | — | M4 | `events` | `read`, 2 ponowienia | `empty_handwritten`, `events_handwritten` | zwolniony (niżej) |
+| `HomesController_members` | GET | `/homes/{homeId}/members` | Bearer, każda rola | — | M4 | `homes` | `read`, 2 ponowienia | `owner_handwritten` | zwolniony (niżej) |
+| `HomesController_accept` | POST | `/homes/invitations/accept` | Bearer, każda rola | — | M4 | `homes` | `write` | `accepted_handwritten`, `invite_invalid_handwritten` | zwolniony (niżej) |
+| `HomesController_role` | PUT | `/homes/{homeId}/members/{userId}/role` | Bearer, każda rola | — | M4 | `homes` | `write` | `last_owner_handwritten` | zwolniony (niżej) |
+| `HomesController_remove` | DELETE | `/homes/{homeId}/members/{userId}` | Bearer, każda rola | — | M4 | `homes` | `write` | `last_owner_handwritten` | zwolniony (niżej) |
+| `HistoryController_getEntityHistory` | GET | `/devices/{id}/entities/{entityId}/history` | Bearer, każda rola | — | M3 | `history` | `read`, 2 ponowienia | `error_entity_not_found`, `error_entity_not_found_handwritten`, `error_range_invalid`, `error_range_invalid_handwritten`, `error_validation`, `mixed_kinds_handwritten`, `relay`, `switch_handwritten`, `temperature_empty` | `environment_history_contract_test.dart` |
+| `AuthController_listSessions` | GET | `/auth/sessions` | Bearer, każda rola | — | M3 | `sessions` | `read`, 2 ponowienia | `owner` | `account_contract_test.dart` |
+| `AuthController_revokeSession` | DELETE | `/auth/sessions/{sessionId}` | Bearer, każda rola | — | M3 | `sessions` | `write` | `error_forbidden_handwritten`, `error_not_found`, `error_not_found_handwritten` | `account_contract_test.dart` |
+| `AuthController_logoutAll` | POST | `/auth/logout-all` | Bearer, każda rola | — | M3 | `sessions` | `write` | `error_session_revoked_handwritten` | `account_contract_test.dart` |
+| `AuthController_regenerateRecoveryCode` | POST | `/auth/recovery/regenerate` | Bearer, każda rola | — | M3 | `recovery` | `write` | `ok_handwritten` | `account_contract_test.dart` |
+| `AuthController_recoveryReset` | POST | `/auth/recovery/reset` | publiczny | — | M3 | `recovery` | `write` | `error_invalid_handwritten`, `error_rate_limited_handwritten` | `account_contract_test.dart` |
+| `UsersController_updateProfile` | PATCH | `/users/me/profile` | Bearer, każda rola | — | M3 | `settings` | `write` | `ok_handwritten`, `unchanged` | `account_contract_test.dart` |
+
+## Trasy nowsze niż przypięty backend
+
+Starsze wersje odpowiadają `HTTP_404`; aplikacja traktuje to jako brak funkcji. Odpowiedzi z nowszej wersji są nagrane w jej folderze fixture'ów.
+
+- `HomesController_list`: od `0690b4f`
+- `BoilerConfigController_get`: od `0690b4f`
+- `DeviceEventsController_list`: od `0690b4f`
+- `HomesController_members`: od `0690b4f`
+- `HomesController_accept`: od `0690b4f`
+- `HomesController_role`: od `0690b4f`
+- `HomesController_remove`: od `0690b4f`
 
 ## Zwolnienia z testu na żywo
 
-Brak: każdy wpis ma test kontraktowy na żywo.
+- `BoilerConfigController_get`: The contract stacks seed no GI Boiler device and the route is absent on the pinned backend; covered by unit tests on a hand-written fixture and by tools/mock_core.
+- `DeviceEventsController_list`: The contract stacks record no device events and the route is absent on the pinned backend; covered by unit tests on a hand-written fixture and by tools/mock_core.
+- `HomesController_members`: Needs a home with members on the newer backend; covered by unit tests on a hand-written fixture and by tools/mock_core.
+- `HomesController_accept`: Needs an invitation token, whose delivery is not part of the contract (BL-6); covered by unit tests and by tools/mock_core.
+- `HomesController_role`: Changes memberships of the seeded homes, which the shared contract stack must keep; covered by unit tests and by tools/mock_core.
+- `HomesController_remove`: Changes memberships of the seeded homes, which the shared contract stack must keep; covered by unit tests and by tools/mock_core.
 
 ## Legenda
 
-- **Autoryzacja:** „Bearer” to token dostępu w nagłówku `Authorization`; 401 wyzwala jedno odświeżenie sesji. „Ciasteczko refresh” to wyłącznie `POST /auth/refresh` z ręcznym nagłówkiem `Cookie` (plan §7.2).
+- **`homeId`:** gdzie wpis przyjmuje identyfikator domu. Klient wysyła go tylko wtedy, gdy `GET /homes` potwierdził obsługę domów; w pozostałych wpisach go odrzuca.
+- **Autoryzacja:** „Bearer” to token dostępu w nagłówku `Authorization`; 401 wyzwala jedno odświeżenie sesji. „Token refresh” to wyłącznie `POST /auth/refresh`: token w ręcznym nagłówku `Cookie` i w body `refreshToken` (ADR 0020).
 - **Timeout:** klasa z planu §6.6 (`read` 4/10 s, `write` 4/15 s, `refresh` 4/30 s); ponowienia tylko dla odczytów.
 - **Fixture'y:** pliki w `packages/gi_core_api/test/fixtures/core/8be59cd/<Id>/`.
 - **Testy na żywo:** pliki `test/contract/*_contract_test.dart`, których lista `liveCoverage` wymienia wpis. Pełną regułę pokrycia katalogu (fixture, test dekodujący fixture, test na żywo albo zwolnienie z powodem) sprawdza `packages/gi_core_api/test/catalog_coverage_test.dart` (plan §19.1).

@@ -86,7 +86,7 @@ final class DeviceDetailNotifierProvider
 }
 
 String _$deviceDetailNotifierHash() =>
-    r'3ff177ac820c8c4d0bf311bac4d175aef81ba471';
+    r'ce37e0387755999024290525f56f5def37c1f31e';
 
 /// `GET /devices/:id`, polled while the device details screen is visible
 /// and the app is in the foreground (plan §11): every 5 s, and every 15 s

@@ -1,0 +1,8 @@
+{
+  "statusCode": 422,
+  "code": "HOME_REQUIRED",
+  "message": "Specify homeId: you have access to several homes.",
+  "path": "/api/v1/weather/current",
+  "requestId": "9b50aeb8-2034-4ac2-9305-0142399f023a",
+  "timestamp": "2026-11-30T17:35:11.716Z"
+}

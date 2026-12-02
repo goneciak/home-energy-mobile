@@ -301,7 +301,7 @@ as UserRole,
 /// @nodoc
 mixin _$LoginResponse {
 
- String get accessToken; int get expiresIn; CurrentUser get user;
+ String get accessToken; int get expiresIn; CurrentUser get user; String? get refreshToken; int? get refreshExpiresIn;
 /// Create a copy of LoginResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -315,14 +315,14 @@ $LoginResponseCopyWith<LoginResponse> get copyWith => _$LoginResponseCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as LoginResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginResponse&&(identical(other.accessToken, _this.accessToken) || other.accessToken == _this.accessToken)&&(identical(other.expiresIn, _this.expiresIn) || other.expiresIn == _this.expiresIn)&&(identical(other.user, _this.user) || other.user == _this.user));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginResponse&&(identical(other.accessToken, _this.accessToken) || other.accessToken == _this.accessToken)&&(identical(other.expiresIn, _this.expiresIn) || other.expiresIn == _this.expiresIn)&&(identical(other.user, _this.user) || other.user == _this.user)&&(identical(other.refreshToken, _this.refreshToken) || other.refreshToken == _this.refreshToken)&&(identical(other.refreshExpiresIn, _this.refreshExpiresIn) || other.refreshExpiresIn == _this.refreshExpiresIn));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as LoginResponse;
-  return Object.hash(runtimeType,_this.accessToken,_this.expiresIn,_this.user);
+  return Object.hash(runtimeType,_this.accessToken,_this.expiresIn,_this.user,_this.refreshToken,_this.refreshExpiresIn);
 }
 
 
@@ -334,7 +334,7 @@ abstract mixin class $LoginResponseCopyWith<$Res>  {
   factory $LoginResponseCopyWith(LoginResponse value, $Res Function(LoginResponse) _then) = _$LoginResponseCopyWithImpl;
 @useResult
 $Res call({
- String accessToken, int expiresIn, CurrentUser user
+ String accessToken, int expiresIn, CurrentUser user, String? refreshToken, int? refreshExpiresIn
 });
 
 
@@ -351,12 +351,14 @@ class _$LoginResponseCopyWithImpl<$Res>
 
 /// Create a copy of LoginResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? accessToken = null,Object? expiresIn = null,Object? user = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? accessToken = null,Object? expiresIn = null,Object? user = null,Object? refreshToken = freezed,Object? refreshExpiresIn = freezed,}) {
   return _then(LoginResponse(
 accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
 as String,expiresIn: null == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
 as int,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
-as CurrentUser,
+as CurrentUser,refreshToken: freezed == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
+as String?,refreshExpiresIn: freezed == refreshExpiresIn ? _self.refreshExpiresIn : refreshExpiresIn // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 /// Create a copy of LoginResponse
@@ -450,10 +452,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String accessToken,  int expiresIn,  CurrentUser user)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String accessToken,  int expiresIn,  CurrentUser user,  String? refreshToken,  int? refreshExpiresIn)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LoginResponse() when $default != null:
-return $default(_that.accessToken,_that.expiresIn,_that.user);case _:
+return $default(_that.accessToken,_that.expiresIn,_that.user,_that.refreshToken,_that.refreshExpiresIn);case _:
   return orElse();
 
 }
@@ -471,10 +473,10 @@ return $default(_that.accessToken,_that.expiresIn,_that.user);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String accessToken,  int expiresIn,  CurrentUser user)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String accessToken,  int expiresIn,  CurrentUser user,  String? refreshToken,  int? refreshExpiresIn)  $default,) {final _that = this;
 switch (_that) {
 case _LoginResponse():
-return $default(_that.accessToken,_that.expiresIn,_that.user);case _:
+return $default(_that.accessToken,_that.expiresIn,_that.user,_that.refreshToken,_that.refreshExpiresIn);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -491,10 +493,10 @@ return $default(_that.accessToken,_that.expiresIn,_that.user);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String accessToken,  int expiresIn,  CurrentUser user)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String accessToken,  int expiresIn,  CurrentUser user,  String? refreshToken,  int? refreshExpiresIn)?  $default,) {final _that = this;
 switch (_that) {
 case _LoginResponse() when $default != null:
-return $default(_that.accessToken,_that.expiresIn,_that.user);case _:
+return $default(_that.accessToken,_that.expiresIn,_that.user,_that.refreshToken,_that.refreshExpiresIn);case _:
   return null;
 
 }
@@ -506,12 +508,14 @@ return $default(_that.accessToken,_that.expiresIn,_that.user);case _:
 @JsonSerializable()
 
 class _LoginResponse extends LoginResponse {
-  const _LoginResponse({required this.accessToken, required this.expiresIn, required this.user}): super._();
+  const _LoginResponse({required this.accessToken, required this.expiresIn, required this.user, this.refreshToken, this.refreshExpiresIn}): super._();
   factory _LoginResponse.fromJson(Map<String, dynamic> json) => _$LoginResponseFromJson(json);
 
 @override final  String accessToken;
 @override final  int expiresIn;
 @override final  CurrentUser user;
+@override final  String? refreshToken;
+@override final  int? refreshExpiresIn;
 
 /// Create a copy of LoginResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -526,13 +530,13 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoginResponse&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.expiresIn, expiresIn) || other.expiresIn == expiresIn)&&(identical(other.user, user) || other.user == user));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoginResponse&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.expiresIn, expiresIn) || other.expiresIn == expiresIn)&&(identical(other.user, user) || other.user == user)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.refreshExpiresIn, refreshExpiresIn) || other.refreshExpiresIn == refreshExpiresIn));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,accessToken,expiresIn,user);
+    return Object.hash(runtimeType,accessToken,expiresIn,user,refreshToken,refreshExpiresIn);
 }
 
 
@@ -544,7 +548,7 @@ abstract mixin class _$LoginResponseCopyWith<$Res> implements $LoginResponseCopy
   factory _$LoginResponseCopyWith(_LoginResponse value, $Res Function(_LoginResponse) _then) = __$LoginResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String accessToken, int expiresIn, CurrentUser user
+ String accessToken, int expiresIn, CurrentUser user, String? refreshToken, int? refreshExpiresIn
 });
 
 
@@ -561,12 +565,14 @@ class __$LoginResponseCopyWithImpl<$Res>
 
 /// Create a copy of LoginResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? accessToken = null,Object? expiresIn = null,Object? user = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? accessToken = null,Object? expiresIn = null,Object? user = null,Object? refreshToken = freezed,Object? refreshExpiresIn = freezed,}) {
   return _then(_LoginResponse(
 accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
 as String,expiresIn: null == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
 as int,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
-as CurrentUser,
+as CurrentUser,refreshToken: freezed == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
+as String?,refreshExpiresIn: freezed == refreshExpiresIn ? _self.refreshExpiresIn : refreshExpiresIn // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -586,7 +592,7 @@ $CurrentUserCopyWith<$Res> get user {
 /// @nodoc
 mixin _$RefreshResponse {
 
- String get accessToken; int get expiresIn;
+ String get accessToken; int get expiresIn; String? get refreshToken; int? get refreshExpiresIn;
 /// Create a copy of RefreshResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -600,14 +606,14 @@ $RefreshResponseCopyWith<RefreshResponse> get copyWith => _$RefreshResponseCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as RefreshResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RefreshResponse&&(identical(other.accessToken, _this.accessToken) || other.accessToken == _this.accessToken)&&(identical(other.expiresIn, _this.expiresIn) || other.expiresIn == _this.expiresIn));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RefreshResponse&&(identical(other.accessToken, _this.accessToken) || other.accessToken == _this.accessToken)&&(identical(other.expiresIn, _this.expiresIn) || other.expiresIn == _this.expiresIn)&&(identical(other.refreshToken, _this.refreshToken) || other.refreshToken == _this.refreshToken)&&(identical(other.refreshExpiresIn, _this.refreshExpiresIn) || other.refreshExpiresIn == _this.refreshExpiresIn));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as RefreshResponse;
-  return Object.hash(runtimeType,_this.accessToken,_this.expiresIn);
+  return Object.hash(runtimeType,_this.accessToken,_this.expiresIn,_this.refreshToken,_this.refreshExpiresIn);
 }
 
 
@@ -619,7 +625,7 @@ abstract mixin class $RefreshResponseCopyWith<$Res>  {
   factory $RefreshResponseCopyWith(RefreshResponse value, $Res Function(RefreshResponse) _then) = _$RefreshResponseCopyWithImpl;
 @useResult
 $Res call({
- String accessToken, int expiresIn
+ String accessToken, int expiresIn, String? refreshToken, int? refreshExpiresIn
 });
 
 
@@ -636,11 +642,13 @@ class _$RefreshResponseCopyWithImpl<$Res>
 
 /// Create a copy of RefreshResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? accessToken = null,Object? expiresIn = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? accessToken = null,Object? expiresIn = null,Object? refreshToken = freezed,Object? refreshExpiresIn = freezed,}) {
   return _then(RefreshResponse(
 accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
 as String,expiresIn: null == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
-as int,
+as int,refreshToken: freezed == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
+as String?,refreshExpiresIn: freezed == refreshExpiresIn ? _self.refreshExpiresIn : refreshExpiresIn // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -725,10 +733,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String accessToken,  int expiresIn)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String accessToken,  int expiresIn,  String? refreshToken,  int? refreshExpiresIn)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RefreshResponse() when $default != null:
-return $default(_that.accessToken,_that.expiresIn);case _:
+return $default(_that.accessToken,_that.expiresIn,_that.refreshToken,_that.refreshExpiresIn);case _:
   return orElse();
 
 }
@@ -746,10 +754,10 @@ return $default(_that.accessToken,_that.expiresIn);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String accessToken,  int expiresIn)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String accessToken,  int expiresIn,  String? refreshToken,  int? refreshExpiresIn)  $default,) {final _that = this;
 switch (_that) {
 case _RefreshResponse():
-return $default(_that.accessToken,_that.expiresIn);case _:
+return $default(_that.accessToken,_that.expiresIn,_that.refreshToken,_that.refreshExpiresIn);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -766,10 +774,10 @@ return $default(_that.accessToken,_that.expiresIn);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String accessToken,  int expiresIn)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String accessToken,  int expiresIn,  String? refreshToken,  int? refreshExpiresIn)?  $default,) {final _that = this;
 switch (_that) {
 case _RefreshResponse() when $default != null:
-return $default(_that.accessToken,_that.expiresIn);case _:
+return $default(_that.accessToken,_that.expiresIn,_that.refreshToken,_that.refreshExpiresIn);case _:
   return null;
 
 }
@@ -781,11 +789,13 @@ return $default(_that.accessToken,_that.expiresIn);case _:
 @JsonSerializable()
 
 class _RefreshResponse extends RefreshResponse {
-  const _RefreshResponse({required this.accessToken, required this.expiresIn}): super._();
+  const _RefreshResponse({required this.accessToken, required this.expiresIn, this.refreshToken, this.refreshExpiresIn}): super._();
   factory _RefreshResponse.fromJson(Map<String, dynamic> json) => _$RefreshResponseFromJson(json);
 
 @override final  String accessToken;
 @override final  int expiresIn;
+@override final  String? refreshToken;
+@override final  int? refreshExpiresIn;
 
 /// Create a copy of RefreshResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -800,13 +810,13 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RefreshResponse&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.expiresIn, expiresIn) || other.expiresIn == expiresIn));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RefreshResponse&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.expiresIn, expiresIn) || other.expiresIn == expiresIn)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.refreshExpiresIn, refreshExpiresIn) || other.refreshExpiresIn == refreshExpiresIn));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,accessToken,expiresIn);
+    return Object.hash(runtimeType,accessToken,expiresIn,refreshToken,refreshExpiresIn);
 }
 
 
@@ -818,7 +828,7 @@ abstract mixin class _$RefreshResponseCopyWith<$Res> implements $RefreshResponse
   factory _$RefreshResponseCopyWith(_RefreshResponse value, $Res Function(_RefreshResponse) _then) = __$RefreshResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String accessToken, int expiresIn
+ String accessToken, int expiresIn, String? refreshToken, int? refreshExpiresIn
 });
 
 
@@ -835,11 +845,13 @@ class __$RefreshResponseCopyWithImpl<$Res>
 
 /// Create a copy of RefreshResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? accessToken = null,Object? expiresIn = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? accessToken = null,Object? expiresIn = null,Object? refreshToken = freezed,Object? refreshExpiresIn = freezed,}) {
   return _then(_RefreshResponse(
 accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
 as String,expiresIn: null == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
-as int,
+as int,refreshToken: freezed == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
+as String?,refreshExpiresIn: freezed == refreshExpiresIn ? _self.refreshExpiresIn : refreshExpiresIn // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 

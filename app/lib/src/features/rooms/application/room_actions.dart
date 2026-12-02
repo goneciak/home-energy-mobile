@@ -1,25 +1,33 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/features/appliance/application/core_client_providers.dart';
-import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/devices/application/device_detail_notifier.dart';
 import 'package:gi_home/src/features/devices/application/device_list_notifier.dart';
+import 'package:gi_home/src/features/devices/application/device_repositories.dart';
 import 'package:gi_home/src/features/devices/application/rooms_notifier.dart';
+import 'package:gi_home/src/features/homes/application/permission_providers.dart';
+import 'package:gi_home/src/features/homes/domain/permission_resolver.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'room_actions.g.dart';
 
-/// Whether the signed-in role may create and rename rooms and move devices
-/// between them (OWNER and ADMIN). Nothing here calls GI Core without it,
-/// so USER never causes a 403, and USER sees no edit control.
+/// Whether the signed-in user may create rooms in the active home (on a GI
+/// Core without homes: OWNER and ADMIN). Nothing here calls GI Core without
+/// it, and without it no edit control is shown.
 @Riverpod(keepAlive: true)
-bool roomsManageAllowed(Ref ref) {
-  final role = ref.watch(currentUserProvider.select((user) => user?.role));
-  return role != null &&
-      GiEndpoints.roomsCreate.allows(role) &&
-      GiEndpoints.roomsUpdate.allows(role) &&
-      GiEndpoints.updateDevice.allows(role);
-}
+bool roomsManageAllowed(Ref ref) =>
+    ref.watch(accessContextProvider).allows(HomeOperation.createRoom);
+
+/// Whether a room of home [homeId] may be renamed.
+@riverpod
+bool roomEditAllowed(Ref ref, String? homeId) => ref
+    .watch(accessContextProvider)
+    .allows(HomeOperation.editRoom, homeId: homeId);
+
+/// Whether a device of home [homeId] may be moved to another room.
+@riverpod
+bool deviceMoveAllowed(Ref ref, String? homeId) => ref
+    .watch(accessContextProvider)
+    .allows(HomeOperation.moveDevice, homeId: homeId);
 
 /// How a room write ended.
 sealed class RoomWriteResult {
@@ -76,15 +84,19 @@ class RoomActions extends _$RoomActions {
 
   /// `POST /rooms`. The caller has validated the name (see `RoomForm`); an
   /// empty [description] is not sent. `sortOrder` is never sent.
-  Future<RoomWriteResult> create(String name, {String? description}) =>
-      _run((client) async {
-        final room = await client.createRoom(
-          name.trim(),
-          description: _nonEmpty(description),
-        );
-        await _reloadRooms();
-        return RoomWritten(room: room);
-      });
+  Future<RoomWriteResult> create(String name, {String? description}) {
+    // The room goes to the active home; a GI Core without homes names none.
+    final homeId = ref.read(accessContextProvider).homes.activeHome?.id;
+    return _run(HomeOperation.createRoom, homeId, (client) async {
+      final room = await client.createRoom(
+        name.trim(),
+        description: _nonEmpty(description),
+        homeId: homeId,
+      );
+      await _reloadRooms();
+      return RoomWritten(room: room);
+    });
+  }
 
   /// `PATCH /rooms/:id` with the name and the description (an empty one
   /// clears it); the `sortOrder` the room has stays as it is.
@@ -92,7 +104,7 @@ class RoomActions extends _$RoomActions {
     String id, {
     required String name,
     String? description,
-  }) => _run((client) async {
+  }) => _run(HomeOperation.editRoom, _roomHomeId(id), (client) async {
     final text = _nonEmpty(description);
     final room = await client.updateRoom(
       id,
@@ -106,12 +118,23 @@ class RoomActions extends _$RoomActions {
 
   /// `PATCH /devices/:id` with only `{"roomId": …}`; a `null` [roomId]
   /// unassigns the device.
-  Future<RoomWriteResult> moveDevice(String deviceId, String? roomId) =>
-      _run((client) async {
-        final device = await client.setDeviceRoom(deviceId, roomId);
-        await _reloadDevices(deviceId);
-        return RoomWritten(device: device);
-      });
+  Future<RoomWriteResult> moveDevice(String deviceId, String? roomId) => _run(
+    HomeOperation.moveDevice,
+    ref.read(deviceHomeIdProvider(deviceId)),
+    (client) async {
+      final device = await client.setDeviceRoom(deviceId, roomId);
+      await _reloadDevices(deviceId);
+      return RoomWritten(device: device);
+    },
+  );
+
+  String? _roomHomeId(String id) => ref
+      .read(roomsRepositoryProvider)
+      .lastRooms
+      ?.value
+      .where((room) => room.id == id)
+      .firstOrNull
+      ?.homeId;
 
   /// Reads back what the screens show after a 2xx. Best effort: the write
   /// is already confirmed, so a reload that fails must not turn it into a
@@ -143,10 +166,16 @@ class RoomActions extends _$RoomActions {
   }
 
   Future<RoomWriteResult> _run(
+    HomeOperation operation,
+    String? homeId,
     Future<RoomWriteResult> Function(GiCoreClient client) write,
   ) async {
     final client = ref.read(giCoreClientProvider);
-    if (state || client == null || !ref.read(roomsManageAllowedProvider)) {
+    // Checked when the write is sent, with the access as it is now.
+    final allowed = ref
+        .read(accessContextProvider)
+        .allows(operation, homeId: homeId);
+    if (state || client == null || !allowed) {
       return RoomWriteFailed(StateError('room write not allowed'));
     }
     state = true;

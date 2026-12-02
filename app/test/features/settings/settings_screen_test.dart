@@ -268,7 +268,7 @@ void main() {
       expect(core.requestedRoutes, contains(logoutRoute));
       expect(find.text('Zaloguj się'), findsOneWidget);
       expect(find.textContaining('Wylogowano z telefonu'), findsNothing);
-      expect(vault.cookie, isNull);
+      expect(vault.credential, isNull);
       expect(container.read(currentUserProvider), isNull);
     });
 
@@ -284,7 +284,7 @@ void main() {
       expect(core.requestedRoutes, contains(logoutRoute));
       expect(find.text('Zaloguj się'), findsOneWidget);
       expect(find.textContaining('Wylogowano z telefonu'), findsOneWidget);
-      expect(vault.cookie, isNull);
+      expect(vault.credential, isNull);
       expect(container.read(currentUserProvider), isNull);
     });
   });

@@ -21,11 +21,40 @@ Test `app/test/tooling/store_docs_test.dart` sprawdza, że ten dokument zawiera
 `sha`, `shortSha` i `pinnedAt` z pliku. Zmiana przypięcia bez zmiany tego
 dokumentu zatrzymuje testy.
 
+## Dwie generacje GI Core
+
+Aplikacja rozpoznaje generację po zachowaniu, nie po numerze wersji.
+
+| | `8be59cd` (przypięty) | `0690b4f` (nowszy) |
+|---|---|---|
+| Domy (`GET /homes`) | brak (`HTTP_404`): bez interfejsu domów, `homeId` nigdy nie jest wysyłany | wybór domu, `homeId`, role w domu ([ADR 0022](decisions/0022-home-context-permissions.md)) |
+| Sesja | ciasteczko refresh | tryb mobilny, token w treści ([ADR 0020](decisions/0020-mobile-session-mode.md)) |
+| Testy kontraktowe na żywo (2026-12-01) | tak | tak, z jednym domem i z kilkoma |
+| Fixture'y | `fixtures/core/8be59cd/` | wybrane odpowiedzi w `fixtures/core/0690b4f/` (dane testowe) |
+| Snapshot specyfikacji | `contract/openapi/core-8be59cd.json` | brak |
+
+Wyniki z 2026-12-01 (`dart test -t contract -j 1`, własne stosy z
+`-Seed -EdgeSim`), jako zaliczone / niezaliczone / pominięte:
+
+| Stos | Wynik |
+|---|---|
+| `8be59cd` | 97 / 0 / 10 |
+| `0690b4f`, jeden dom | 99 / 0 / 8 |
+| `0690b4f`, kilka domów (`-MultiHome`) | 105 / 0 / 2 |
+
+Pominięte są testy, które dotyczą drugiego układu (domy albo ich brak), oraz
+test dwóch urządzeń jednocześnie, którego w tym przebiegu nie uruchomiono. Żadnej
+z generacji nie sprawdzono z obecną aplikacją na fizycznym urządzeniu GI Home, a
+testu `integration_test` dla domów nie uruchomiono na emulatorze ani telefonie.
+Przypięcie zostaje na `8be59cd`, dopóki właściciel nie zdecyduje inaczej.
+
+## Zakres przypięcia
+
 **Deklarowany zakres:** wersja 1.0 aplikacji jest sprawdzona z GI Core na
 commicie z tabeli (testy kontraktowe na żywo, nagrane fixture'y w
 `packages/gi_core_api/test/fixtures/core/8be59cd/`, snapshot specyfikacji
 `contract/openapi/core-8be59cd.json`). Zakresu „od–do” nie deklarujemy:
-wspieramy ten commit i nowsze wydania, dopóki nocny test kontraktowy na `main`
+wspieramy ten commit, sprawdzony commit `0690b4f` i nowsze wydania, dopóki nocny test kontraktowy na `main`
 backendu (kanarek, nie blokuje) i `tools/spec_diff.dart` nie zgłaszają dryfu.
 Starsze wersje backendu nie były sprawdzane.
 
@@ -39,6 +68,10 @@ Stan faktyczny w kodzie, bez obietnic:
 - **Brak bramki wersji.** Aplikacja nie porównuje wersji GI Core z żadnym
   zakresem i nie pokazuje komunikatu „zaktualizuj urządzenie” ani „zaktualizuj
   aplikację”. To znana luka, nie zachowanie do obiecania w sklepie.
+- **Domy i sesja.** Obsługę domów rozstrzyga `GET /homes`, a transport
+  tokenu refresh odpowiedź logowania i odświeżenia. Zapisana sesja przechodzi
+  między generacjami bez ponownego logowania (sprawdzone testami
+  kontraktowymi).
 - **Wykrywanie funkcji (feature probing).** Dla opcjonalnych funkcji
   (harmonogramy, plan PV, historia, lista sesji) aplikacja raz na połączenie i
   zalogowanego użytkownika sprawdza tanim GET-em, czy trasa istnieje.
@@ -96,3 +129,30 @@ jest błąd wydania.
 6. Wpis do tabeli wydań przy najbliższym tagu.
 
 Zmianę przypięcia robi się w osobnym PR razem z nagranymi fixture'ami.
+
+## GI Boiler
+
+Ekran GI Boiler korzysta z `GET /devices/{id}/boiler/config` oraz z encji
+urządzenia. Trasa istnieje w nowszej generacji GI Core; starsza odpowiada
+`HTTP_404`, co aplikacja traktuje jako brak konfiguracji (ekran pokazuje wtedy
+same odczyty). Kształt odpowiedzi tej trasy jest odtworzony w fixture'ach testowych
+(`fixtures/core/0690b4f/BoilerConfigController_get/`); test kontraktowy na
+żywo wymaga stosu z urządzeniem GI Boiler. Aplikacja nie wywołuje
+metody zapisu tej trasy.
+
+## Zdarzenia urządzeń i członkowie domu
+
+Ekran zdarzeń korzysta z `GET /devices/{id}/events?limit=`, ekran „Dom i
+członkowie” z `GET /homes/{homeId}/members`, `POST /homes/invitations/accept`,
+`PUT /homes/{homeId}/members/{userId}/role` i
+`DELETE /homes/{homeId}/members/{userId}`. Trasy istnieją w nowszej generacji GI
+Core; starsza odpowiada `HTTP_404`, co aplikacja traktuje jako brak funkcji
+(ekran zdarzeń pokazuje komunikat, a ekran domów w ogóle się nie otwiera, bo
+starszy GI Core nie ma domów).
+
+Odpowiedzi tych tras nie mają nagrań: fixture'y w
+`fixtures/core/0690b4f/DeviceEventsController_list/` oraz
+`HomesController_*` są pisane ręcznie na podstawie kodu usług, a testy
+kontraktowe na żywo są zwolnione z powodem (stosy kontraktowe nie mają
+dziennika zdarzeń, dodatkowych członków ani tokenu zaproszenia). Pokrywają je
+testy jednostkowe, tryb demo i `tools/mock_core`.

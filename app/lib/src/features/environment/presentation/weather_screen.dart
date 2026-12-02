@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/core/l10n/l10n.dart';
 import 'package:gi_home/src/core/platform/platform_providers.dart';
 import 'package:gi_home/src/core/theme/gi_tokens.dart';
@@ -6,6 +9,7 @@ import 'package:gi_home/src/features/environment/application/environment_provide
 import 'package:gi_home/src/features/environment/presentation/widgets/pv_forecast_card.dart';
 import 'package:gi_home/src/features/environment/presentation/widgets/solar_card.dart';
 import 'package:gi_home/src/features/environment/presentation/widgets/weather_card.dart';
+import 'package:gi_home/src/features/homes/application/home_context_notifier.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// "Pogoda i słońce" (plan §4.2): weather now, by hour and by day, the sun
@@ -32,7 +36,16 @@ class WeatherScreen extends ConsumerWidget {
       ..invalidate(weatherHourlyProvider)
       ..invalidate(weatherDailyProvider);
 
+    // A refusal about the home is only solved by reading the homes again.
+    void retryHomes(AsyncValue<Object?> failed) {
+      if (failed.error case final ApiFailure failure
+          when failure.isHomeRequired || failure.isHomeAccessFailure) {
+        unawaited(ref.read(homeContextProvider.notifier).refresh());
+      }
+    }
+
     Future<void> refresh() async {
+      unawaited(ref.read(homeContextProvider.notifier).refresh());
       retryWeather();
       ref
         ..invalidate(solarStatusProvider)
@@ -65,19 +78,28 @@ class WeatherScreen extends ConsumerWidget {
               daily: daily,
               zone: zone,
               now: now,
-              onRetry: retryWeather,
+              onRetry: () {
+                retryHomes(current);
+                retryWeather();
+              },
             ),
             gap,
             SolarCard(
               solar: solar,
               zone: zone,
-              onRetry: () => ref.invalidate(solarStatusProvider),
+              onRetry: () {
+                retryHomes(solar);
+                ref.invalidate(solarStatusProvider);
+              },
             ),
             if (PvForecastCard.isVisible(pv)) ...[
               gap,
               PvForecastCard(
                 forecast: pv,
-                onRetry: () => ref.invalidate(pvForecastProvider),
+                onRetry: () {
+                  retryHomes(pv);
+                  ref.invalidate(pvForecastProvider);
+                },
               ),
             ],
           ],

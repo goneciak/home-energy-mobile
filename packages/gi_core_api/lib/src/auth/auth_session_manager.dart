@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:gi_core_api/src/auth/auth_state.dart';
 import 'package:gi_core_api/src/auth/monotonic_clock.dart';
 import 'package:gi_core_api/src/auth/refresh_cookie.dart';
+import 'package:gi_core_api/src/auth/refresh_credential.dart';
 import 'package:gi_core_api/src/auth/token_vault.dart';
 import 'package:gi_core_api/src/catalog/endpoint.dart';
 import 'package:gi_core_api/src/catalog/endpoints.dart';
@@ -23,11 +24,15 @@ typedef ApplianceRenamed = void Function(String deviceName);
 
 /// The single owner of the GI Core session (plan §7.4).
 ///
-/// * It is the only code that reads or sends the refresh cookie, using its
+/// * It is the only code that reads or sends the refresh token, using its
 ///   own [Dio] without the auth interceptor and without a CancelToken.
+/// * Login and refresh ask for mobile session mode (`X-GI-Client: mobile`).
+///   Every refresh carries the token both as the cookie and in the body, so
+///   one request works whether or not the GI Core has that mode, and a stored
+///   cookie session survives an upgrade or a downgrade (ADR 0020).
 /// * [ensureFresh] is single-flight: concurrent callers share one refresh,
 ///   and a lock serialises refresh, login and logout.
-/// * Write-ahead: a rotated cookie is persisted before the new access token
+/// * Write-ahead: a rotated token is persisted before the new access token
 ///   becomes visible to anyone.
 /// * A refresh whose outcome is unknown is never repeated blindly: the next
 ///   attempt waits for a successful `GET /health/live` first.
@@ -43,7 +48,7 @@ final class AuthSessionManager implements AccessTokenSource {
   /// `expectedInitializedAt` and `expectedDeviceName` are the appliance
   /// fingerprint of the stored session (plan §9.3). When
   /// `expectedInitializedAt` is set, `GET /setup/status` is checked before
-  /// a refresh (at most once a minute) and the cookie is only sent when it
+  /// a refresh (at most once a minute) and the token is only sent when it
   /// reports the same `initializedAt`:
   ///
   /// * a different `initializedAt` → [ApiFailure.differentAppliance];
@@ -69,6 +74,10 @@ final class AuthSessionManager implements AccessTokenSource {
        _now = now ?? _utcNow,
        _deviceName = expectedDeviceName;
 
+  /// Asks GI Core for the refresh token in the response body. GI Core
+  /// compares the value exactly.
+  static const _mobileClient = {'x-gi-client': 'mobile'};
+
   static const _applianceCheckTtl = Duration(seconds: 60);
 
   /// A persisted access token is used on cold start only while it stays
@@ -89,7 +98,7 @@ final class AuthSessionManager implements AccessTokenSource {
   final _states = StreamController<AuthState>.broadcast();
   Future<String>? _inFlight;
   _AccessToken? _access;
-  RefreshCookie? _cookie;
+  RefreshCredential? _credential;
   bool _ambiguous = false;
   bool _loggingOut = false;
   Duration? _applianceCheckedAt;
@@ -106,19 +115,19 @@ final class AuthSessionManager implements AccessTokenSource {
   Stream<AuthState> get states => _states.stream;
 
   /// When the 30-day session ends and the user must log in again.
-  DateTime? get sessionExpiresAt => _cookie?.absoluteExpiry;
+  DateTime? get sessionExpiresAt => _credential?.absoluteExpiry;
 
   /// Whether the last refresh had an unknown outcome; the next one waits
   /// for `GET /health/live` to succeed.
   bool get isRefreshAmbiguous => _ambiguous;
 
-  /// Resolves the stored session on cold start. Absent cookie →
-  /// unauthenticated; an unreadable cookie the vault wiped →
+  /// Resolves the stored session on cold start. No stored token →
+  /// unauthenticated; an unreadable one the vault wiped →
   /// [AuthState.sessionLost] with [SessionLostReason.vaultWiped]; a session
-  /// the server (or the cookie's expiry) ended →
+  /// the server (or the token's expiry) ended →
   /// [AuthState.sessionLost] with its reason. Outcomes that are not known
   /// (unreachable, vault unavailable, different or reset appliance) throw and
-  /// leave the state [AuthState.unknown] with the cookie kept, so the app can
+  /// leave the state [AuthState.unknown] with the token kept, so the app can
   /// retry or decide.
   ///
   /// A persisted access token still valid for more than
@@ -126,7 +135,7 @@ final class AuthSessionManager implements AccessTokenSource {
   /// the appliance fingerprint check; one the server rejects is refreshed
   /// once, like any other 401.
   Future<AuthState> restore() async {
-    if (_cookie == null) {
+    if (_credential == null) {
       switch (await _readVault()) {
         case VaultAbsent(wiped: true):
           // The unusable entry is already gone; the login screen says why.
@@ -137,8 +146,8 @@ final class AuthSessionManager implements AccessTokenSource {
           return _state;
         case VaultUnavailable():
           throw const ApiFailure.vaultUnavailable();
-        case VaultPresent(:final cookie):
-          _cookie = cookie;
+        case VaultPresent(:final credential):
+          _credential = credential;
       }
     }
     try {
@@ -147,22 +156,25 @@ final class AuthSessionManager implements AccessTokenSource {
       final user = await _fetchMeOnRestore(token);
       _setState(AuthState.authenticated(user));
     } on SessionLostFailure {
-      // Definitive: the cookie is wiped and the state carries the reason.
+      // Definitive: the token is wiped and the state carries the reason.
       if (_state is! AuthSessionLost) rethrow;
     }
     return _state;
   }
 
   /// `POST /auth/login` with exactly `{email, password}`. On success the
-  /// refresh cookie is persisted before the session becomes authenticated.
+  /// refresh token (from the body, else the cookie) is persisted before the
+  /// session becomes authenticated.
   Future<CurrentUser> login({
     required String email,
     required String password,
   }) => _lock.synchronized(() async {
+    await _verifyApplianceLocked();
     const endpoint = GiEndpoints.authLogin;
     final response = await _send(
       endpoint,
       data: LoginRequest(email: email, password: password).toJson(),
+      headers: _mobileClient,
     );
     final body = decodeResponse(
       endpoint,
@@ -171,14 +183,11 @@ final class AuthSessionManager implements AccessTokenSource {
       mode: _decodeMode,
       encode: (body) => body.toJson(),
     );
-    final selection = RefreshCookieCodec.select(
-      _setCookies(response),
-      now: _now(),
-    );
-    if (selection is! RefreshCookieFound) {
+    final credential = _issuedCredential(response);
+    if (credential == null) {
       throw const ApiFailure.refreshCookieMissing();
     }
-    await _persist(selection.cookie);
+    await _persist(credential);
     _ambiguous = false;
     await _useAccessToken(body.accessToken, body.expiresIn);
     _setState(AuthState.authenticated(body.user));
@@ -189,6 +198,8 @@ final class AuthSessionManager implements AccessTokenSource {
   /// ALWAYS wipes local credentials, even when the server is unreachable.
   /// An access token the server rejects as expired or invalid (it may have
   /// aged while the device slept) is refreshed once and the logout resent.
+  /// This is the one write sent twice: ending a session is idempotent, unlike
+  /// the writes `AuthInterceptor` refuses to repeat.
   Future<LogoutResult> logout() async {
     _loggingOut = true;
     var serverSessionEnded = false;
@@ -263,7 +274,21 @@ final class AuthSessionManager implements AccessTokenSource {
         return true;
       });
 
+  /// Checks the fingerprint now, before credentials other than the session's
+  /// own are sent (password recovery). Throws
+  /// [ApiFailure.differentAppliance] or [ApiFailure.applianceReset].
+  Future<void> verifyAppliance() => _lock.synchronized(_verifyApplianceLocked);
+
+  /// Completes once the login, refresh or logout running now has ended,
+  /// including what it stores.
+  Future<void> settled() => _lock.synchronized(() {});
+
   Future<void> dispose() => _states.close();
+
+  Future<void> _verifyApplianceLocked() {
+    _applianceCheckedAt = null;
+    return _checkAppliance();
+  }
 
   bool _needsRefresh(_AccessToken token, bool force, String? rejectedToken) {
     if (force) return rejectedToken == null || rejectedToken == token.value;
@@ -276,7 +301,7 @@ final class AuthSessionManager implements AccessTokenSource {
   /// The session ended (logout or loss) and no credentials are held.
   bool get _hasEnded =>
       _access == null &&
-      _cookie == null &&
+      _credential == null &&
       (_state is AuthUnauthenticated || _state is AuthSessionLost);
 
   /// Makes a token from the server the current one and persists it with its
@@ -307,15 +332,17 @@ final class AuthSessionManager implements AccessTokenSource {
   /// The token only goes to the appliance it was issued by, so the
   /// fingerprint is checked first. Runs under the lock.
   Future<void> _adoptPersistedAccess() async {
-    final cookie = _cookie;
-    if (_access != null || cookie == null || cookie.isExpiredAt(_now())) {
+    final credential = _credential;
+    if (_access != null ||
+        credential == null ||
+        credential.isExpiredAt(_now())) {
       return;
     }
     final PersistedAccessToken? stored;
     try {
       stored = await _vault.readAccessToken();
     } on Object {
-      return; // Unreadable: refresh with the cookie instead.
+      return; // Unreadable: refresh with the stored token instead.
     }
     if (stored == null) return;
     final remaining = stored.expiresAt.difference(_now());
@@ -385,7 +412,7 @@ final class AuthSessionManager implements AccessTokenSource {
     await _waitUntilForeground?.call();
     if (_ambiguous) await _confirmReachable();
     await _checkAppliance();
-    final cookie = await _loadCookie();
+    final credential = await _loadCredential();
 
     const endpoint = GiEndpoints.authRefresh;
     final Response<Object?> response;
@@ -393,7 +420,8 @@ final class AuthSessionManager implements AccessTokenSource {
       response = await sendEndpoint(
         _dio,
         endpoint,
-        headers: {'cookie': cookie.cookieHeader},
+        headers: {..._mobileClient, 'cookie': credential.cookieHeader},
+        data: {'refreshToken': credential.value},
       );
     } on DioException catch (e) {
       throw await _refreshFailure(e);
@@ -401,24 +429,20 @@ final class AuthSessionManager implements AccessTokenSource {
 
     if (response.data is! Map) {
       // A 200 that is not JSON (captive portal, proxy page): the server may
-      // or may not have rotated the cookie.
+      // or may not have rotated the token.
       _ambiguous = true;
       throw ApiFailure.unexpectedResponse(
         statusCode: response.statusCode,
         contentType: response.headers.value(Headers.contentTypeHeader),
       );
     }
-    final selection = RefreshCookieCodec.select(
-      _setCookies(response),
-      now: _now(),
-      generation: cookie.generation + 1,
-    );
-    if (selection is! RefreshCookieFound) {
-      // Replaying the old cookie would only be reported as reuse.
+    final rotated = _issuedCredential(response, previous: credential);
+    if (rotated == null) {
+      // Replaying the old token would only be reported as reuse.
       await _lose(SessionLostReason.protocol);
       throw const ApiFailure.sessionLost(reason: SessionLostReason.protocol);
     }
-    await _persist(selection.cookie); // WRITE-AHEAD
+    await _persist(rotated); // WRITE-AHEAD
     _ambiguous = false;
     final body = decodeResponse(
       endpoint,
@@ -431,7 +455,7 @@ final class AuthSessionManager implements AccessTokenSource {
     return body.accessToken;
   }
 
-  /// Classifies a failed refresh. The cookie is wiped only when the server
+  /// Classifies a failed refresh. The token is wiped only when the server
   /// definitively rejected it.
   Future<ApiFailure> _refreshFailure(DioException e) async {
     final failure = mapDioException(e);
@@ -457,7 +481,7 @@ final class AuthSessionManager implements AccessTokenSource {
       await _lose(reason);
       return ApiFailure.sessionLost(reason: reason);
     }
-    // Not sent (unreachable, TLS, policy): the cookie is still valid.
+    // Not sent (unreachable, TLS, policy): the token is still valid.
     if (failure is! UnreachableFailure &&
         failure is! TlsUntrustedFailure &&
         failure is! HttpsRequiredFailure &&
@@ -495,8 +519,8 @@ final class AuthSessionManager implements AccessTokenSource {
       encode: (status) => status.toJson(),
     );
     // The known appliance answers but is no longer set up: it was reset.
-    // Either way the access token must never reach it; the cookie is kept
-    // for the app to decide.
+    // Either way the access token must never reach it; the refresh token is
+    // kept for the app to decide.
     if (!status.initialized) {
       await _forgetAccess();
       throw const ApiFailure.applianceReset();
@@ -519,9 +543,45 @@ final class AuthSessionManager implements AccessTokenSource {
     }
   }
 
-  Future<RefreshCookie> _loadCookie() async {
-    var cookie = _cookie;
-    if (cookie == null) {
+  /// The refresh token [response] issued: the body one (mobile session
+  /// mode), else the `Set-Cookie` one, else `null`. A rotation keeps the
+  /// [previous] session end when the response does not state one.
+  RefreshCredential? _issuedCredential(
+    Response<Object?> response, {
+    RefreshCredential? previous,
+  }) {
+    final now = _now();
+    final generation = previous == null ? 0 : previous.generation + 1;
+    final data = response.data;
+    if (data case {'refreshToken': final String value}
+        when RefreshCredential.isUsableBodyValue(value)) {
+      final expiry = switch (data) {
+        {'refreshExpiresIn': final int seconds} when seconds > 0 => now.add(
+          Duration(seconds: seconds),
+        ),
+        _ => previous?.absoluteExpiry,
+      };
+      return RefreshCredential(
+        transport: RefreshTransport.body,
+        name: previous?.name ?? RefreshCredential.defaultName,
+        path: previous?.path ?? RefreshCredential.defaultPath,
+        value: value,
+        obtainedAt: now,
+        absoluteExpiry: expiry,
+        generation: generation,
+      );
+    }
+    final selection = RefreshCookieCodec.select(
+      response.headers['set-cookie'] ?? const [],
+      now: now,
+      generation: generation,
+    );
+    return selection is RefreshCookieFound ? selection.cookie : null;
+  }
+
+  Future<RefreshCredential> _loadCredential() async {
+    var credential = _credential;
+    if (credential == null) {
       switch (await _readVault()) {
         case VaultAbsent(:final wiped):
           final reason = wiped
@@ -531,15 +591,15 @@ final class AuthSessionManager implements AccessTokenSource {
           throw ApiFailure.sessionLost(reason: reason);
         case VaultUnavailable():
           throw const ApiFailure.vaultUnavailable();
-        case VaultPresent(cookie: final stored):
-          cookie = _cookie = stored;
+        case VaultPresent(credential: final stored):
+          credential = _credential = stored;
       }
     }
-    if (cookie.isExpiredAt(_now())) {
+    if (credential.isExpiredAt(_now())) {
       await _lose(SessionLostReason.expired);
       throw const ApiFailure.sessionLost(reason: SessionLostReason.expired);
     }
-    return cookie;
+    return credential;
   }
 
   /// [TokenVault.read] must not throw; a faulty implementation is treated
@@ -575,13 +635,13 @@ final class AuthSessionManager implements AccessTokenSource {
     }
   }
 
-  /// Persists [cookie]. If the store fails, the session continues from
-  /// memory and the stale cookie is removed, because replaying it on the next
+  /// Persists [credential]. If the store fails, the session continues from
+  /// memory and the stale token is removed, because replaying it on the next
   /// cold start would be detected as reuse and revoke the session.
-  Future<void> _persist(RefreshCookie cookie) async {
-    _cookie = cookie;
+  Future<void> _persist(RefreshCredential credential) async {
+    _credential = credential;
     try {
-      await _vault.write(cookie);
+      await _vault.write(credential);
     } on Object {
       try {
         await _vault.clear();
@@ -598,13 +658,13 @@ final class AuthSessionManager implements AccessTokenSource {
 
   Future<void> _wipeLocal() async {
     _access = null;
-    _cookie = null;
+    _credential = null;
     _ambiguous = false;
     _applianceCheckedAt = null;
     try {
-      await _vault.clear(); // The cookie and the access token.
+      await _vault.clear(); // The refresh and the access token.
     } on Object {
-      // The server-side session is already gone or going; a leftover cookie
+      // The server-side session is already gone or going; a leftover token
       // is rejected on its next use. The token goes on its own if it can.
       await _clearPersistedAccess();
     }
@@ -619,9 +679,6 @@ final class AuthSessionManager implements AccessTokenSource {
   static Map<String, Object?> _bearer(String token) => {
     'authorization': 'Bearer $token',
   };
-
-  static List<String> _setCookies(Response<Object?> response) =>
-      response.headers['set-cookie'] ?? const [];
 
   static DateTime _utcNow() => DateTime.now().toUtc();
 }

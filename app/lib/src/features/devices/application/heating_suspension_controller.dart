@@ -1,17 +1,20 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/core/lifecycle/app_foreground.dart';
 import 'package:gi_home/src/core/platform/platform_providers.dart';
 import 'package:gi_home/src/core/polling/foreground_poller.dart';
 import 'package:gi_home/src/core/polling/polling_budget.dart';
-import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/devices/application/device_detail_notifier.dart';
 import 'package:gi_home/src/features/devices/application/device_repositories.dart';
 import 'package:gi_home/src/features/devices/domain/freshness_policy.dart';
 import 'package:gi_home/src/features/devices/domain/heating_command_state.dart';
 import 'package:gi_home/src/features/devices/domain/heating_permission.dart';
 import 'package:gi_home/src/features/devices/domain/safety_policy.dart';
+import 'package:gi_home/src/features/homes/application/command_guard.dart';
+import 'package:gi_home/src/features/homes/application/data_scope.dart';
+import 'package:gi_home/src/features/homes/application/permission_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'heating_suspension_controller.g.dart';
@@ -53,7 +56,21 @@ class HeatingSuspensionController extends _$HeatingSuspensionController {
 
   @override
   SuspensionState build(String deviceId) {
+    // Another home starts with nothing to report.
+    ref.watch(dataScopeProvider.select((scope) => scope.key?.home));
     ref.onDispose(_stopPolling);
+    final id = (HeatingSuspensionController, deviceId);
+    final guard = ref.guardCommands(id);
+    listenSelf((previous, next) {
+      if (previous == null) return;
+      guard.report(id, switch (next) {
+        _ when next.isBusy => CommandStanding.pending,
+        SuspensionTimedOut() => CommandStanding.unknown,
+        SuspensionFailed(:final failure) when leavesOutcomeUnknown(failure) =>
+          CommandStanding.unknown,
+        _ => CommandStanding.settled,
+      });
+    });
     return const SuspensionIdle();
   }
 
@@ -65,10 +82,12 @@ class HeatingSuspensionController extends _$HeatingSuspensionController {
     FreshnessPolicy freshness = FreshnessPolicy.deviceDetail,
   }) async {
     if (state.isBusy) return;
-    final permission = HeatingPermission.of(
-      ref.read(currentUserProvider)?.role,
-    );
     final fetched = ref.read(devicesRepositoryProvider).lastDevice(deviceId);
+    // Checked when the command is sent, with the access as it is now.
+    final permission = HeatingPermission.resolve(
+      ref.read(accessContextProvider),
+      homeId: fetched?.value.homeId ?? ref.read(deviceHomeIdProvider(deviceId)),
+    );
     final SafetyDecision decision;
     if (suspend) {
       decision = SafetyPolicy.evaluateSuspend(permission: permission);
@@ -92,17 +111,21 @@ class HeatingSuspensionController extends _$HeatingSuspensionController {
 
     state = SuspensionSending(suspend: suspend);
     final DeviceListItem response;
+    // The outcome of this command is never shown in another home.
+    final buildRef = ref;
+    final release = ref.read(commandGuardProvider.notifier).hold();
     try {
       response = await ref
           .read(deviceCommandSourceProvider)
-          .setHeatingSuspended(deviceId, suspended: suspend);
+          .setHeatingSuspended(deviceId, suspended: suspend)
+          .whenComplete(release);
     } on ApiFailure catch (failure) {
-      if (!ref.mounted) return;
+      if (!buildRef.mounted) return;
       state = SuspensionFailed(suspend: suspend, failure: failure);
       await _refreshDevice();
       return;
     }
-    if (!ref.mounted) return;
+    if (!buildRef.mounted) return;
     state = SuspensionAwaiting(
       suspend: suspend,
       requestedAt: response.updatedAt,

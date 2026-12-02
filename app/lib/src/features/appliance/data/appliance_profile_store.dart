@@ -3,7 +3,8 @@ import 'dart:convert';
 import 'package:gi_home/src/features/appliance/domain/appliance_profile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Persists the single [ApplianceProfile] in shared preferences as JSON.
+/// The format of app versions that saved a single GI Home; `InstanceStore`
+/// reads it to migrate.
 class ApplianceProfileStore {
   const new(this._prefs);
 

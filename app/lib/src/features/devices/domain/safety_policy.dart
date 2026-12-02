@@ -1,6 +1,7 @@
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/features/devices/domain/freshness_policy.dart';
 import 'package:gi_home/src/features/devices/domain/heating_permission.dart';
+import 'package:gi_home/src/features/homes/domain/permission_resolver.dart';
 import 'package:meta/meta.dart';
 
 /// Why a heating control is locked (plan §12). Declared in display priority:
@@ -8,6 +9,12 @@ import 'package:meta/meta.dart';
 enum LockReason {
   /// The role may not call the endpoint (plan §12.8); controls are hidden.
   notOwnerAdmin,
+
+  /// The role in the device's home does not allow it; controls are hidden.
+  homeRoleForbids,
+
+  /// The access to the device's home is not confirmed; controls are hidden.
+  homeUnconfirmed,
 
   /// The device's heating or pump relay: read-only in v1 (plan §12.4).
   heatingOrPumpRelay,
@@ -75,7 +82,12 @@ final class Locked extends SafetyDecision {
   LockReason get primary => reasons.first;
 
   /// Whether the control is hidden rather than shown disabled.
-  bool get hidesControl => reasons.contains(LockReason.notOwnerAdmin);
+  bool get hidesControl => reasons.any(
+    (reason) =>
+        reason == LockReason.notOwnerAdmin ||
+        reason == LockReason.homeRoleForbids ||
+        reason == LockReason.homeUnconfirmed,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -145,7 +157,7 @@ abstract final class SafetyPolicy {
     final device = data.device;
     final entity = device.entityById(entityId);
     return _decide([
-      if (!permission.canSwitch) LockReason.notOwnerAdmin,
+      if (!permission.canSwitch) _refusal(permission),
       if (entityId == device.heatingRelayEntityId ||
           entityId == device.pumpRelayEntityId)
         LockReason.heatingOrPumpRelay,
@@ -168,7 +180,7 @@ abstract final class SafetyPolicy {
   /// stale data, in a fault and in dry-run (plan §12.6).
   static SafetyDecision evaluateSuspend({
     required HeatingPermission permission,
-  }) => _decide([if (!permission.canSuspend) LockReason.notOwnerAdmin]);
+  }) => _decide([if (!permission.canSuspend) _refusal(permission)]);
 
   /// Resuming heating may start the boiler, so it needs live data.
   static SafetyDecision evaluateResume({
@@ -176,7 +188,7 @@ abstract final class SafetyPolicy {
     required HeatingPermission permission,
     required DateTime now,
   }) => _decide([
-    if (!permission.canSuspend) LockReason.notOwnerAdmin,
+    if (!permission.canSuspend) _refusal(permission),
     if (!data.isTrustworthyAt(now)) LockReason.staleData,
   ]);
 
@@ -186,9 +198,16 @@ abstract final class SafetyPolicy {
     required HeatingPermission permission,
     required DateTime now,
   }) => _decide([
-    if (!permission.canEditStrategy) LockReason.notOwnerAdmin,
+    if (!permission.canEditStrategy) _refusal(permission),
     if (!data.isTrustworthyAt(now)) LockReason.staleData,
   ]);
+
+  static LockReason _refusal(HeatingPermission permission) =>
+      switch (permission.denial) {
+        PermissionDenial.homeRole => LockReason.homeRoleForbids,
+        PermissionDenial.unconfirmed => LockReason.homeUnconfirmed,
+        PermissionDenial.instanceRole || null => LockReason.notOwnerAdmin,
+      };
 
   static SafetyDecision _decide(List<LockReason> reasons) =>
       reasons.isEmpty ? const Allowed() : Locked(reasons);

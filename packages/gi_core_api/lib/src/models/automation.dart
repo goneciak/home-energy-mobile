@@ -373,6 +373,9 @@ abstract class Automation with _$Automation {
     /// cleared when the rule is switched on again.
     String? lastError,
     String? createdById,
+
+    /// The home the rule belongs to; `null` from a GI Core without homes.
+    String? homeId,
     @Default(<AutomationExecution>[]) List<AutomationExecution> executions,
   }) = _Automation;
 

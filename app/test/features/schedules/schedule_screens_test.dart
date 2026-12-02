@@ -9,6 +9,7 @@ import 'package:gi_home/src/features/schedules/presentation/schedule_editor_scre
 import 'package:gi_home/src/features/schedules/presentation/schedules_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/home_access.dart';
 import '../../support/schedule_fixtures.dart';
 import '../../support/test_app.dart';
 
@@ -46,6 +47,7 @@ void main() {
   List<Override> overrides(UserRole role, {bool convert = false}) => [
     scheduleSourceProvider.overrideWithValue(source),
     currentUserProvider.overrideWithValue(user(role)),
+    homesOverride(),
     scheduleClockProvider.overrideWithValue(
       ScheduleClock(zone: warsaw, convert: convert),
     ),

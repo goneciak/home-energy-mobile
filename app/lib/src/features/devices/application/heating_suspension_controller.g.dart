@@ -118,7 +118,7 @@ final class HeatingSuspensionControllerProvider
 }
 
 String _$heatingSuspensionControllerHash() =>
-    r'c9f9d5d3619d1e094641d7bed1695bdc0db50529';
+    r'7f9e42412bfd824c0991e3ea779eec11942fc157';
 
 /// Suspends or resumes heating of device [deviceId] (plan §12.1, M2 item 5)
 /// with `PATCH /devices/:id {"heatingSuspended": …}` and nothing else.

@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/core/l10n/l10n.dart';
 import 'package:gi_home/src/core/theme/gi_tokens.dart';
 import 'package:gi_home/src/core/widgets/state_views.dart';
 import 'package:gi_home/src/features/devices/application/rooms_notifier.dart';
+import 'package:gi_home/src/features/homes/application/home_context_notifier.dart';
 import 'package:gi_home/src/features/rooms/application/room_actions.dart';
 import 'package:gi_home/src/features/rooms/presentation/room_form_dialog.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,11 +25,15 @@ class RoomsScreen extends ConsumerWidget {
     final rooms = ref.watch(roomsProvider);
     final manage = ref.watch(roomsManageAllowedProvider);
     final data = rooms.data?.value;
+    Future<void> reload() {
+      unawaited(ref.read(homeContextProvider.notifier).refresh());
+      return ref.read(roomsProvider.notifier).refresh();
+    }
 
     final Widget body;
     if (data != null) {
       body = RefreshIndicator(
-        onRefresh: ref.read(roomsProvider.notifier).refresh,
+        onRefresh: reload,
         child: data.isEmpty
             ? ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -56,7 +63,7 @@ class RoomsScreen extends ConsumerWidget {
           icon: Icons.cloud_off_outlined,
           title: l10n.roomsLoadError,
           action: FilledButton.icon(
-            onPressed: ref.read(roomsProvider.notifier).refresh,
+            onPressed: reload,
             icon: const Icon(Icons.refresh),
             label: Text(l10n.actionRetry),
           ),
@@ -89,7 +96,7 @@ class _RoomTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final manage = ref.watch(roomsManageAllowedProvider);
+    final manage = ref.watch(roomEditAllowedProvider(room.homeId));
     final description = room.description;
     final hasDescription = description != null && description.trim().isNotEmpty;
     return ListTile(

@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_device_source.dart';
 import '../support/golden.dart';
+import '../support/home_access.dart';
 import '../support/room_fixtures.dart';
 
 /// Answers every create with "name taken", like GI Core does for "Salon".
@@ -67,6 +68,7 @@ void main() {
       FakeDeviceSource(roomList: list ?? rooms),
     ),
     currentUserProvider.overrideWithValue(roomTestUser(role)),
+    homesOverride(),
     clockProvider.overrideWithValue(() => goldenNow),
     if (taken) roomActionsProvider.overrideWith(_TakenActions.new),
   ];

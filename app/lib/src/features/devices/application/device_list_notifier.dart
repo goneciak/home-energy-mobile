@@ -1,15 +1,17 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/core/data/fetched.dart';
 import 'package:gi_home/src/core/data/polled_data.dart';
+import 'package:gi_home/src/core/data/scope_key.dart';
 import 'package:gi_home/src/core/polling/foreground_poller.dart';
 import 'package:gi_home/src/core/polling/ref_polling.dart';
-import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
-import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/devices/application/device_repositories.dart';
 import 'package:gi_home/src/features/devices/application/device_snapshot.dart';
 import 'package:gi_home/src/features/devices/domain/freshness_policy.dart';
+import 'package:gi_home/src/features/homes/application/data_scope.dart';
+import 'package:gi_home/src/features/homes/application/home_context_notifier.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'device_list_notifier.g.dart';
@@ -27,13 +29,39 @@ part 'device_list_notifier.g.dart';
 /// asking again every 30 s could only fail); pull-to-refresh asks again.
 @riverpod
 class DeviceListNotifier extends _$DeviceListNotifier {
-  late ForegroundPoller _poller;
+  ForegroundPoller? _poller;
 
   @override
   PolledData<List<DeviceListItem>> build() {
     final repository = ref.watch(devicesRepositoryProvider);
+    final scope = ref.watch(
+      dataScopeProvider.select(
+        (scope) => (key: scope.key, ready: scope.ready, failure: scope.failure),
+      ),
+    );
     // A result of an earlier build (another repository) is never committed.
     final buildRef = ref;
+    _poller = null;
+    final last = repository.lastDevices;
+    if (last == null) unawaited(_seedFromSnapshot(scope.key));
+    if (!scope.ready) {
+      final failure = scope.failure;
+      if (failure == null) return PolledData(data: last, isRefreshing: true);
+      // The homes could not be read: ask for them again, with the backoff of
+      // every poller. An answer changes the scope and rebuilds this.
+      _poller = ref.pollWhileWatched(
+        interval: FreshnessPolicy.deviceList.interval,
+        task: () async {
+          await buildRef.read(homeContextProvider.notifier).refresh();
+          if (!buildRef.mounted) return;
+          final still = buildRef.read(dataScopeProvider).failure;
+          if (still == null) return;
+          state = state.failed(still);
+          throw still;
+        },
+      );
+      return PolledData(data: last, error: failure);
+    }
     late final ForegroundPoller poller;
     poller = _poller = ref.pollWhileWatched(
       interval: FreshnessPolicy.deviceList.interval,
@@ -46,7 +74,11 @@ class DeviceListNotifier extends _$DeviceListNotifier {
           final devices = await repository.fetchDevices();
           if (buildRef.mounted) {
             state = state.succeeded(devices);
-            _keep(devices);
+            _keep(scope.key, devices);
+            // A home the user lost may list nothing instead of refusing.
+            if (scope.key?.home != null && devices.value.isEmpty) {
+              buildRef.read(homeContextProvider.notifier).verifyAccess();
+            }
           }
         } on ForbiddenFailure catch (error) {
           if (buildRef.mounted) state = state.failed(error);
@@ -57,49 +89,22 @@ class DeviceListNotifier extends _$DeviceListNotifier {
         }
       },
     );
-    final last = repository.lastDevices;
-    if (last == null) unawaited(_seedFromSnapshot());
     return PolledData(data: last, isRefreshing: true);
   }
 
-  ({String profileId, String userId})? get _owner {
-    // Signed out (or in tests without a user): nothing to keep.
-    final userId = ref.read(currentUserProvider)?.id;
-    if (userId == null) return null;
-    final String? profileId;
-    try {
-      profileId = ref.read(applianceProfileProvider)?.profileId;
-    } on Object {
-      // The snapshot is best effort; without a readable profile (e.g. a
-      // screen hosted without preferences) the list works as before.
-      return null;
-    }
-    if (profileId == null) return null;
-    return (profileId: profileId, userId: userId);
-  }
-
-  void _keep(Fetched<List<DeviceListItem>> devices) {
+  void _keep(ScopeKey? scope, Fetched<List<DeviceListItem>> devices) {
     ref.read(lastDeviceListProvider.notifier).publish(devices);
-    if (_owner case final owner?) {
-      unawaited(
-        ref
-            .read(deviceSnapshotKeeperProvider)
-            .save(
-              profileId: owner.profileId,
-              userId: owner.userId,
-              devices: devices,
-            ),
-      );
-    }
+    // Signed out (or in tests without a user): nothing to keep.
+    if (scope == null) return;
+    unawaited(ref.read(deviceSnapshotKeeperProvider).save(scope, devices));
   }
 
-  Future<void> _seedFromSnapshot() async {
-    final owner = _owner;
-    if (owner == null) return;
+  Future<void> _seedFromSnapshot(ScopeKey? scope) async {
+    if (scope == null) return;
     final buildRef = ref;
     final snapshot = await ref
         .read(deviceSnapshotKeeperProvider)
-        .restore(profileId: owner.profileId, userId: owner.userId);
+        .restore(scope);
     if (snapshot == null || !buildRef.mounted || state.hasData) return;
     state = PolledData(
       data: snapshot.devices,
@@ -112,5 +117,5 @@ class DeviceListNotifier extends _$DeviceListNotifier {
   }
 
   /// Pull-to-refresh and "Try again"; joins a refresh already running.
-  Future<void> refresh() => _poller.refresh();
+  Future<void> refresh() => _poller?.refresh() ?? Future.value();
 }

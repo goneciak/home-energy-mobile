@@ -32,8 +32,18 @@ void main() {
     expect((reply.body! as Map)['code'], code);
   }
 
+  /// The rooms of the home the demo user owns.
   List<Map<String, dynamic>> rooms() =>
-      (call('GET', '/rooms').body! as List).cast<Map<String, dynamic>>();
+      (core
+                  .handle(
+                    'GET',
+                    '/api/v1/rooms',
+                    null,
+                    query: const {'homeId': DemoCore.demoHomeId},
+                  )
+                  .body!
+              as List)
+          .cast<Map<String, dynamic>>();
 
   group('rooms', () {
     test('create validates, trims and orders by sortOrder then name', () {
@@ -227,6 +237,79 @@ void main() {
       );
       expectError(call('GET', '/appliance/updates/status'), 403, 'HTTP_403');
       expect(call('GET', '/rooms').status, 200);
+    });
+  });
+
+  group('homes', () {
+    List<Object?> listed(String path, String homeId) {
+      final body = core
+          .handle('GET', '/api/v1$path', null, query: {'homeId': homeId})
+          .body;
+      return body is List ? body : (body! as Map)['items']! as List;
+    }
+
+    test('the demo has an owned home and one that is view only', () {
+      final reply = call('GET', '/homes');
+
+      expect(reply.status, 200);
+      expect(classifyHomeSupport(null), HomeSupport.supported);
+      final homes = [
+        for (final home in reply.body! as List)
+          HomeSummary.fromJson(home as Map<String, dynamic>),
+      ];
+      expect(
+        {for (final home in homes) home.id: home.role},
+        {
+          DemoCore.demoHomeId: HomeRole.owner,
+          DemoCore.demoSecondHomeId: HomeRole.viewer,
+        },
+      );
+    });
+
+    test('lists are narrowed to the home asked for', () {
+      for (final path in const ['/devices', '/rooms']) {
+        final mine = listed(path, DemoCore.demoHomeId);
+        final other = listed(path, DemoCore.demoSecondHomeId);
+        // The first home also has the GI Boiler, which has no room.
+        expect(mine, hasLength(path == '/devices' ? 3 : 2), reason: path);
+        expect(other, hasLength(1), reason: path);
+        expect(
+          (other.single! as Map)['homeId'],
+          DemoCore.demoSecondHomeId,
+          reason: path,
+        );
+      }
+      expect(listed('/automations', DemoCore.demoSecondHomeId), isEmpty);
+      expect(listed('/automations', DemoCore.demoHomeId), isNotEmpty);
+      expectError(
+        core.handle(
+          'GET',
+          '/api/v1/weather/current',
+          null,
+          query: const {'homeId': 'nope'},
+        ),
+        404,
+        'HOME_NOT_FOUND',
+      );
+    });
+
+    test('the view-only home refuses every write', () {
+      const device = '9d3c6a52-1f0e-4c8b-a6d2-0b7e5f4a1c03';
+      const room = '4b1e2f7a-8c3d-4e5f-9a6b-7c8d9e0f1a03';
+      for (final (method, path, body) in <(String, String, Object?)>[
+        (
+          'PUT',
+          '/devices/$device/entities/demo-porch-light/state',
+          {'state': true},
+        ),
+        ('PATCH', '/devices/$device', {'heatingSuspended': true}),
+        ('POST', '/devices/$device/schedules', <String, Object?>{}),
+        ('PATCH', '/rooms/$room', {'name': 'X'}),
+        ('POST', '/rooms', {'name': 'X', 'homeId': DemoCore.demoSecondHomeId}),
+      ]) {
+        expectError(call(method, path, body), 403, 'HOME_FORBIDDEN');
+      }
+      expect(call('GET', '/devices/$device').status, 200);
     });
   });
 

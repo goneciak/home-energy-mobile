@@ -14,6 +14,7 @@ import 'package:gi_home/src/features/devices/domain/safety_policy.dart';
 import 'package:gi_home/src/features/devices/domain/switch_command_state.dart';
 
 import '../../support/fake_device_source.dart';
+import '../../support/home_access.dart';
 import '../../support/switch_fixtures.dart';
 
 const deviceId = '60d5a6b9-e974-45b0-b3ee-43e264d1ec85';
@@ -52,6 +53,7 @@ void main() {
         deviceReadSourceProvider.overrideWithValue(devices),
         deviceCommandSourceProvider.overrideWithValue(commands),
         currentUserProvider.overrideWithValue(user(role)),
+        homesOverride(),
         appForegroundProvider.overrideWithValue(foreground),
         clockProvider.overrideWithValue(() => start.add(async.elapsed)),
       ],

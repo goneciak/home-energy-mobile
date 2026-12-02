@@ -1,0 +1,24 @@
+{
+  "deviceId": "00000000-0000-4000-8000-0000000000b2",
+  "homeId": "00000000-0000-4000-8000-000000000001",
+  "supported": false,
+  "mode": "SHADOW",
+  "notice": "TRYB OBSERWACJI — kotłem steruje dotychczasowy sterownik. Zmiany nastaw wpływają wyłącznie na symulowane decyzje regulatora.",
+  "revision": null,
+  "syncedAt": null,
+  "deviceOnline": false,
+  "strategy": { "active": null, "requested": null, "available": [] },
+  "fields": [],
+  "notRemote": [],
+  "diagnostics": {},
+  "weather": {
+    "forecastState": null,
+    "forecastWeight": null,
+    "forecastOutdoorC": null,
+    "measuredOutdoorC": null,
+    "predictedOutdoorC": null,
+    "hypotheticalSupplyTargetC": null,
+    "decisionReason": null,
+    "sentToDevice": null
+  }
+}

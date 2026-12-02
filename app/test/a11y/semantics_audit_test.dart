@@ -26,6 +26,8 @@ import 'package:gi_home/src/features/devices/presentation/widgets/switch_command
 import 'package:gi_home/src/features/environment/application/environment_providers.dart';
 import 'package:gi_home/src/features/history/presentation/history_screen.dart';
 import 'package:gi_home/src/features/home/presentation/home_screen.dart';
+import 'package:gi_home/src/features/homes/domain/home_context.dart';
+import 'package:gi_home/src/features/homes/presentation/home_gate_screens.dart';
 import 'package:gi_home/src/features/schedules/application/schedule_providers.dart';
 import 'package:gi_home/src/features/schedules/domain/schedule_clock.dart';
 import 'package:gi_home/src/features/schedules/presentation/schedules_screen.dart';
@@ -41,6 +43,8 @@ import '../support/fake_device_source.dart';
 import '../support/fixtures.dart';
 import '../support/golden.dart';
 import '../support/history_fixtures.dart';
+import '../support/home_access.dart';
+import '../support/home_fixtures.dart';
 import '../support/schedule_fixtures.dart';
 import '../support/semantics.dart';
 import '../support/test_app.dart';
@@ -79,6 +83,7 @@ void main() {
     deviceReadSourceProvider.overrideWithValue(source),
     environmentSourceProvider.overrideWithValue(FakeEnvironmentSource()),
     currentUserProvider.overrideWithValue(user),
+    homesOverride(),
     appForegroundProvider.overrideWithValue(AppForeground()),
     clockProvider.overrideWithValue(() => clock),
   ];
@@ -204,6 +209,7 @@ void main() {
     List<Override> overrides(FakeScheduleSource schedules) => [
       scheduleSourceProvider.overrideWithValue(schedules),
       currentUserProvider.overrideWithValue(testAccountUser),
+      homesOverride(),
       scheduleClockProvider.overrideWithValue(clockZone),
       clockProvider.overrideWithValue(() => now),
     ];
@@ -338,6 +344,7 @@ void main() {
         sharedPreferencesProvider.overrideWithValue(prefs),
         appInfoProvider.overrideWithValue(testAppInfo),
         currentUserProvider.overrideWithValue(testAccountUser),
+        homesOverride(),
         applianceRunningVersionProvider.overrideWith((ref) async => '1.4.2'),
         applianceUpdateStatusProvider.overrideWith((ref) async => null),
         systemSettingsProvider.overrideWith((ref) async => null),
@@ -359,6 +366,7 @@ void main() {
       screen: AccountScreen.new,
       overrides: () => [
         currentUserProvider.overrideWithValue(testAccountUser),
+        homesOverride(),
         userProfileProvider.overrideWith((ref) async => testAccountProfile),
         ...fakeAccountControllers(script),
       ],
@@ -480,6 +488,35 @@ void main() {
         ),
       ],
       verify: (semantics, _) => semantics.expectControlsNamed(),
+    );
+  });
+
+  group('Homes', () {
+    auditedScreen(
+      'the choice names every home with the role in it',
+      screen: HomeSelectionScreen.new,
+      overrides: () => [
+        homesOverride(const HomeContext.needsSelection(sampleHomes)),
+      ],
+      verify: (semantics, _) {
+        semantics
+          ..expectControlsNamed()
+          ..expectControl('Dom przy Lipowej')
+          ..expectControl('Twoja rola: Tylko podgląd')
+          ..expectControl('Wyloguj');
+      },
+    );
+
+    auditedScreen(
+      'without a home every way out is named',
+      screen: NoHomeScreen.new,
+      overrides: () => [homesOverride(const HomeContext.noHome())],
+      verify: (semantics, _) {
+        semantics
+          ..expectControlsNamed()
+          ..expectControl('Odśwież')
+          ..expectControl('Wyloguj');
+      },
     );
   });
 }

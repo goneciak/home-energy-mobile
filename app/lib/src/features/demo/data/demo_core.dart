@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:gi_core_api/gi_core_api.dart';
+import 'package:gi_home/src/features/demo/data/demo_homes.dart';
 import 'package:gi_home/src/features/demo/data/demo_series.dart';
 
 /// A response of [DemoCore]: status and JSON body (`null` for 204).
@@ -37,6 +38,19 @@ typedef DemoReply = ({int status, Object? body});
 /// * Sessions (three, one current), revoke, logout-all, recovery code
 ///   regeneration and reset, and the profile update act on memory.
 ///
+/// A GI Boiler in SHADOW mode is part of the first home: its readings are
+/// refreshed with every heartbeat (so they stay current) and drift a little
+/// with the clock, and `GET /devices/:id/boiler/config` answers what that
+/// device would confirm. Nothing about it can be written.
+///
+/// Sessions use the mobile session mode: login and refresh answer the
+/// refresh token in the body and rotate it.
+///
+/// Two homes: [demoHomeId], where the demo user is the owner, and
+/// [demoSecondHomeId], where they may only look. Lists are narrowed by
+/// `homeId`, rows of the fixtures without one belong to the first home, and
+/// a write in the second home is `403 HOME_FORBIDDEN`.
+///
 /// Heartbeats are applied lazily when a request arrives, so nothing runs in
 /// the background. Without a pending command the device still reports a
 /// heartbeat every [heartbeatInterval], so it never turns stale.
@@ -52,6 +66,11 @@ final class DemoCore {
        _fixtures = _copy(fixtures)! as Map<String, Object?> {
     final start = _now().toUtc();
     _historyEnd = start;
+    for (final key in const ['devices', 'rooms', 'automations']) {
+      for (final row in _list(key)) {
+        row['homeId'] ??= demoHomeId;
+      }
+    }
     for (final device in _devices) {
       _lastHeartbeat[device['id']! as String] = start;
       _stampHeartbeat(device, start);
@@ -79,10 +98,18 @@ final class DemoCore {
   /// Access token handed out by the demo; it means nothing anywhere else.
   static const accessToken = 'demo-access-token';
 
-  /// Refresh cookie of the demo session; a well-formed placeholder.
-  static final setCookie =
-      'gi_refresh_token=00000000-0000-4000-8000-000000000000.${'D' * 43}; '
-      'Max-Age=2592000; Path=/api/v1/auth/refresh; HttpOnly; SameSite=Lax';
+  /// Refresh token of the stored demo session; a well-formed placeholder.
+  static final String initialRefreshToken = _refreshTokenOf(0);
+
+  static String _refreshTokenOf(int generation) =>
+      '00000000-0000-4000-8000-000000000000.'
+      '${'D' * 35}${'$generation'.padLeft(8, '0')}';
+
+  /// The current refresh token (`null` once the session ended) and the one
+  /// the last rotation replaced.
+  String? _refreshToken = _refreshTokenOf(0);
+  String? _previousRefreshToken;
+  int _generation = 0;
 
   final DateTime Function() _now;
   final Map<String, Object?> _fixtures;
@@ -153,8 +180,8 @@ final class DemoCore {
       ('GET', ['health', 'live']) => _ok({'status': 'ok'}),
       ('GET', ['setup', 'status']) => _ok(setup),
       ('POST', ['auth', 'login']) => _login(),
-      ('POST', ['auth', 'refresh']) => _ok(_session(withUser: false)),
-      ('POST', ['auth', 'logout']) => (status: 204, body: null),
+      ('POST', ['auth', 'refresh']) => _refresh(body, path),
+      ('POST', ['auth', 'logout']) => _logout(),
       ('GET', ['auth', 'me']) => _ok(user),
       ('GET', ['users', 'me', 'profile']) => _ok(_profile()),
       ('PATCH', ['users', 'me', 'profile']) => _updateProfile(body, path),
@@ -167,20 +194,30 @@ final class DemoCore {
       ('POST', ['auth', 'logout-all']) => _logoutAll(),
       ('POST', ['auth', 'recovery', 'regenerate']) => _regenerate(),
       ('POST', ['auth', 'recovery', 'reset']) => _recoveryReset(body, path),
-      ('GET', ['weather', 'current']) => _ok(
-        DemoSeries.weatherCurrent(_now().toUtc()),
+      ('GET', ['weather', 'current']) => _inHome(
+        query,
+        path,
+        () => DemoSeries.weatherCurrent(_now().toUtc()),
       ),
-      ('GET', ['weather', 'hourly']) => _ok(
-        DemoSeries.weatherHourly(_now().toUtc()),
+      ('GET', ['weather', 'hourly']) => _inHome(
+        query,
+        path,
+        () => DemoSeries.weatherHourly(_now().toUtc()),
       ),
-      ('GET', ['weather', 'daily']) => _ok(
-        DemoSeries.weatherDaily(_now().toUtc()),
+      ('GET', ['weather', 'daily']) => _inHome(
+        query,
+        path,
+        () => DemoSeries.weatherDaily(_now().toUtc()),
       ),
-      ('GET', ['solar', 'current']) => _ok(
-        DemoSeries.solarCurrent(_now().toUtc()),
+      ('GET', ['solar', 'current']) => _inHome(
+        query,
+        path,
+        () => DemoSeries.solarCurrent(_now().toUtc()),
       ),
-      ('GET', ['pv', 'forecast']) => _ok(
-        DemoSeries.pvForecast(_now().toUtc(), _peakPowerKw),
+      ('GET', ['pv', 'forecast']) => _inHome(
+        query,
+        path,
+        () => DemoSeries.pvForecast(_now().toUtc(), _peakPowerKw),
       ),
       ('GET', ['settings', 'system']) => _ok({
         'deviceName': setup['deviceName'],
@@ -195,15 +232,30 @@ final class DemoCore {
               : 'updatesStatus'],
         ),
       ),
-      ('GET', ['rooms']) => _ok(_rooms()),
+      ('GET', ['homes']) => _ok(_demoHomes.homes()),
+      ('GET', ['homes', final id, 'members']) => _homeReply(
+        _demoHomes.members(id),
+        path,
+      ),
+      ('PUT', ['homes', final id, 'members', final userId, 'role']) =>
+        _homeReply(_demoHomes.changeRole(id, userId, body), path),
+      ('DELETE', ['homes', final id, 'members', final userId]) => _homeReply(
+        _demoHomes.remove(id, userId),
+        path,
+      ),
+      ('POST', ['homes', 'invitations', 'accept']) => _homeReply(
+        _demoHomes.accept(body),
+        path,
+      ),
+      ('GET', ['rooms']) => _ok(_ofHome(_rooms(), query)),
       ('POST', ['rooms']) => _ownerOnly(path, () => _createRoom(body, path)),
       ('PATCH', ['rooms', final id]) => _ownerOnly(
         path,
-        () => _updateRoom(id, body, path),
+        () => _managing(_room(id), path, () => _updateRoom(id, body, path)),
       ),
       ('GET', ['automations']) => _ownerOnly(
         path,
-        () => _ok(_list('automations')),
+        () => _ok(_ofHome(_list('automations'), query)),
       ),
       ('PATCH', ['automations', final id, 'enabled']) => _ownerOnly(
         path,
@@ -213,13 +265,7 @@ final class DemoCore {
         path,
         () => _deleteAutomation(id, path),
       ),
-      ('GET', ['devices']) => _ok({
-        'items': [for (final d in _devices) _listItemOf(d)],
-        'page': 1,
-        'limit': 100,
-        'total': _devices.length,
-        'totalPages': 1,
-      }),
+      ('GET', ['devices']) => _deviceList(query),
       ('GET', ['devices', final id]) => _withDevice(
         id,
         path,
@@ -227,17 +273,27 @@ final class DemoCore {
       ),
       ('PATCH', ['devices', final id]) => _ownerOnly(
         path,
-        () => _withDevice(id, path, (d) => _updateDevice(d, body, path)),
+        () => _writing(id, path, (d) => _updateDevice(d, body, path)),
       ),
-      ('PATCH', ['devices', final id, 'control-strategy']) => _withDevice(
+      ('PATCH', ['devices', final id, 'control-strategy']) => _writing(
         id,
         path,
         (d) => _updateStrategy(d, body, path),
       ),
       ('PUT', ['devices', final id, 'entities', final entityId, 'state']) =>
-        _withDevice(id, path, (d) => _setSwitch(d, entityId, body, path)),
+        _writing(id, path, (d) => _setSwitch(d, entityId, body, path)),
       ('GET', ['devices', final id, 'entities', final entityId, 'history']) =>
         _withDevice(id, path, (d) => _entityHistory(d, entityId, query, path)),
+      ('GET', ['devices', final id, 'boiler', 'config']) => _withDevice(
+        id,
+        path,
+        (d) => _ok(_boilerConfig(d)),
+      ),
+      ('GET', ['devices', final id, 'events']) => _withDevice(
+        id,
+        path,
+        (d) => _events(d, query, path),
+      ),
       ('GET', ['devices', final id, 'pv-heating-plan']) => _withDevice(
         id,
         path,
@@ -248,22 +304,153 @@ final class DemoCore {
         path,
         (d) => _ok(_schedulesOf(d)),
       ),
-      ('POST', ['devices', final id, 'schedules']) => _withDevice(
+      ('POST', ['devices', final id, 'schedules']) => _writing(
         id,
         path,
         (d) => _createSchedule(d, body, path),
       ),
       ('PATCH', ['devices', final id, 'schedules', final scheduleId]) =>
-        _withDevice(
-          id,
-          path,
-          (d) => _updateSchedule(d, scheduleId, body, path),
-        ),
+        _writing(id, path, (d) => _updateSchedule(d, scheduleId, body, path)),
       ('DELETE', ['devices', final id, 'schedules', final scheduleId]) =>
-        _withDevice(id, path, (d) => _removeSchedule(d, scheduleId, path)),
+        _writing(id, path, (d) => _removeSchedule(d, scheduleId, path)),
       _ => _notFound(path),
     };
   }
+
+  /// The memberships of the demo homes (`GET /homes` and `/homes/...`).
+  late final DemoHomes _demoHomes = DemoHomes(
+    selfId: user['id']! as String,
+    firstHomeId: demoHomeId,
+    secondHomeId: demoSecondHomeId,
+    invitedHomeId: demoInvitedHomeId,
+  );
+
+  DemoReply _homeReply(DemoHomeReply reply, String path) =>
+      switch (reply.code) {
+        final String code => _error(reply.status, code, path),
+        null => (status: reply.status, body: _copy(reply.body)),
+      };
+
+  /// `GET /devices/:id/events`: a deterministic journal, newest first. The
+  /// GI Boiler has more entries than a first page holds; every other device
+  /// has a few.
+  DemoReply _events(
+    Map<String, Object?> device,
+    Map<String, String> query,
+    String path,
+  ) {
+    final limit = int.tryParse(query['limit'] ?? '100');
+    if (limit == null || limit < 1 || limit > 500) {
+      return _error(400, 'VALIDATION_FAILED', path);
+    }
+    final total =
+        _entities(device)
+            .any((entity) => entity['sourceName'] == 'config.revision')
+        ? 160
+        : 12;
+    final now = _now().toUtc();
+    return _ok({
+      'deviceId': device['id'],
+      'events': [
+        for (var i = 0; i < total && i < limit; i++)
+          _eventAt(device['id']! as String, i, total, now),
+      ],
+    });
+  }
+
+  static const _eventKinds = [
+    ('INFO', 'NETWORK', 'WIFI_CONNECTED'),
+    ('INFO', 'SYSTEM', 'BOOT_COMPLETE'),
+    ('NOTICE', 'CONFIG', 'CONFIG_SYNCED'),
+    ('WARNING', 'SENSORS', 'SENSOR_TIMEOUT'),
+    ('INFO', 'HEATING', 'HEATING_CYCLE_STARTED'),
+    ('ERROR', 'RELAY', 'RELAY_FEEDBACK_MISMATCH'),
+  ];
+
+  Map<String, Object?> _eventAt(
+    String deviceId,
+    int i,
+    int total,
+    DateTime now,
+  ) {
+    final (severity, module, code) = _eventKinds[i % _eventKinds.length];
+    final sourceId = total - i;
+    return {
+      'id': '$deviceId-event-$sourceId',
+      'sourceEventId': '$sourceId',
+      'deviceTimestampMs': '${sourceId * 60000}',
+      'severity': severity,
+      'module': module,
+      'code': code,
+      'payloadHex': '',
+      'receivedAt': _iso(now.subtract(Duration(minutes: 7 + i * 23))),
+    };
+  }
+
+  /// The demo home the user owns; selected when the demo starts.
+  static const demoHomeId = 'd0000000-0000-4000-8000-000000000001';
+
+  /// The demo home the user may only look at.
+  static const demoSecondHomeId = 'd0000000-0000-4000-8000-000000000002';
+
+  /// The demo home the user joins by accepting [DemoHomes.invitationToken].
+  static const demoInvitedHomeId = 'd0000000-0000-4000-8000-000000000003';
+
+  static List<Map<String, Object?>> _ofHome(
+    List<Map<String, Object?>> rows,
+    Map<String, String> query,
+  ) => switch (query['homeId']) {
+    final String id => [
+      for (final row in rows)
+        if (row['homeId'] == id) row,
+    ],
+    null => rows,
+  };
+
+  DemoReply _deviceList(Map<String, String> query) {
+    final items = [
+      for (final device in _ofHome(_devices, query)) _listItemOf(device),
+    ];
+    return _ok({
+      'items': items,
+      'page': 1,
+      'limit': 100,
+      'total': items.length,
+      'totalPages': items.isEmpty ? 0 : 1,
+    });
+  }
+
+  /// A read about one home's surroundings; both demo homes share the series.
+  DemoReply _inHome(
+    Map<String, String> query,
+    String path,
+    Object? Function() body,
+  ) {
+    final id = query['homeId'];
+    if (id != null && id != demoHomeId && id != demoSecondHomeId) {
+      return _error(404, 'HOME_NOT_FOUND', path);
+    }
+    return _ok(body());
+  }
+
+  /// [handler], unless [resource] is in the home the user only looks at.
+  DemoReply _managing(
+    Map<String, Object?>? resource,
+    String path,
+    DemoReply Function() handler,
+  ) => resource?['homeId'] == demoSecondHomeId
+      ? _error(403, 'HOME_FORBIDDEN', path)
+      : handler();
+
+  DemoReply _writing(
+    String id,
+    String path,
+    DemoReply Function(Map<String, Object?> device) handler,
+  ) => _withDevice(
+    id,
+    path,
+    (device) => _managing(device, path, () => handler(device)),
+  );
 
   /// A login opens this phone's session again when logout-all ended it.
   DemoReply _login() {
@@ -279,7 +466,33 @@ final class DemoCore {
         'current': true,
       });
     }
+    _previousRefreshToken = null;
+    _refreshToken = _refreshTokenOf(++_generation);
     return _ok(_session(withUser: true));
+  }
+
+  /// `POST /auth/refresh` with `{refreshToken}`: rotates; replaying the
+  /// replaced token ends the session.
+  DemoReply _refresh(Object? body, String path) {
+    final token = body is Map<String, Object?> ? body['refreshToken'] : null;
+    if (_refreshToken == null) {
+      return _error(401, 'AUTH_SESSION_REVOKED', path);
+    }
+    if (token == _previousRefreshToken && token != null) {
+      _refreshToken = null;
+      return _error(401, 'AUTH_REFRESH_TOKEN_REUSED', path);
+    }
+    if (token != _refreshToken) {
+      return _error(401, 'AUTH_REFRESH_TOKEN_INVALID', path);
+    }
+    _previousRefreshToken = _refreshToken;
+    _refreshToken = _refreshTokenOf(++_generation);
+    return _ok(_session(withUser: false));
+  }
+
+  DemoReply _logout() {
+    _refreshToken = null;
+    return (status: 204, body: null);
   }
 
   String _uuid() {
@@ -369,6 +582,7 @@ final class DemoCore {
 
   DemoReply _logoutAll() {
     _sessions.clear();
+    _refreshToken = null;
     return (status: 204, body: null);
   }
 
@@ -397,6 +611,7 @@ final class DemoCore {
         return _error(400, 'AUTH_RECOVERY_INVALID', path);
       }
       _sessions.clear();
+      _refreshToken = null;
       return (status: 204, body: null);
     }
     return _error(400, 'VALIDATION_FAILED', path);
@@ -405,6 +620,8 @@ final class DemoCore {
   Map<String, Object?> _session({required bool withUser}) => {
     'accessToken': accessToken,
     'expiresIn': 900,
+    'refreshToken': _refreshToken,
+    'refreshExpiresIn': const Duration(days: 30).inSeconds,
     if (withUser) 'user': user,
   };
 
@@ -464,13 +681,21 @@ final class DemoCore {
     return fields;
   }
 
-  bool _roomNameTaken(String name, {String? except}) =>
-      _list('rooms').any((r) => r['name'] == name && r['id'] != except);
+  bool _roomNameTaken(String name, {String? except}) => _list('rooms').any(
+    (r) => r['name'] == name && r['id'] != except && r['homeId'] == demoHomeId,
+  );
 
   /// `POST /rooms`: 201 with the new room.
   DemoReply _createRoom(Object? body, String path) {
+    final homeId = body is Map<String, Object?> ? body['homeId'] : null;
+    if (homeId == demoSecondHomeId) {
+      return _error(403, 'HOME_FORBIDDEN', path);
+    }
+    if (homeId != null && homeId != demoHomeId) {
+      return _error(404, 'HOME_NOT_FOUND', path);
+    }
     final fields = body is Map<String, Object?>
-        ? _roomFields(body, create: true)
+        ? _roomFields({...body}..remove('homeId'), create: true)
         : null;
     if (fields == null) return _error(400, 'VALIDATION_FAILED', path);
     final name = fields['name']! as String;
@@ -483,6 +708,7 @@ final class DemoCore {
       'sortOrder': fields['sortOrder'] ?? 0,
       'createdAt': stamp,
       'updatedAt': stamp,
+      'homeId': demoHomeId,
     };
     (_fixtures['rooms']! as List<Object?>).add(row);
     return (status: 201, body: _copy(row));
@@ -575,7 +801,9 @@ final class DemoCore {
       if (roomId is! String || !_uuidPattern.hasMatch(roomId)) {
         return _error(400, 'VALIDATION_FAILED', path);
       }
-      if (_room(roomId) == null) return _error(404, 'ROOM_NOT_FOUND', path);
+      if (_room(roomId)?['homeId'] != device['homeId']) {
+        return _error(404, 'ROOM_NOT_FOUND', path);
+      }
     }
     final now = _now().toUtc();
     if (body.containsKey('roomId')) device['roomId'] = roomId;
@@ -974,6 +1202,10 @@ final class DemoCore {
 
   void _stampHeartbeat(Map<String, Object?> device, DateTime at) {
     device['lastSeenAt'] = _iso(at);
+    if (_isShadowBoiler(device)) {
+      _stampShadowBoiler(device, at);
+      return;
+    }
     final diagnostics = device['diagnostics'] as Map<String, Object?>?;
     if (diagnostics == null) return;
     var heating = false;
@@ -989,6 +1221,93 @@ final class DemoCore {
     if (device['heatingRelayEntityId'] != null) {
       diagnostics['currentState'] = heating ? 'HEATING' : 'IDLE';
     }
+  }
+
+  static bool _isShadowBoiler(Map<String, Object?> device) =>
+      _entities(device).any((e) => e['sourceName'] == 'device.mode');
+
+  /// A GI Boiler reports every reading with each heartbeat; the temperatures
+  /// swing a little around their base values with the clock, so the screen
+  /// is not frozen. The commands and the mode never change.
+  void _stampShadowBoiler(Map<String, Object?> device, DateTime at) {
+    final seconds = at.difference(_historyEnd).inSeconds;
+    double swing(double base, double amplitude, double period) =>
+        ((base + amplitude * math.sin(seconds / period)) * 10).round() / 10;
+    const bases = {
+      'boiler.temp_boiler': (62.5, 1.5, 90.0),
+      'boiler.temp_return': (48.0, 1.0, 120.0),
+      'boiler.temp_valve': (45.5, 1.0, 150.0),
+      'boiler.temp_dhw': (51.0, 0.5, 200.0),
+      'boiler.temp_room': (21.5, 0.2, 300.0),
+      'boiler.temp_outdoor': (4.5, 0.2, 400.0),
+    };
+    for (final entity in _entities(device)) {
+      entity['lastSeenAt'] = _iso(at);
+      final base = bases['${entity['sourceName']}'];
+      if (base != null) {
+        entity['value'] = swing(base.$1, base.$2, base.$3);
+      }
+    }
+  }
+
+  /// `GET /devices/:id/boiler/config`: what the device confirms, built from
+  /// its entities like Core builds it. Any device answers; one without
+  /// `config.revision` is `supported: false`.
+  Map<String, Object?> _boilerConfig(Map<String, Object?> device) {
+    final now = _iso(_now().toUtc());
+    final byKey = {
+      for (final entity in _entities(device)) '${entity['sourceName']}': entity,
+    };
+    Object? value(String key) => byKey[key]?['value'];
+    final supported = byKey.containsKey('config.revision');
+    return {
+      'deviceId': device['id'],
+      'homeId': device['homeId'],
+      'supported': supported,
+      'mode': 'SHADOW',
+      'notice':
+          'TRYB OBSERWACJI — kotłem steruje dotychczasowy sterownik. '
+          'Zmiany nastaw wpływają wyłącznie na symulowane decyzje regulatora.',
+      'revision': value('config.revision'),
+      'syncedAt': supported ? now : null,
+      'deviceOnline': supported,
+      'strategy': {'active': null, 'requested': null, 'available': <Object?>[]},
+      'fields': [
+        if (supported)
+          {
+            'key': 'roomSetpoint',
+            'label': 'Temperatura zadana pomieszczenia',
+            'group': 'SETPOINTS',
+            'tier': 'USER',
+            'unit': 'C',
+            'min': 5,
+            'max': 30,
+            'step': 0.5,
+            'description': 'Temperatura, do której dąży regulator pogodowy.',
+            'applied': 22.0,
+            'appliedAt': now,
+            'requested': null,
+            'status': 'IN_SYNC',
+            'rejectReason': null,
+            'writable': false,
+          },
+      ],
+      'notRemote': <Object?>[],
+      'diagnostics': {
+        if (supported) ...{'supervisor_level': value('diag.supervisor_level')},
+        if (supported) 'armed': false,
+      },
+      'weather': {
+        'forecastState': supported ? 'ok' : null,
+        'forecastWeight': supported ? 0.6 : null,
+        'forecastOutdoorC': value('weather.forecast_outdoor'),
+        'measuredOutdoorC': null,
+        'predictedOutdoorC': value('weather.forecast_outdoor'),
+        'hypotheticalSupplyTargetC': value('shadow.weather_supply_target'),
+        'decisionReason': supported ? 'heating-curve' : null,
+        'sentToDevice': null,
+      },
+    };
   }
 
   static List<Map<String, Object?>> _entities(Map<String, Object?> device) =>

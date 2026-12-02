@@ -121,7 +121,8 @@ abstract class _$LanguagePreference extends $Notifier<Locale?> {
 }
 
 /// `GET /appliance/updates/status`, read-only, for OWNER/ADMIN only so that
-/// other roles never cause a 403 (`null` for them). Failures are thrown:
+/// other roles never cause a 403 (`null` for them). An appliance-level read:
+/// only the instance role counts, never a home role. Failures are thrown:
 /// the callers decide how quiet to be. Only a read; the app never starts a
 /// check or an installation.
 
@@ -129,7 +130,8 @@ abstract class _$LanguagePreference extends $Notifier<Locale?> {
 final applianceUpdateStatusProvider = ApplianceUpdateStatusProvider._();
 
 /// `GET /appliance/updates/status`, read-only, for OWNER/ADMIN only so that
-/// other roles never cause a 403 (`null` for them). Failures are thrown:
+/// other roles never cause a 403 (`null` for them). An appliance-level read:
+/// only the instance role counts, never a home role. Failures are thrown:
 /// the callers decide how quiet to be. Only a read; the app never starts a
 /// check or an installation.
 
@@ -144,7 +146,8 @@ final class ApplianceUpdateStatusProvider
         $FutureModifier<ApplianceUpdateStatus?>,
         $FutureProvider<ApplianceUpdateStatus?> {
   /// `GET /appliance/updates/status`, read-only, for OWNER/ADMIN only so that
-  /// other roles never cause a 403 (`null` for them). Failures are thrown:
+  /// other roles never cause a 403 (`null` for them). An appliance-level read:
+  /// only the instance role counts, never a home role. Failures are thrown:
   /// the callers decide how quiet to be. Only a read; the app never starts a
   /// check or an installation.
   ApplianceUpdateStatusProvider._()
@@ -281,14 +284,14 @@ String _$applianceRunningVersionHash() =>
 
 /// `GET /settings/system` (device name, time zone) for OWNER/ADMIN/SERVICE,
 /// or `null` for other roles and on any failure: Settings then just leave
-/// those rows out.
+/// those rows out. Appliance-level, so home roles play no part.
 
 @ProviderFor(systemSettings)
 final systemSettingsProvider = SystemSettingsProvider._();
 
 /// `GET /settings/system` (device name, time zone) for OWNER/ADMIN/SERVICE,
 /// or `null` for other roles and on any failure: Settings then just leave
-/// those rows out.
+/// those rows out. Appliance-level, so home roles play no part.
 
 final class SystemSettingsProvider
     extends
@@ -300,7 +303,7 @@ final class SystemSettingsProvider
     with $FutureModifier<SystemSettings?>, $FutureProvider<SystemSettings?> {
   /// `GET /settings/system` (device name, time zone) for OWNER/ADMIN/SERVICE,
   /// or `null` for other roles and on any failure: Settings then just leave
-  /// those rows out.
+  /// those rows out. Appliance-level, so home roles play no part.
   SystemSettingsProvider._()
     : super(
         from: null,

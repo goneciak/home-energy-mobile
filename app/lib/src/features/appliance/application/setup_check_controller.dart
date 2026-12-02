@@ -1,3 +1,4 @@
+import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
 import 'package:gi_home/src/features/appliance/application/core_client_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -23,9 +24,12 @@ class SetupCheckController extends _$SetupCheckController {
           .read(applianceProbeProvider)
           .probe(profile.baseUrl);
       if (probe.setup.initialized) {
-        await ref
+        if (!ref.mounted) return false;
+        final applied = await ref
             .read(applianceProfileProvider.notifier)
-            .applySetup(probe.setup);
+            .applySetup(probe.setup, profileId: profile.profileId);
+        // Another saved GI Home answers on this address now.
+        if (!applied) throw const ApiFailure.differentAppliance();
       }
       return probe.setup.initialized;
     });

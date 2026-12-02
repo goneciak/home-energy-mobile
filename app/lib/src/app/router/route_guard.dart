@@ -16,6 +16,12 @@ abstract final class AppRoutes {
   static const home = '/home';
   static const settings = '/settings';
 
+  /// The choice of a home, when there are several and none is chosen.
+  static const selectHome = '/homes/select';
+
+  /// Signed in with access to no home.
+  static const noHome = '/homes/none';
+
   /// "Uwaga" (plan §15): its own tab.
   static const attention = '/attention';
 
@@ -24,6 +30,10 @@ abstract final class AppRoutes {
   /// candidate the user confirms keeps or replaces the profile.
   static const findAppliance = '/find-appliance';
 
+  /// "Moje GI Home": the saved appliances. Open in every session phase while
+  /// one is saved.
+  static const instances = '/instances';
+
   /// The hidden experimental features screen (dev and beta), under
   /// Settings.
   static const experimental = '$settings/experimental';
@@ -31,6 +41,9 @@ abstract final class AppRoutes {
   /// "Pomieszczenia" (every role may read; OWNER and ADMIN edit), under
   /// Settings.
   static const rooms = '$settings/rooms';
+
+  /// Home, its members and joining a home, under [settings].
+  static const homesManage = '$settings/homes';
 
   /// "Automatyzacje" (OWNER and ADMIN), under Settings.
   static const automations = '$settings/automations';
@@ -52,6 +65,12 @@ abstract final class AppRoutes {
 
   /// Read-only details of device [id], nested under Home.
   static String device(String id) => '$home/devices/${Uri.encodeComponent(id)}';
+
+  /// Read-only GI Boiler view (SHADOW) of device [id].
+  static String deviceBoiler(String id) => '${device(id)}/boiler';
+
+  /// The event journal of device [id].
+  static String deviceEvents(String id) => '${device(id)}/events';
 
   /// Heating schedules of device [id] (plan §20 M3).
   static String deviceSchedules(String id) => '${device(id)}/schedules';
@@ -98,6 +117,8 @@ abstract final class AppRoutes {
     login,
     changePassword,
     recover,
+    selectHome,
+    noHome,
   };
 }
 
@@ -125,6 +146,19 @@ enum SessionPhase {
   }
 }
 
+/// Whether the homes of the user stand before the shell.
+enum HomeGate {
+  /// Nothing to do first (including a GI Core without homes, and homes not
+  /// read yet).
+  none,
+
+  /// One of several homes has to be chosen.
+  select,
+
+  /// There is no home the user may access.
+  noHome,
+}
+
 /// Everything the redirect depends on.
 @immutable
 final class RouteGuardState {
@@ -133,12 +167,14 @@ final class RouteGuardState {
     required this.applianceInitialized,
     required this.session,
     required this.mustChangePassword,
+    this.homes = HomeGate.none,
   });
 
   final bool hasProfile;
   final bool applianceInitialized;
   final SessionPhase session;
   final bool mustChangePassword;
+  final HomeGate homes;
 
   @override
   bool operator ==(Object other) =>
@@ -146,7 +182,8 @@ final class RouteGuardState {
       other.hasProfile == hasProfile &&
       other.applianceInitialized == applianceInitialized &&
       other.session == session &&
-      other.mustChangePassword == mustChangePassword;
+      other.mustChangePassword == mustChangePassword &&
+      other.homes == homes;
 
   @override
   int get hashCode => Object.hash(
@@ -154,23 +191,25 @@ final class RouteGuardState {
     applianceInitialized,
     session,
     mustChangePassword,
+    homes,
   );
 
   @override
   String toString() =>
       'RouteGuardState(profile: $hasProfile, initialized: '
       '$applianceInitialized, session: ${session.name}, '
-      'mustChangePassword: $mustChangePassword)';
+      'mustChangePassword: $mustChangePassword, homes: ${homes.name})';
 }
 
 /// The redirect for [location] (path and query) under [state], or `null` to
 /// stay.
 ///
-/// Guards apply in order: no profile → connect; "Znajdź GI Home" stays
-/// open while a profile exists; appliance not set up →
+/// Guards apply in order: no profile → connect; "Znajdź GI Home" and the
+/// saved appliances stay open while a profile exists; appliance not set up →
 /// setup required; session restoring or failed → restore; signed out →
 /// login (password recovery stays open); password change required →
-/// change password; otherwise the shell.
+/// change password; a home to choose or none to access → the home gates;
+/// otherwise the shell.
 /// A shell location (other than Home) stopped by the session gates travels
 /// along as `?from=` and is opened once signed in. Each target is a fixed
 /// point for the same state, so redirects never loop.
@@ -197,7 +236,9 @@ String? resolveRedirect(RouteGuardState state, String location) {
   }
 
   if (!state.hasProfile) return goTo(AppRoutes.connect);
-  if (uri.path == AppRoutes.findAppliance) return null;
+  if (uri.path == AppRoutes.findAppliance || uri.path == AppRoutes.instances) {
+    return null;
+  }
   if (!state.applianceInitialized) return goTo(AppRoutes.setupRequired);
   switch (state.session) {
     case SessionPhase.restoring || SessionPhase.restoreFailed:
@@ -211,6 +252,14 @@ String? resolveRedirect(RouteGuardState state, String location) {
   }
   if (state.mustChangePassword) {
     return goTo(AppRoutes.changePassword, keepFrom: true);
+  }
+  switch (state.homes) {
+    case HomeGate.select:
+      return goTo(AppRoutes.selectHome, keepFrom: true);
+    case HomeGate.noHome:
+      return goTo(AppRoutes.noHome, keepFrom: true);
+    case HomeGate.none:
+      break;
   }
   return onGate ? from ?? AppRoutes.home : null;
 }

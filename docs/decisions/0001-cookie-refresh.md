@@ -1,6 +1,7 @@
 # 0001. Refresh token jako ręcznie obsługiwane ciasteczko, bez cookie jar
 
-- **Status:** Przyjęta (M0). Potwierdzona spike'iem S1 ([wynik](../spikes/s1-auth-cookie.md)).
+- **Status:** Zastąpiona w części o przenoszeniu tokenu przez
+  [0020](0020-mobile-session-mode.md). Przyjęta w M0. Potwierdzona spike'iem S1 ([wynik](../spikes/s1-auth-cookie.md)).
 - **Data:** 2026-11-19
 - **Plan:** §7.2, §7.3, §7.4, §21 (L1, L2, L5), spike S1
 

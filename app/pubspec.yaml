@@ -48,6 +48,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   freezed: ^4.0.3
+  # mock_core behind the headless end-to-end flows (test/app).
+  gi_tools:
+    path: ../tools
   # tool/make_flavor_icons.dart (the dev and beta icon ribbons).
   image: ^4.13.1
   integration_test:

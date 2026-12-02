@@ -26,6 +26,7 @@ import '../../support/fake_device_source.dart';
 import '../../support/fake_network_change_source.dart';
 import '../../support/fixtures.dart';
 import '../../support/heating_fixtures.dart';
+import '../../support/home_access.dart';
 import '../../support/switch_fixtures.dart';
 import '../../support/test_app.dart';
 
@@ -87,6 +88,7 @@ void main() {
             role: UserRole.owner,
           ),
         ),
+        homesOverride(),
         appForegroundProvider.overrideWithValue(foreground),
         clockProvider.overrideWithValue(() => start.add(async.elapsed)),
         networkChangeSourceProvider.overrideWithValue(network),

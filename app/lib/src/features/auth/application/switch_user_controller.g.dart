@@ -72,7 +72,7 @@ final class SwitchUserControllerProvider
 }
 
 String _$switchUserControllerHash() =>
-    r'e41715bf122030508d9a2ada613a672533d9e5ce';
+    r'd268f79ee82eb1c9e65155fa513f867bea95566d';
 
 /// "Zmień użytkownika" (plan §7.8): a logout (server logout; refresh
 /// cookie, access token, per-session preferences and diagnostics wiped)

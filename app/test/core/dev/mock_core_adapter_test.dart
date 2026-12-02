@@ -151,6 +151,6 @@ void main() {
     expect(find.text('Kotłownia'), findsOneWidget);
     expect(find.text('Sterownik kotłowni'), findsOneWidget);
     expect(find.text('Lampa w salonie'), findsOneWidget);
-    expect(vault.cookie, isNotNull);
+    expect(vault.credential, isNotNull);
   });
 }

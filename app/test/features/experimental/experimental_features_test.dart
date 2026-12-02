@@ -24,10 +24,8 @@ import '../../support/test_app.dart';
 void main() {
   late SharedPreferencesWithCache prefs;
 
-  final storedCookie = RefreshCookie(
-    name: 'gi_refresh_token',
+  final storedCookie = RefreshCredential(
     value: '11111111-1111-4111-8111-111111111111.${'B' * 43}',
-    path: '/api/v1/auth/refresh',
     obtainedAt: DateTime.utc(2026, 11, 17),
     absoluteExpiry: DateTime.utc(2099),
   );

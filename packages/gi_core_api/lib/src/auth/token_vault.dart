@@ -3,7 +3,7 @@ import 'package:gi_core_api/gi_core_api.dart' show AuthSessionManager;
 import 'package:gi_core_api/src/auth/auth_session_manager.dart'
     show AuthSessionManager;
 
-import 'package:gi_core_api/src/auth/refresh_cookie.dart';
+import 'package:gi_core_api/src/auth/refresh_credential.dart';
 import 'package:gi_core_api/src/failures/api_failure.dart'
     show SessionLostReason;
 import 'package:meta/meta.dart';
@@ -14,11 +14,11 @@ sealed class VaultResult {
 }
 
 final class VaultPresent extends VaultResult {
-  const new(this.cookie);
-  final RefreshCookie cookie;
+  const new(this.credential);
+  final RefreshCredential credential;
 }
 
-/// No usable cookie is stored.
+/// No usable refresh token is stored.
 final class VaultAbsent extends VaultResult {
   const new({this.wiped = false});
 
@@ -81,15 +81,15 @@ final class PersistedAccessToken {
       'PersistedAccessToken(token: <redacted>, expiresAt: $expiresAt)';
 }
 
-/// Secure storage for the refresh cookie and the current access token (plan
+/// Secure storage for the refresh token and the current access token (plan
 /// §7.1). The app implements it with `flutter_secure_storage`;
 /// [AuthSessionManager] is its only user.
 abstract interface class TokenVault {
   /// Never throws: platform errors are reported as [VaultUnavailable].
   Future<VaultResult> read();
 
-  /// Persists [cookie]; throws when the platform store fails.
-  Future<void> write(RefreshCookie cookie);
+  /// Persists [credential]; throws when the platform store fails.
+  Future<void> write(RefreshCredential credential);
 
   /// Removes the cookie AND the access token; throws when the platform
   /// store fails.
@@ -110,9 +110,9 @@ abstract interface class TokenVault {
 
 /// In-memory [TokenVault] for tests and tools, with failure injection.
 class InMemoryTokenVault implements TokenVault {
-  new([this._cookie, this._accessToken]);
+  new([this._credential, this._accessToken]);
 
-  RefreshCookie? _cookie;
+  RefreshCredential? _credential;
   PersistedAccessToken? _accessToken;
 
   /// When set, [read] reports [VaultUnavailable] with this error.
@@ -126,12 +126,12 @@ class InMemoryTokenVault implements TokenVault {
   Exception? writeError;
 
   /// Every successful write, in order.
-  final List<RefreshCookie> writes = [];
+  final List<RefreshCredential> writes = [];
 
   /// Every successful access token write, in order.
   final List<PersistedAccessToken> accessWrites = [];
 
-  RefreshCookie? get cookie => _cookie;
+  RefreshCredential? get credential => _credential;
 
   PersistedAccessToken? get accessToken => _accessToken;
 
@@ -139,23 +139,23 @@ class InMemoryTokenVault implements TokenVault {
   Future<VaultResult> read() async {
     final error = readError;
     if (error != null) return VaultUnavailable(error);
-    final cookie = _cookie;
-    return cookie == null ? const VaultAbsent() : VaultPresent(cookie);
+    final credential = _credential;
+    return credential == null ? const VaultAbsent() : VaultPresent(credential);
   }
 
   @override
-  Future<void> write(RefreshCookie cookie) async {
+  Future<void> write(RefreshCredential credential) async {
     final error = writeError;
     if (error != null) throw error;
-    _cookie = cookie;
-    writes.add(cookie);
+    _credential = credential;
+    writes.add(credential);
   }
 
   @override
   Future<void> clear() async {
     final error = writeError;
     if (error != null) throw error;
-    _cookie = null;
+    _credential = null;
     _accessToken = null;
   }
 

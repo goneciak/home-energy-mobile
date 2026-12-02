@@ -101,6 +101,7 @@
   "errorUnexpectedShape": "Nie udało się odczytać odpowiedzi GI Home. Aplikacja może wymagać aktualizacji.",
   "errorUnauthorized": "GI Home odrzucił żądanie. Spróbuj ponownie.",
   "errorRefreshCookieMissing": "GI Home nie przekazał danych sesji. Spróbuj zalogować się ponownie.",
+  "errorSessionRenewedNotRepeated": "Sesja została odnowiona, ale ta czynność nie została wykonana. Sprawdź bieżący stan i w razie potrzeby powtórz ją.",
   "errorVaultUnavailable": "Nie można odczytać danych logowania – spróbuj ponownie.",
   "errorDifferentAppliance": "Pod zapamiętanym adresem działa inny GI Home. Połącz się ponownie z właściwym urządzeniem.",
   "errorApplianceReset": "GI Home został zresetowany. Dokończ jego konfigurację, a potem zaloguj się ponownie.",
@@ -182,6 +183,7 @@
     }
   },
   "sessionLostRevoked": "Sesja wygasła lub została zakończona na innym urządzeniu (np. limit 10 zalogowanych urządzeń).",
+  "sessionLostReused": "Sesja została zakończona ze względów bezpieczeństwa, ponieważ jej dane logowania zostały użyte dwukrotnie, na przykład po przerwanym połączeniu. Zaloguj się ponownie.",
   "sessionLostExpired": "Sesja wygasła po 30 dniach. Zaloguj się ponownie.",
   "sessionLostUserDisabled": "To konto zostało wyłączone.",
   "sessionLostProtocol": "Sesja została przerwana. Zaloguj się ponownie.",
@@ -2390,5 +2392,441 @@
   },
   "updatesInstallInfo": "Instalacja aktualizacji odbywa się w panelu webowym.",
   "updatesLoadError": "Nie udało się sprawdzić aktualizacji",
-  "updatesRetry": "Spróbuj ponownie"
+  "updatesRetry": "Spróbuj ponownie",
+  "viewOnlyHomeRole": "Twoja rola w tym domu pozwala tu tylko na podgląd.",
+  "@viewOnlyHomeRole": {
+    "description": "Why a change is not offered or did not happen."
+  },
+  "viewOnlyUnconfirmed": "Nie potwierdzono jeszcze Twoich uprawnień w tym domu, więc zmiany są wyłączone.",
+  "@viewOnlyUnconfirmed": {
+    "description": "Why a change is not offered or did not happen."
+  },
+  "automationsUnavailable": "Ta automatyzacja nie jest dostępna. Lista i uprawnienia zostały odświeżone.",
+  "@automationsUnavailable": {
+    "description": "Why a change is not offered or did not happen."
+  },
+  "errorHomeForbidden": "Twoja rola w tym domu nie pozwala na tę czynność.",
+  "@errorHomeForbidden": {
+    "description": "A refusal about a home."
+  },
+  "errorHomeNotFound": "Ten dom nie istnieje albo nie masz już do niego dostępu.",
+  "@errorHomeNotFound": {
+    "description": "A refusal about a home."
+  },
+  "errorHomeRequired": "GI Home nie wie, którego domu dotyczy ta czynność. Odśwież ekran i spróbuj ponownie.",
+  "@errorHomeRequired": {
+    "description": "A refusal about a home."
+  },
+  "homesRoleOwner": "Właściciel domu",
+  "@homesRoleOwner": {"description": "Homes: selection, role, access changes."},
+  "homesRoleMember": "Domownik",
+  "@homesRoleMember": {"description": "Homes: selection, role, access changes."},
+  "homesRoleViewer": "Tylko podgląd",
+  "@homesRoleViewer": {"description": "Homes: selection, role, access changes."},
+  "homesRoleService": "Dostęp serwisowy",
+  "@homesRoleService": {"description": "Homes: selection, role, access changes."},
+  "homesRoleUnknown": "Rola nieznana",
+  "@homesRoleUnknown": {"description": "Homes: selection, role, access changes."},
+  "homesYourRole": "Twoja rola: {role}",
+  "@homesYourRole": {"description": "Homes: selection, role, access changes.", "placeholders": {"role": {"type": "String"}}},
+  "homesSection": "Dom",
+  "@homesSection": {"description": "Homes: selection, role, access changes."},
+  "homesSwitch": "Zmień dom",
+  "@homesSwitch": {"description": "Homes: selection, role, access changes."},
+  "homesPickTitle": "Wybierz dom",
+  "@homesPickTitle": {"description": "Homes: selection, role, access changes."},
+  "homesPickBody": "Masz dostęp do kilku domów. Wybierz ten, który chcesz teraz obsługiwać. Później możesz go zmienić.",
+  "@homesPickBody": {"description": "Homes: selection, role, access changes."},
+  "homesSwitchBlocked": "Poczekaj na wynik wysłanego polecenia, zanim zmienisz dom.",
+  "@homesSwitchBlocked": {"description": "Homes: selection, role, access changes."},
+  "homesNoneTitle": "Brak dostępu",
+  "@homesNoneTitle": {"description": "Homes: selection, role, access changes."},
+  "homesNoneBody": "To konto nie ma jeszcze dostępu do żadnego domu w tym urządzeniu GI Home. Dostęp musi nadać właściciel. Gdy to zrobi, odśwież ten ekran.",
+  "@homesNoneBody": {"description": "Homes: selection, role, access changes."},
+  "homesRefresh": "Odśwież",
+  "@homesRefresh": {"description": "Homes: selection, role, access changes."},
+  "homesLeftScreen": "Ten ekran dotyczył innego domu albo domu, do którego nie masz już dostępu.",
+  "@homesLeftScreen": {"description": "Homes: selection, role, access changes."},
+  "homesCommandAbandoned": "Dom zmienił się, zanim wynik polecenia był znany. Nie zakładaj, że zostało wykonane: sprawdź stan urządzenia w poprzednim domu.",
+  "@homesCommandAbandoned": {"description": "Homes: selection, role, access changes."},
+  "homesEnvironmentRequiredTitle": "Nie wiadomo, którego domu dotyczą dane",
+  "@homesEnvironmentRequiredTitle": {"description": "Homes: selection, role, access changes."},
+  "homesEnvironmentRequiredBody": "Odśwież, aby ponownie odczytać swoje domy.",
+  "@homesEnvironmentRequiredBody": {"description": "Homes: selection, role, access changes."},
+  "homesEnvironmentGoneTitle": "Ten dom nie jest już dostępny",
+  "@homesEnvironmentGoneTitle": {"description": "Homes: selection, role, access changes."},
+  "instancesTitle": "Moje GI Home",
+  "@instancesTitle": {
+    "description": "Title of the list of GI Home appliances saved on this phone, and the button opening it."
+  },
+  "instancesSettingsSubtitle": "Dodawanie, przełączanie i usuwanie urządzeń",
+  "instancesActive": "W użyciu",
+  "@instancesActive": {
+    "description": "Marks the saved appliance the app is using now."
+  },
+  "instancesAdd": "Dodaj GI Home",
+  "instancesOptions": "Opcje: {name}",
+  "@instancesOptions": {
+    "description": "Tooltip of the menu of one saved appliance.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "instancesRename": "Zmień nazwę",
+  "instancesRenameTitle": "Nazwa na tym telefonie",
+  "instancesRenameLabel": "Nazwa",
+  "instancesRenameHelper": "Puste pole przywraca nazwę urządzenia.",
+  "instancesRenameSave": "Zapisz",
+  "instancesRemove": "Usuń z telefonu",
+  "instancesRemoveTitle": "Usunąć GI Home?",
+  "instancesRemoveBody": "Spowoduje wylogowanie i usunięcie danych GI Home „{name}” z tego telefonu. Pozostałe urządzenia zostają bez zmian.",
+  "@instancesRemoveBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "instancesRemoveBodyTry": "Dane GI Home „{name}” zostaną usunięte z tego telefonu. Aplikacja spróbuje się wylogować; jeśli urządzenie nie odpowie, sesja pozostanie tam aktywna, dopóki nie wygaśnie. Pozostałe urządzenia zostają bez zmian.",
+  "@instancesRemoveBodyTry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "instancesRemoveBodyNoLogout": "Dane GI Home „{name}” zostaną usunięte z tego telefonu. Teraz nie da się wylogować na urządzeniu, więc sesja pozostanie tam aktywna, dopóki nie wygaśnie (najpóźniej po 30 dniach). Pozostałe urządzenia zostają bez zmian.",
+  "@instancesRemoveBodyNoLogout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "instancesRemoving": "Usuwanie urządzenia…",
+  "instancesBusy": "Poczekaj na zakończenie polecenia.",
+  "@instancesBusy": {
+    "description": "Shown when another appliance cannot be put in use because a command is still waiting for its answer."
+  },
+  "boilerScreenTitle": "GI Boiler",
+  "boilerEntryTitle": "GI Boiler: podgląd instalacji",
+  "boilerEntrySubtitle": "Tryb obserwacji, tylko odczyt",
+  "boilerObservationPill": "Tryb obserwacji",
+  "boilerReadOnlyPill": "Tylko odczyt",
+  "boilerObservationBanner": "Tryb obserwacji — kotłem steruje dotychczasowy sterownik",
+  "@boilerObservationBanner": {
+    "description": "Permanent banner of the GI Boiler screen; it cannot be dismissed."
+  },
+  "boilerWarnModeUnknown": "Nie potwierdzono trybu urządzenia. Ekran pozostaje tylko do odczytu.",
+  "boilerWarnModeNotShadow": "Urządzenie zgłasza tryb inny niż obserwacja. Ekran pozostaje tylko do odczytu, a wartości mogą nie być hipotetyczne.",
+  "boilerWarnArmed": "Urządzenie zgłasza uzbrojone wyjścia, więc to nie jest wyłącznie obserwacja i kocioł może być sterowany. Nic tu nie można zmienić.",
+  "@boilerWarnArmed": {
+    "description": "Wording to be agreed with the firmware author."
+  },
+  "boilerWarnActuator": "Urządzenie podaje stan wyjść, którego ta aplikacja nie pokazuje. Ekran pozostaje tylko do odczytu.",
+  "boilerNoDataBanner": "Brak aktualnych danych z urządzenia. Wartości pojawią się, gdy nadejdą nowe odczyty.",
+  "boilerConfigUnavailable": "Konfiguracja urządzenia jest niedostępna. Pokazuję tylko odczyty.",
+  "boilerTileHome": "Dom",
+  "boilerTileOutdoor": "Na zewnątrz",
+  "boilerTileForecast": "Prognoza",
+  "boilerSetpointValue": "zadana {value}",
+  "@boilerSetpointValue": {
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "22,0 °C"
+      }
+    }
+  },
+  "boilerNoValue": "--",
+  "@boilerNoValue": {
+    "description": "Shown where a value is missing or not current; never zero."
+  },
+  "boilerNoCurrentData": "brak aktualnych danych",
+  "boilerAgeSeconds": "{seconds} s temu",
+  "@boilerAgeSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "boilerLastReading": "ostatni odczyt {age}",
+  "@boilerLastReading": {
+    "placeholders": {
+      "age": {
+        "type": "String",
+        "example": "5 min temu"
+      }
+    }
+  },
+  "boilerTemperatureValue": "{value} °C",
+  "@boilerTemperatureValue": {
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "62,5"
+      }
+    }
+  },
+  "boilerPercentValue": "{value}%",
+  "@boilerPercentValue": {
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "40"
+      }
+    }
+  },
+  "boilerEstimateKg": "~ {value} kg szac.",
+  "@boilerEstimateKg": {
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "180"
+      }
+    }
+  },
+  "boilerMeasurementsSection": "Pomiary",
+  "boilerLabelBoiler": "Kocioł (zasilanie)",
+  "boilerLabelReturn": "Powrót",
+  "boilerLabelValve": "Za zaworem",
+  "boilerLabelDhw": "CWU (zasobnik)",
+  "boilerLabelRoom": "Pomieszczenie",
+  "boilerLabelOutdoor": "Zewnętrzna",
+  "boilerLabelFlueSurface": "Temperatura czopucha",
+  "boilerLabelFlueGas": "Temperatura spalin",
+  "boilerLabelFeeder": "Temperatura podajnika",
+  "boilerLabelFuel": "Paliwo w zasobniku",
+  "boilerOriginMeasured": "pomiar",
+  "boilerOriginSimulated": "symulacja",
+  "boilerOriginComputed": "obliczone, hipotetyczne",
+  "boilerComputedSection": "Obliczone przez sterownik (hipotetyczne)",
+  "boilerLabelState": "Stan regulatora",
+  "boilerLabelEffectiveSetpoint": "Temperatura zadana kotła (obliczona)",
+  "boilerLabelPower": "Zapotrzebowanie mocy",
+  "boilerLabelFeederCmd": "Podajnik: polecenie obliczone",
+  "boilerLabelFanCmd": "Dmuchawa: polecenie obliczone",
+  "boilerLabelPumpCoCmd": "Pompa CO: polecenie obliczone",
+  "boilerLabelPumpDhwCmd": "Pompa CWU: polecenie obliczone",
+  "boilerLabelValveCmd": "Zawór 4-drogowy: polecenie obliczone",
+  "boilerLabelWeatherTarget": "Zasilanie wg pogody",
+  "boilerCmdRequested": "tak (hipotet.)",
+  "boilerCmdNotRequested": "nie (hipotet.)",
+  "boilerValveOpen": "otwieranie (hipotet.)",
+  "boilerValveClose": "zamykanie (hipotet.)",
+  "boilerValveHold": "bez zmiany (hipotet.)",
+  "boilerStateOff": "wyłączony",
+  "boilerStateIgnition": "rozpalanie",
+  "boilerStateWorking": "praca",
+  "boilerStateSustain": "podtrzymanie",
+  "boilerStateExtinction": "wygaszanie",
+  "boilerStateAlarm": "alarm",
+  "boilerAlarmsSection": "Alarmy",
+  "boilerAlarmsNone": "Brak alarmów",
+  "boilerAlarmBoilerSensor": "Czujnik kotła",
+  "boilerAlarmOverheat": "Przegrzanie",
+  "boilerAlarmFeederOverheat": "Przegrzanie podajnika",
+  "boilerAlarmIgnitionFailed": "Nieudane rozpalanie",
+  "boilerAlarmHardwareNotApproved": "Sprzęt niezatwierdzony",
+  "boilerAlarmValveBlocked": "Blokada zaworu",
+  "boilerAlarmNoFuel": "Brak paliwa",
+  "boilerAlarmExtinguished": "Wygaśnięcie",
+  "boilerAlarmHardOverheat": "Twarde przegrzanie (95 °C)",
+  "boilerAlarmUnknownBit": "Nieznany alarm (bit {bit})",
+  "@boilerAlarmUnknownBit": {
+    "placeholders": {
+      "bit": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "boilerDiagnosticsSection": "Diagnostyka",
+  "boilerLabelSupervisor": "Nadzór spalania",
+  "boilerSupervisorOk": "w normie",
+  "boilerSupervisorFeedLimited": "ograniczone podawanie",
+  "boilerSupervisorSuspectedOutage": "podejrzenie wygaśnięcia",
+  "boilerSupervisorConfirmedOutage": "potwierdzone wygaśnięcie",
+  "boilerLabelConfigRevision": "Rewizja konfiguracji",
+  "boilerLabelConfigFresh": "Konfiguracja z urządzenia",
+  "boilerConfigFresh": "aktualna",
+  "boilerConfigNotFresh": "nieaktualna",
+  "boilerLabelDeviceMode": "Tryb urządzenia",
+  "boilerFooterNote": "Wartości hipotetyczne to wynik obliczeń sterownika w trybie obserwacji. Nie opisują rzeczywistych wyjść ani pracy kotła.",
+  "boilerReadOnlyNote": "Tylko odczyt: ten ekran niczego nie zmienia.",
+  "boilerSchemaHopper": "Zasobnik",
+  "boilerSchemaFeeder": "Podajnik",
+  "boilerSchemaBoiler": "Kocioł",
+  "boilerSchemaFan": "Dmuchawa",
+  "boilerSchemaValve": "Zawór 4-dr.",
+  "boilerSchemaPumpCo": "Pompa CO",
+  "boilerSchemaDhw": "CWU",
+  "boilerSchemaReturn": "Powrót",
+  "boilerSchemaHypothetical": "hipotet.",
+  "boilerSchemaSemantics": "Schemat instalacji. Kocioł {boiler}, powrót {returnTemp}, za zaworem {valve}, CWU {dhw}. Polecenia obliczone są hipotetyczne i nie opisują rzeczywistych wyjść.",
+  "@boilerSchemaSemantics": {
+    "placeholders": {
+      "boiler": {
+        "type": "String",
+        "example": "62,5 °C"
+      },
+      "returnTemp": {
+        "type": "String",
+        "example": "48,0 °C"
+      },
+      "valve": {
+        "type": "String",
+        "example": "45,5 °C"
+      },
+      "dhw": {
+        "type": "String",
+        "example": "51,0 °C"
+      }
+    }
+  },
+  "boilerNotABoiler": "To urządzenie nie jest GI Boiler.",
+  "eventsEntryTitle": "Zdarzenia urządzenia",
+  "@eventsEntryTitle": {"description": "Device events and home members."},
+  "eventsEntrySubtitle": "Dziennik zgłaszany przez urządzenie",
+  "@eventsEntrySubtitle": {"description": "Device events and home members."},
+  "eventsScreenTitle": "Zdarzenia",
+  "@eventsScreenTitle": {"description": "Device events and home members."},
+  "eventsEmptyTitle": "Brak zapisanych zdarzeń",
+  "@eventsEmptyTitle": {"description": "Device events and home members."},
+  "eventsEmptyBody": "GI Core nie otrzymał od tego urządzenia żadnych zdarzeń.",
+  "@eventsEmptyBody": {"description": "Device events and home members."},
+  "eventsUnsupported": "Ta wersja GI Core nie udostępnia zdarzeń urządzeń.",
+  "@eventsUnsupported": {"description": "Device events and home members."},
+  "eventsShowing": "Najnowsze zdarzenia: {count}, od najnowszego.",
+  "@eventsShowing": {"description": "Device events and home members.", "placeholders": {"count": {"type": "int"}}},
+  "eventsMayBeMore": "Mogą istnieć starsze zdarzenia niż pokazane.",
+  "@eventsMayBeMore": {"description": "Device events and home members."},
+  "eventsMore": "Pokaż więcej zdarzeń",
+  "@eventsMore": {"description": "Device events and home members."},
+  "eventsTruncatedFinal": "GI Core nie zwraca starszych zdarzeń niż te {count}.",
+  "@eventsTruncatedFinal": {"description": "Device events and home members.", "placeholders": {"count": {"type": "int"}}},
+  "eventSeverityTrace": "Śledzenie",
+  "@eventSeverityTrace": {"description": "Device events and home members."},
+  "eventSeverityDebug": "Diagnostyka",
+  "@eventSeverityDebug": {"description": "Device events and home members."},
+  "eventSeverityInfo": "Informacja",
+  "@eventSeverityInfo": {"description": "Device events and home members."},
+  "eventSeverityNotice": "Uwaga",
+  "@eventSeverityNotice": {"description": "Device events and home members."},
+  "eventSeverityWarning": "Ostrzeżenie",
+  "@eventSeverityWarning": {"description": "Device events and home members."},
+  "eventSeverityError": "Błąd",
+  "@eventSeverityError": {"description": "Device events and home members."},
+  "eventSeverityCritical": "Krytyczne",
+  "@eventSeverityCritical": {"description": "Device events and home members."},
+  "eventSeverityFatal": "Awaria",
+  "@eventSeverityFatal": {"description": "Device events and home members."},
+  "eventSeverityUnknown": "Nieznany poziom",
+  "@eventSeverityUnknown": {"description": "Device events and home members."},
+  "eventModuleNetwork": "Sieć",
+  "@eventModuleNetwork": {"description": "Device events and home members."},
+  "eventModuleWifi": "Wi-Fi",
+  "@eventModuleWifi": {"description": "Device events and home members."},
+  "eventModuleOta": "Aktualizacja (OTA)",
+  "@eventModuleOta": {"description": "Device events and home members."},
+  "eventModuleSafety": "Bezpieczeństwo pracy",
+  "@eventModuleSafety": {"description": "Device events and home members."},
+  "eventModuleWatchdog": "Watchdog",
+  "@eventModuleWatchdog": {"description": "Device events and home members."},
+  "eventModuleSensors": "Czujniki",
+  "@eventModuleSensors": {"description": "Device events and home members."},
+  "eventModuleRelay": "Przekaźniki",
+  "@eventModuleRelay": {"description": "Device events and home members."},
+  "eventModuleModbus": "Modbus",
+  "@eventModuleModbus": {"description": "Device events and home members."},
+  "eventModuleConfig": "Konfiguracja",
+  "@eventModuleConfig": {"description": "Device events and home members."},
+  "eventModuleSystem": "System",
+  "@eventModuleSystem": {"description": "Device events and home members."},
+  "eventModuleHeating": "Ogrzewanie",
+  "@eventModuleHeating": {"description": "Device events and home members."},
+  "eventModuleTransport": "Transport",
+  "@eventModuleTransport": {"description": "Device events and home members."},
+  "eventModuleStorage": "Pamięć",
+  "@eventModuleStorage": {"description": "Device events and home members."},
+  "eventModuleSecurity": "Zabezpieczenia",
+  "@eventModuleSecurity": {"description": "Device events and home members."},
+  "eventEntryId": "Wpis {id}",
+  "@eventEntryId": {"description": "Device events and home members.", "placeholders": {"id": {"type": "String"}}},
+  "eventReceived": "Odebrano {time}",
+  "@eventReceived": {"description": "Device events and home members.", "placeholders": {"time": {"type": "String"}}},
+  "eventSemantics": "{severity}, {module}, {code}, odebrano {time}",
+  "@eventSemantics": {"description": "Device events and home members.", "placeholders": {"severity": {"type": "String"}, "module": {"type": "String"}, "code": {"type": "String"}, "time": {"type": "String"}}},
+  "homesManageEntryTitle": "Dom i członkowie",
+  "@homesManageEntryTitle": {"description": "Device events and home members."},
+  "homesManageEntrySubtitle": "Członkowie, role, dołączanie do domu",
+  "@homesManageEntrySubtitle": {"description": "Device events and home members."},
+  "homesManageTitle": "Dom i członkowie",
+  "@homesManageTitle": {"description": "Device events and home members."},
+  "homesManageYourHomes": "Twoje domy",
+  "@homesManageYourHomes": {"description": "Device events and home members."},
+  "homesManageCurrent": "Bieżący dom",
+  "@homesManageCurrent": {"description": "Device events and home members."},
+  "membersSection": "Członkowie: {home}",
+  "@membersSection": {"description": "Device events and home members.", "placeholders": {"home": {"type": "String"}}},
+  "membersOwnerOnly": "Członków domu {home} widzi i zmienia tylko jego właściciel.",
+  "@membersOwnerOnly": {"description": "Device events and home members.", "placeholders": {"home": {"type": "String"}}},
+  "membersYou": "Ty",
+  "@membersYou": {"description": "Device events and home members."},
+  "membersMenu": "Działania dla: {name}",
+  "@membersMenu": {"description": "Device events and home members.", "placeholders": {"name": {"type": "String"}}},
+  "membersMakeRole": "Zmień rolę na: {role}",
+  "@membersMakeRole": {"description": "Device events and home members.", "placeholders": {"role": {"type": "String"}}},
+  "membersRemove": "Usuń z domu",
+  "@membersRemove": {"description": "Device events and home members."},
+  "membersRemoveTitle": "Usunąć: {name}?",
+  "@membersRemoveTitle": {"description": "Device events and home members.", "placeholders": {"name": {"type": "String"}}},
+  "membersRemoveBody": "Ta osoba straci dostęp do tego domu. Wróci tylko z nowym zaproszeniem.",
+  "@membersRemoveBody": {"description": "Device events and home members."},
+  "membersRemoveConfirm": "Usuń",
+  "@membersRemoveConfirm": {"description": "Device events and home members."},
+  "membersPromoteTitle": "Nadać rolę właściciela: {name}?",
+  "@membersPromoteTitle": {"description": "Device events and home members.", "placeholders": {"name": {"type": "String"}}},
+  "membersPromoteBody": "Właściciel widzi wszystkich członków domu i może nimi zarządzać.",
+  "@membersPromoteBody": {"description": "Device events and home members."},
+  "membersPromoteConfirm": "Nadaj rolę",
+  "@membersPromoteConfirm": {"description": "Device events and home members."},
+  "membersLeave": "Opuść ten dom",
+  "@membersLeave": {"description": "Device events and home members."},
+  "membersLeaveOnlyOwner": "Jesteś jedynym właścicielem. Najpierw nadaj rolę właściciela komuś innemu.",
+  "@membersLeaveOnlyOwner": {"description": "Device events and home members."},
+  "membersLeaveTitle": "Opuścić dom: {home}?",
+  "@membersLeaveTitle": {"description": "Device events and home members.", "placeholders": {"home": {"type": "String"}}},
+  "membersLeaveBody": "Stracisz dostęp do tego domu. Wrócisz tylko z nowym zaproszeniem.",
+  "@membersLeaveBody": {"description": "Device events and home members."},
+  "membersLeaveConfirm": "Opuść",
+  "@membersLeaveConfirm": {"description": "Device events and home members."},
+  "membersRoleChanged": "Rola zmieniona.",
+  "@membersRoleChanged": {"description": "Device events and home members."},
+  "membersRemoved": "Członek usunięty z domu.",
+  "@membersRemoved": {"description": "Device events and home members."},
+  "membersLeft": "Opuszczono dom.",
+  "@membersLeft": {"description": "Device events and home members."},
+  "membersLastOwner": "Dom musi mieć co najmniej jednego właściciela. Najpierw nadaj rolę właściciela komuś innemu.",
+  "@membersLastOwner": {"description": "Device events and home members."},
+  "membersInviteUnavailable": "Zapraszanie osób nie jest jeszcze dostępne w aplikacji.",
+  "@membersInviteUnavailable": {"description": "Device events and home members."},
+  "inviteAcceptTitle": "Przyjmij zaproszenie",
+  "@inviteAcceptTitle": {"description": "Device events and home members."},
+  "inviteAcceptSubtitle": "Dołącz do domu za pomocą kodu zaproszenia",
+  "@inviteAcceptSubtitle": {"description": "Device events and home members."},
+  "inviteTokenLabel": "Kod zaproszenia",
+  "@inviteTokenLabel": {"description": "Device events and home members."},
+  "inviteTokenHelp": "Wklej kod od właściciela domu. Działa jednorazowo i tylko dla konta, do którego został wysłany.",
+  "@inviteTokenHelp": {"description": "Device events and home members."},
+  "inviteAcceptConfirm": "Dołącz",
+  "@inviteAcceptConfirm": {"description": "Device events and home members."},
+  "inviteInvalid": "Zaproszenie jest nieprawidłowe, wygasło albo zostało wysłane na inne konto.",
+  "@inviteInvalid": {"description": "Device events and home members."},
+  "inviteAccepted": "Dołączono do domu. Twoja rola: {role}.",
+  "@inviteAccepted": {"description": "Device events and home members.", "placeholders": {"role": {"type": "String"}}}
 }

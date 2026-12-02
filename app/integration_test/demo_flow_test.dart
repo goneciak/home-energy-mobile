@@ -115,7 +115,15 @@ void main() {
       // The device page, not Home behind it or a nested horizontal list.
       scrollable: find.byType(Scrollable).hitTestable().first,
     );
-    await tester.pump(const Duration(milliseconds: 300));
+    // scrollUntilVisible leaves it at the edge, under the app bar, where the
+    // press never reaches it. Centring is repeated: the lazy list corrects its
+    // offset as the items around are laid out.
+    for (var i = 0; ; i++) {
+      await Scrollable.ensureVisible(tester.element(hold), alignment: 0.5);
+      await tester.pump(const Duration(milliseconds: 300));
+      if (hold.hitTestable().evaluate().isNotEmpty) break;
+      if (i == 20) fail('heating-suspend-hold stayed covered');
+    }
     final gesture = await tester.startGesture(tester.getCenter(hold));
     // Real time: in a live test pump(duration) does not wait, and the hold
     // animation runs on the wall clock.

@@ -1,0 +1,35 @@
+{
+  "deviceId": "00000000-0000-4000-8000-0000000000b1",
+  "events": [
+    {
+      "id": "00000000-0000-4000-8000-0000000000e3",
+      "sourceEventId": "42",
+      "deviceTimestampMs": "86400000",
+      "severity": "WARNING",
+      "module": "SENSORS",
+      "code": "SENSOR_TIMEOUT",
+      "payloadHex": "0a0b",
+      "receivedAt": "2026-01-02T08:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000e2",
+      "sourceEventId": "41",
+      "deviceTimestampMs": "86300000",
+      "severity": "INFO",
+      "module": "NETWORK",
+      "code": "WIFI_CONNECTED",
+      "payloadHex": "",
+      "receivedAt": "2026-01-02T07:58:20.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000e1",
+      "sourceEventId": "40",
+      "deviceTimestampMs": "86200000",
+      "severity": "SOMETHING_NEW",
+      "module": "FUTURE_MODULE",
+      "code": "X",
+      "payloadHex": null,
+      "receivedAt": "2026-01-02T07:56:40.000Z"
+    }
+  ]
+}

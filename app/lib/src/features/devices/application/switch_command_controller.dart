@@ -1,17 +1,20 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/core/lifecycle/app_foreground.dart';
 import 'package:gi_home/src/core/platform/platform_providers.dart';
 import 'package:gi_home/src/core/polling/foreground_poller.dart';
 import 'package:gi_home/src/core/polling/polling_budget.dart';
-import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/devices/application/device_detail_notifier.dart';
 import 'package:gi_home/src/features/devices/application/device_repositories.dart';
 import 'package:gi_home/src/features/devices/domain/freshness_policy.dart';
 import 'package:gi_home/src/features/devices/domain/heating_permission.dart';
 import 'package:gi_home/src/features/devices/domain/safety_policy.dart';
 import 'package:gi_home/src/features/devices/domain/switch_command_state.dart';
+import 'package:gi_home/src/features/homes/application/command_guard.dart';
+import 'package:gi_home/src/features/homes/application/data_scope.dart';
+import 'package:gi_home/src/features/homes/application/permission_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'switch_command_controller.g.dart';
@@ -56,7 +59,21 @@ class SwitchCommandController extends _$SwitchCommandController {
 
   @override
   SwitchCommandState build(String deviceId, String entityId) {
+    // Another home starts with nothing to report.
+    ref.watch(dataScopeProvider.select((scope) => scope.key?.home));
     ref.onDispose(_stopWaiting);
+    final id = (SwitchCommandController, deviceId, entityId);
+    final guard = ref.guardCommands(id);
+    listenSelf((previous, next) {
+      if (previous == null) return;
+      guard.report(id, switch (next) {
+        _ when next.isBusy => CommandStanding.pending,
+        SwitchTimedOut() => CommandStanding.unknown,
+        SwitchFailed(:final failure) when leavesOutcomeUnknown(failure) =>
+          CommandStanding.unknown,
+        _ => CommandStanding.settled,
+      });
+    });
     return const SwitchIdle();
   }
 
@@ -83,7 +100,10 @@ class SwitchCommandController extends _$SwitchCommandController {
       ),
       entityId: entityId,
       requestedOn: requestedOn,
-      permission: HeatingPermission.of(ref.read(currentUserProvider)?.role),
+      permission: HeatingPermission.resolve(
+        ref.read(accessContextProvider),
+        homeId: device.homeId,
+      ),
       now: ref.read(clockProvider)(),
     );
     if (decision is Locked) {
@@ -94,19 +114,20 @@ class SwitchCommandController extends _$SwitchCommandController {
     final source = ref.read(deviceCommandSourceProvider);
     state = SwitchSending(requested: requestedOn);
     final SwitchCommandResult result;
+    // The outcome of this command is never shown in another home.
+    final buildRef = ref;
+    final release = ref.read(commandGuardProvider.notifier).hold();
     try {
-      result = await source.setSwitchState(
-        deviceId,
-        entityId,
-        state: requestedOn,
-      );
+      result = await source
+          .setSwitchState(deviceId, entityId, state: requestedOn)
+          .whenComplete(release);
     } on ApiFailure catch (failure) {
-      if (!ref.mounted) return;
+      if (!buildRef.mounted) return;
       state = SwitchFailed(requested: requestedOn, failure: failure);
       await _refreshDevice();
       return;
     }
-    if (!ref.mounted) return;
+    if (!buildRef.mounted) return;
 
     if (device.communicationMode != CommunicationMode.giEdgeV1) {
       // Every other mode takes GI Core's synchronous ESPHome path.

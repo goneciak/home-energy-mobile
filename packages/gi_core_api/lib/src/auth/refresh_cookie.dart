@@ -1,43 +1,6 @@
 import 'dart:io' show HttpDate, HttpException;
 
-import 'package:freezed_annotation/freezed_annotation.dart';
-
-part 'refresh_cookie.freezed.dart';
-part 'refresh_cookie.g.dart';
-
-/// The refresh token as persisted by the app (plan §7.1). It is never sent
-/// anywhere but `POST /auth/refresh`, and [toString] never prints [value].
-@freezed
-abstract class RefreshCookie with _$RefreshCookie {
-  const factory({
-    required String name,
-    required String value,
-    required String path,
-    required DateTime obtainedAt,
-
-    /// Wall-clock end of the 30-day session; `null` for a session cookie.
-    DateTime? absoluteExpiry,
-
-    /// Incremented on every rotation; helps diagnose write-ahead issues.
-    @Default(0) int generation,
-  }) = _RefreshCookie;
-
-  const new _();
-
-  factory fromJson(Map<String, dynamic> json) => _$RefreshCookieFromJson(json);
-
-  /// Value of the `Cookie` request header.
-  String get cookieHeader => '$name=$value';
-
-  bool isExpiredAt(DateTime now) =>
-      absoluteExpiry != null && !now.isBefore(absoluteExpiry!);
-
-  @override
-  String toString() =>
-      'RefreshCookie(name: $name, value: <redacted>, path: $path, '
-      'obtainedAt: $obtainedAt, absoluteExpiry: $absoluteExpiry, '
-      'generation: $generation)';
-}
+import 'package:gi_core_api/src/auth/refresh_credential.dart';
 
 /// Result of looking for the refresh cookie among `Set-Cookie` headers.
 sealed class RefreshCookieSelection {
@@ -46,7 +9,7 @@ sealed class RefreshCookieSelection {
 
 final class RefreshCookieFound extends RefreshCookieSelection {
   const new(this.cookie);
-  final RefreshCookie cookie;
+  final RefreshCredential cookie;
 }
 
 /// The server cleared the cookie (empty value, `Max-Age<=0` or an `Expires`
@@ -108,7 +71,7 @@ final class SetCookie {
 /// Parses `Set-Cookie` headers and selects the GI Core refresh cookie. The
 /// cookie is handled by hand instead of a cookie jar (plan §7.2).
 abstract final class RefreshCookieCodec {
-  static const defaultName = 'gi_refresh_token';
+  static const String defaultName = RefreshCredential.defaultName;
   static const _refreshPathSuffix = '/auth/refresh';
 
   /// `<uuid>.<43 base64url chars>` (`auth.service.ts`).
@@ -203,7 +166,7 @@ abstract final class RefreshCookieCodec {
       return const RefreshCookieMalformed();
     }
     return RefreshCookieFound(
-      RefreshCookie(
+      RefreshCredential(
         name: candidate.name,
         value: candidate.value,
         path: candidate.path ?? '/api/v1$_refreshPathSuffix',

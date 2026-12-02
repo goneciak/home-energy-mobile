@@ -8,23 +8,23 @@ part of 'room_actions.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Whether the signed-in role may create and rename rooms and move devices
-/// between them (OWNER and ADMIN). Nothing here calls GI Core without it,
-/// so USER never causes a 403, and USER sees no edit control.
+/// Whether the signed-in user may create rooms in the active home (on a GI
+/// Core without homes: OWNER and ADMIN). Nothing here calls GI Core without
+/// it, and without it no edit control is shown.
 
 @ProviderFor(roomsManageAllowed)
 final roomsManageAllowedProvider = RoomsManageAllowedProvider._();
 
-/// Whether the signed-in role may create and rename rooms and move devices
-/// between them (OWNER and ADMIN). Nothing here calls GI Core without it,
-/// so USER never causes a 403, and USER sees no edit control.
+/// Whether the signed-in user may create rooms in the active home (on a GI
+/// Core without homes: OWNER and ADMIN). Nothing here calls GI Core without
+/// it, and without it no edit control is shown.
 
 final class RoomsManageAllowedProvider
     extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
-  /// Whether the signed-in role may create and rename rooms and move devices
-  /// between them (OWNER and ADMIN). Nothing here calls GI Core without it,
-  /// so USER never causes a 403, and USER sees no edit control.
+  /// Whether the signed-in user may create rooms in the active home (on a GI
+  /// Core without homes: OWNER and ADMIN). Nothing here calls GI Core without
+  /// it, and without it no edit control is shown.
   RoomsManageAllowedProvider._()
     : super(
         from: null,
@@ -59,7 +59,179 @@ final class RoomsManageAllowedProvider
 }
 
 String _$roomsManageAllowedHash() =>
-    r'7173916beb91996ede19d5a19beaf794ceb1b34d';
+    r'e16402b3f057513ce029bedba768f484728331e2';
+
+/// Whether a room of home [homeId] may be renamed.
+
+@ProviderFor(roomEditAllowed)
+final roomEditAllowedProvider = RoomEditAllowedFamily._();
+
+/// Whether a room of home [homeId] may be renamed.
+
+final class RoomEditAllowedProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether a room of home [homeId] may be renamed.
+  RoomEditAllowedProvider._({
+    required RoomEditAllowedFamily super.from,
+    required String? super.argument,
+  }) : super(
+         retry: null,
+         name: r'roomEditAllowedProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$roomEditAllowedHash();
+
+  @override
+  String toString() {
+    return r'roomEditAllowedProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    final argument = this.argument as String?;
+    return roomEditAllowed(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is RoomEditAllowedProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$roomEditAllowedHash() => r'561cbe2dcb2396288c4f48edd41948d54a7591f2';
+
+/// Whether a room of home [homeId] may be renamed.
+
+final class RoomEditAllowedFamily extends $Family
+    with $FunctionalFamilyOverride<bool, String?> {
+  RoomEditAllowedFamily._()
+    : super(
+        retry: null,
+        name: r'roomEditAllowedProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Whether a room of home [homeId] may be renamed.
+
+  RoomEditAllowedProvider call(String? homeId) =>
+      RoomEditAllowedProvider._(argument: homeId, from: this);
+
+  @override
+  String toString() => r'roomEditAllowedProvider';
+}
+
+/// Whether a device of home [homeId] may be moved to another room.
+
+@ProviderFor(deviceMoveAllowed)
+final deviceMoveAllowedProvider = DeviceMoveAllowedFamily._();
+
+/// Whether a device of home [homeId] may be moved to another room.
+
+final class DeviceMoveAllowedProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether a device of home [homeId] may be moved to another room.
+  DeviceMoveAllowedProvider._({
+    required DeviceMoveAllowedFamily super.from,
+    required String? super.argument,
+  }) : super(
+         retry: null,
+         name: r'deviceMoveAllowedProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$deviceMoveAllowedHash();
+
+  @override
+  String toString() {
+    return r'deviceMoveAllowedProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    final argument = this.argument as String?;
+    return deviceMoveAllowed(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is DeviceMoveAllowedProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$deviceMoveAllowedHash() => r'7c9864b4e84532bbbb4c30b818e5c6b97cc4efa8';
+
+/// Whether a device of home [homeId] may be moved to another room.
+
+final class DeviceMoveAllowedFamily extends $Family
+    with $FunctionalFamilyOverride<bool, String?> {
+  DeviceMoveAllowedFamily._()
+    : super(
+        retry: null,
+        name: r'deviceMoveAllowedProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Whether a device of home [homeId] may be moved to another room.
+
+  DeviceMoveAllowedProvider call(String? homeId) =>
+      DeviceMoveAllowedProvider._(argument: homeId, from: this);
+
+  @override
+  String toString() => r'deviceMoveAllowedProvider';
+}
 
 /// The room writes (plan §4.3, v1.1): create, rename and moving a device to
 /// a room. The state is whether a write is in flight; a second one is
@@ -120,7 +292,7 @@ final class RoomActionsProvider extends $NotifierProvider<RoomActions, bool> {
   }
 }
 
-String _$roomActionsHash() => r'4b75b5f7929b98dc2fde168e2982fa72a4016eda';
+String _$roomActionsHash() => r'96b66835661b9bbe7380053c58e39a47e3bf4aab';
 
 /// The room writes (plan §4.3, v1.1): create, rename and moving a device to
 /// a room. The state is whether a write is in flight; a second one is

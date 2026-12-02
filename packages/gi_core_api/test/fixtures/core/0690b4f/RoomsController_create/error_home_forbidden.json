@@ -1,0 +1,8 @@
+{
+  "statusCode": 403,
+  "code": "HOME_FORBIDDEN",
+  "message": "Insufficient permissions in this home.",
+  "path": "/api/v1/rooms",
+  "requestId": "731c7de4-6bf2-4f30-b52a-5c4036db6ff1",
+  "timestamp": "2026-11-30T17:35:11.775Z"
+}

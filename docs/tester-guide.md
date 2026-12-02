@@ -32,6 +32,14 @@ ekranach połączenia i logowania (Automatycznie / Polski / English) działa tak
 jak Ustawienia → Język. Po zalogowaniu aplikacja używa języka z profilu, chyba
 że wybrano język ręcznie.
 
+## Domy i kilka urządzeń
+
+Jeśli GI Home obsługuje domy, a Twoje konto ma ich kilka, po logowaniu wybierz
+dom; później zmienisz go na ekranie głównym lub w Ustawieniach. Część
+przycisków może być ukryta, bo nie pozwala na nie Twoja rola w domu. Kolejne
+urządzenie GI Home dodasz w Ustawienia → „Moje GI Home”. Aktualizacja aplikacji
+lub GI Home nie powinna wymagać ponownego logowania; zgłoś, jeśli wymaga.
+
 ## Lista kontrolna
 
 - [ ] Połączenie z urządzeniem i logowanie.
@@ -45,6 +53,11 @@ jak Ustawienia → Język. Po zalogowaniu aplikacja używa języka z profilu, ch
       dotknięcie odczytu.
 - [ ] Offline: wyłącz Wi-Fi w telefonie lub odłącz zasilanie urządzenia. Oczekiwane:
       baner „Brak połączenia z GI Home”, ostatnie dane, brak sterowania.
+- [ ] Po aktualizacji aplikacji: nadal zalogowany do tego samego urządzenia.
+- [ ] Przy kilku domach: zmiana domu pokazuje tylko jego urządzenia i
+      pomieszczenia.
+- [ ] Przy dwóch urządzeniach: przełączanie w „Moje GI Home” bez ponownego
+      logowania.
 - [ ] Zakładka „Ustawienia”, „Wyloguj” i ponowne logowanie.
 - [ ] Bez urządzenia: „Wypróbuj wersję demonstracyjną” na dole ekranu połączenia
       (dane przykładowe, nic nie jest sterowane).

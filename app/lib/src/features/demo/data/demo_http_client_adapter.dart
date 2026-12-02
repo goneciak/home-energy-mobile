@@ -35,11 +35,6 @@ final class DemoHttpClientAdapter implements HttpClientAdapter {
       body,
       query: options.uri.queryParameters,
     );
-    final isLogin =
-        reply.status == 200 &&
-        options.method == 'POST' &&
-        (options.uri.path.endsWith('/auth/login') ||
-            options.uri.path.endsWith('/auth/refresh'));
     return ResponseBody.fromString(
       reply.body == null
           ? ''
@@ -49,7 +44,6 @@ final class DemoHttpClientAdapter implements HttpClientAdapter {
       reply.status,
       headers: {
         Headers.contentTypeHeader: ['application/json; charset=utf-8'],
-        if (isLogin) 'set-cookie': [DemoCore.setCookie],
       },
     );
   }

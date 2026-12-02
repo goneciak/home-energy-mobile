@@ -8,7 +8,7 @@ import 'package:gi_home/src/core/widgets/localized_snack_bar.dart';
 import 'package:gi_home/src/core/widgets/message_banner.dart';
 import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
 import 'package:gi_home/src/features/appliance/application/setup_check_controller.dart';
-import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
+import 'package:gi_home/src/features/appliance/presentation/instances_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -87,10 +87,7 @@ class SetupRequiredScreen extends ConsumerWidget {
             label: Text(l10n.setupRequiredCheckAgain),
           ),
           const SizedBox(height: 8),
-          TextButton(
-            onPressed: ref.read(authSessionProvider.notifier).forgetAppliance,
-            child: Text(l10n.actionChangeAppliance),
-          ),
+          const InstancesButton(),
         ],
       ),
     );

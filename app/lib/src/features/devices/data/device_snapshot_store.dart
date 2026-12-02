@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/core/data/fetched.dart';
+import 'package:gi_home/src/core/data/scope_key.dart';
 import 'package:meta/meta.dart';
 
 /// The last good `GET /devices` list of one user of one appliance, kept
@@ -51,19 +52,37 @@ final class DeviceSnapshot {
   int get hashCode => Object.hash(userId, devices);
 }
 
-/// Where [DeviceSnapshot]s live, per appliance profile and user. Every
-/// method never throws: a storage failure only means no snapshot.
+/// Where [DeviceSnapshot]s live, one per [ScopeKey] (instance, account and
+/// home). Every method never throws: a storage failure only means no
+/// snapshot.
 abstract interface class DeviceSnapshotStore {
-  Future<DeviceSnapshot?> read({
+  Future<DeviceSnapshot?> read(ScopeKey scope);
+
+  Future<void> write(ScopeKey scope, DeviceSnapshot snapshot);
+
+  /// Removes the snapshots of every user and home of [profileId] (logout,
+  /// user change, forgotten, replaced or reset appliance, lost session).
+  Future<void> wipe(String profileId);
+
+  /// Removes the snapshots of [userId] that belong to none of [homes]: those
+  /// of homes no longer accessible, and those without a home. Only for a GI
+  /// Core with homes.
+  Future<void> retainHomes({
     required String profileId,
     required String userId,
+    required Set<String> homes,
   });
+}
 
-  Future<void> write(String profileId, DeviceSnapshot snapshot);
-
-  /// Removes the snapshots of every user of [profileId] (logout, user
-  /// change, forgotten or replaced appliance, lost session).
-  Future<void> wipe(String profileId);
+/// Whether [key] is a snapshot of [userId] that is of none of [homes].
+bool _outside(String key, String profileId, String userId, Set<String> homes) {
+  final own = ScopeKey.snapshotsOfUser(profileId, userId);
+  if (key != own && !key.startsWith('$own/')) return false;
+  return !homes.any(
+    (home) =>
+        key ==
+        ScopeKey(instance: profileId, user: userId, home: home).snapshotKey,
+  );
 }
 
 /// [DeviceSnapshotStore] in secure storage, i.e. encrypted at rest by the
@@ -75,21 +94,17 @@ final class SecureDeviceSnapshotStore implements DeviceSnapshotStore {
 
   final FlutterSecureStorage _storage;
 
-  /// Prefix of every snapshot key of [profileId].
-  static String prefixFor(String profileId) => 'p/$profileId/snap/';
-
-  static String keyFor(String profileId, String userId) =>
-      '${prefixFor(profileId)}$userId';
-
   @override
-  Future<DeviceSnapshot?> read({
-    required String profileId,
-    required String userId,
-  }) async {
-    final key = keyFor(profileId, userId);
+  Future<DeviceSnapshot?> read(ScopeKey scope) async {
+    var key = scope.snapshotKey;
     final String? raw;
     try {
-      raw = await _storage.read(key: key);
+      var found = await _storage.read(key: key);
+      if (found == null && scope.home == null) {
+        key = scope.legacySnapshotKey;
+        found = await _storage.read(key: key);
+      }
+      raw = found;
     } on Object {
       return null;
     }
@@ -98,7 +113,7 @@ final class SecureDeviceSnapshotStore implements DeviceSnapshotStore {
       final snapshot = DeviceSnapshot.fromJson(
         jsonDecode(raw) as Map<String, Object?>,
       );
-      return snapshot.userId == userId ? snapshot : null;
+      return snapshot.userId == scope.user ? snapshot : null;
     } on Object {
       // Unreadable (an older app version, a model change): useless.
       await _delete(key);
@@ -107,28 +122,41 @@ final class SecureDeviceSnapshotStore implements DeviceSnapshotStore {
   }
 
   @override
-  Future<void> write(String profileId, DeviceSnapshot snapshot) async {
+  Future<void> write(ScopeKey scope, DeviceSnapshot snapshot) async {
     try {
       await _storage.write(
-        key: keyFor(profileId, snapshot.userId),
+        key: scope.snapshotKey,
         value: jsonEncode(snapshot.toJson()),
       );
     } on Object {
       // Best effort: the next good list tries again.
+      return;
     }
+    if (scope.home == null) await _delete(scope.legacySnapshotKey);
   }
 
   @override
-  Future<void> wipe(String profileId) async {
-    final prefix = prefixFor(profileId);
+  Future<void> wipe(String profileId) {
+    final prefix = ScopeKey.snapshotsOf(profileId);
+    return _deleteWhere((key) => key.startsWith(prefix));
+  }
+
+  @override
+  Future<void> retainHomes({
+    required String profileId,
+    required String userId,
+    required Set<String> homes,
+  }) => _deleteWhere((key) => _outside(key, profileId, userId, homes));
+
+  Future<void> _deleteWhere(bool Function(String key) test) async {
     try {
       final all = await _storage.readAll();
       for (final key in all.keys) {
-        if (key.startsWith(prefix)) await _delete(key);
+        if (test(key)) await _delete(key);
       }
     } on Object {
-      // Secure storage unavailable; the entries are scoped to this profile
-      // and user and are never shown to anyone else.
+      // Secure storage unavailable; the entries are scoped to this profile,
+      // user and home and are never shown for anything else.
     }
   }
 
@@ -136,7 +164,7 @@ final class SecureDeviceSnapshotStore implements DeviceSnapshotStore {
     try {
       await _storage.delete(key: key);
     } on Object {
-      // See [wipe].
+      // See [_deleteWhere].
     }
   }
 }
@@ -147,18 +175,26 @@ final class MemoryDeviceSnapshotStore implements DeviceSnapshotStore {
   final Map<String, DeviceSnapshot> entries = {};
 
   @override
-  Future<DeviceSnapshot?> read({
-    required String profileId,
-    required String userId,
-  }) async => entries[SecureDeviceSnapshotStore.keyFor(profileId, userId)];
+  Future<DeviceSnapshot?> read(ScopeKey scope) async =>
+      entries[scope.snapshotKey] ??
+      (scope.home == null ? entries[scope.legacySnapshotKey] : null);
 
   @override
-  Future<void> write(String profileId, DeviceSnapshot snapshot) async =>
-      entries[SecureDeviceSnapshotStore.keyFor(profileId, snapshot.userId)] =
-          snapshot;
+  Future<void> write(ScopeKey scope, DeviceSnapshot snapshot) async {
+    entries[scope.snapshotKey] = snapshot;
+    if (scope.home == null) entries.remove(scope.legacySnapshotKey);
+  }
 
   @override
   Future<void> wipe(String profileId) async => entries.removeWhere(
-    (key, _) => key.startsWith(SecureDeviceSnapshotStore.prefixFor(profileId)),
+    (key, _) => key.startsWith(ScopeKey.snapshotsOf(profileId)),
   );
+
+  @override
+  Future<void> retainHomes({
+    required String profileId,
+    required String userId,
+    required Set<String> homes,
+  }) async =>
+      entries.removeWhere((key, _) => _outside(key, profileId, userId, homes));
 }

@@ -90,7 +90,7 @@ final class StrategyEditControllerProvider
 }
 
 String _$strategyEditControllerHash() =>
-    r'67f610edec1cda835a4e2c329a4f7fed5190ca97';
+    r'2cc78491107f8657a5947663c4aacdbe751c9b86';
 
 /// Saves the BASE control strategy of device [deviceId] (plan §12.5, M2
 /// item 4) with value-based conflict detection:

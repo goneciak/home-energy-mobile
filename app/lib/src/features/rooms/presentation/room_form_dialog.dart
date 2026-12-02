@@ -5,6 +5,7 @@ import 'package:gi_home/src/core/errors/failure_messages.dart';
 import 'package:gi_home/src/core/l10n/l10n.dart';
 import 'package:gi_home/src/core/widgets/localized_snack_bar.dart';
 import 'package:gi_home/src/core/widgets/message_banner.dart';
+import 'package:gi_home/src/features/homes/presentation/home_bound.dart';
 import 'package:gi_home/src/features/rooms/application/room_actions.dart';
 import 'package:gi_home/src/features/rooms/domain/room_form.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 Future<void> showRoomFormDialog(BuildContext context, {Room? room}) =>
     showDialog<void>(
       context: context,
-      builder: (context) => RoomFormDialog(room: room),
+      builder: (context) => HomeBound(child: RoomFormDialog(room: room)),
     );
 
 /// The room form: a name (required, trimmed, at most 120 characters) with

@@ -138,11 +138,11 @@ void main() {
     });
   });
 
-  group('RefreshCookie', () {
+  group('RefreshCredential', () {
     test('round-trips through JSON for the vault', () {
       final cookie = storedCookie(generation: 3);
 
-      final restored = RefreshCookie.fromJson(cookie.toJson());
+      final restored = RefreshCredential.fromJson(cookie.toJson());
 
       expect(restored, cookie);
     });

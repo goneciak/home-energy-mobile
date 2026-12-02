@@ -1,0 +1,189 @@
+import 'dart:async';
+
+import 'package:gi_core_api/gi_core_api.dart';
+import 'package:gi_home/src/core/l10n/request_language.dart';
+import 'package:gi_home/src/core/platform/platform_providers.dart';
+import 'package:gi_home/src/features/account/application/account_controllers.dart';
+import 'package:gi_home/src/features/account/application/account_providers.dart';
+import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
+import 'package:gi_home/src/features/appliance/application/core_client_providers.dart';
+import 'package:gi_home/src/features/appliance/domain/appliance_profile.dart';
+import 'package:gi_home/src/features/demo/application/demo_mode.dart';
+import 'package:gi_home/src/features/devices/application/device_snapshot.dart';
+import 'package:gi_home/src/features/diagnostics/application/diagnostic_report_sharer.dart';
+import 'package:gi_home/src/features/diagnostics/application/diagnostics_providers.dart';
+import 'package:gi_home/src/features/homes/application/command_guard.dart';
+import 'package:gi_home/src/features/homes/application/home_access_doubts.dart';
+import 'package:gi_home/src/features/homes/application/home_store_provider.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'instance_connection_manager.g.dart';
+
+/// Owns which saved GI Home is in use: one active context of profile, vault,
+/// client and session at a time.
+///
+/// The vault and the client follow the active profile, so putting another one
+/// in use closes the previous client (cancelling its requests and pollers)
+/// and every provider built on it starts empty. A session refresh still
+/// running is left to finish and writes only to its own instance's vault.
+/// No command is ever repeated, and switching waits for commands in flight.
+///
+/// Inactive instances keep their sessions untouched: nothing is sent to them
+/// until they are used again, except the sign-out when one is removed.
+final class InstanceConnectionManager {
+  new(this._ref, {this.logoutTimeout = const Duration(seconds: 10)});
+
+  final Ref _ref;
+
+  /// How long a removal waits for an inactive instance to sign out.
+  final Duration logoutTimeout;
+
+  /// Whether a command is waited for, so the instance should not change.
+  bool get isBusy => _ref.read(commandGuardProvider).pending > 0;
+
+  /// The saved instance [probe] reached, or `null` for a new one.
+  ApplianceProfile? matching(ProbeResult probe) =>
+      _ref.read(savedInstancesProvider).match(probe);
+
+  /// Saves the appliance confirmed on the connect screen and puts it in use
+  /// (see `ApplianceProfileNotifier.connect`). A demo ends first. Returns
+  /// `false`, changing nothing, when that would leave a command in flight.
+  Future<bool> connect(
+    ProbeResult probe, {
+    bool cleartextNoticeShown = false,
+  }) async {
+    if (_ref.read(demoModeProvider) != null) {
+      _ref.read(demoModeProvider.notifier).exit();
+    }
+    final active = _ref.read(savedInstancesProvider).activeId;
+    final changes = active != null && matching(probe)?.profileId != active;
+    if (changes && isBusy) return false;
+    final profiles = _ref.read(applianceProfileProvider.notifier);
+    if (changes) _leaveActive();
+    await profiles.connect(probe, cleartextNoticeShown: cleartextNoticeShown);
+    return true;
+  }
+
+  /// Puts the saved instance [profileId] in use; its stored session is
+  /// restored without a new login. Returns `false` when that cannot be done
+  /// now (a command in flight, demo mode, not saved).
+  Future<bool> switchTo(String profileId) async {
+    if (_ref.read(demoModeProvider) != null) return false;
+    final saved = _ref.read(savedInstancesProvider);
+    if (saved.byId(profileId) == null) return false;
+    if (saved.activeId == profileId) return true;
+    if (isBusy) return false;
+    _leaveActive();
+    await _ref.read(savedInstancesProvider.notifier).activate(profileId);
+    return true;
+  }
+
+  /// Names an instance on this phone; an empty [name] goes back to the
+  /// appliance's own name.
+  Future<void> rename(String profileId, String name) {
+    final trimmed = name.trim();
+    return _ref
+        .read(savedInstancesProvider.notifier)
+        .change(
+          profileId,
+          (profile) => profile.copyWith(
+            customLabel: trimmed.isEmpty || trimmed == profile.label
+                ? null
+                : trimmed,
+          ),
+        );
+  }
+
+  /// Removes [profileId] and everything stored for it: session, device
+  /// snapshots, homes, counters and remembered language. It is signed out
+  /// first, best effort: the one in use when its session is authenticated,
+  /// another one with its stored session if it is still the same appliance
+  /// and answers within [logoutTimeout]. Other instances are not touched.
+  /// Removing the one in use puts the first remaining one in use. Returns
+  /// `false`, changing nothing, when the one in use has a command in flight.
+  Future<bool> remove(String profileId) async {
+    final saved = _ref.read(savedInstancesProvider);
+    final profile = saved.byId(profileId);
+    if (profile == null) return true;
+    final wasActive =
+        saved.activeId == profileId && _ref.read(demoModeProvider) == null;
+    if (wasActive && isBusy) return false;
+    // Everything is captured first: the sign-out rebuilds providers.
+    final instances = _ref.read(savedInstancesProvider.notifier);
+    final vaults = _ref.read(instanceVaultsProvider);
+    final vault = instanceVault(_ref, profileId);
+    final snapshots = _ref.read(deviceSnapshotKeeperProvider);
+    final homes = _ref.read(homeStoreProvider);
+    final locales = _ref.read(sessionLocaleStoreProvider);
+    final diagnostics = _ref.read(diagnosticsServiceProvider);
+    final reports = _ref.read(reportDirectoryProvider);
+    if (wasActive) {
+      final client = _ref.read(giCoreClientProvider);
+      if (client != null && client.session.state is AuthAuthenticated) {
+        await client.logout();
+      }
+    } else {
+      await _signOutInactive(profile, vaults.bind(profileId, vault));
+    }
+    // From here on a late refresh cannot store a session again.
+    vaults.remove(profileId);
+    try {
+      await vault.clear();
+    } on Object {
+      // A token left behind is scoped to an id that is never used again.
+    }
+    // Not awaited: secure storage must never hold up leaving the session;
+    // the wipe never throws.
+    unawaited(snapshots.wipe(profileId));
+    unawaited(homes.forget(profileId));
+    await locales.clearFor(profileId);
+    if (wasActive) {
+      await diagnostics.clear();
+      await DiagnosticReportSharer.deleteReports(reports);
+      _dropPrompts();
+    }
+    await instances.remove(profileId);
+    return true;
+  }
+
+  Future<void> _signOutInactive(
+    ApplianceProfile profile,
+    TokenVault vault,
+  ) async {
+    // Without a fingerprint nothing proves who would receive the session.
+    if (!profile.isInitialized) return;
+    GiCoreClient? client;
+    try {
+      if (await vault.read() is! VaultPresent) return;
+      client = GiCoreClient.create(
+        address: profile.address,
+        vault: vault,
+        clientInfo: _ref.read(clientInfoProvider),
+        acceptLanguage: _ref.read(requestLanguageProvider).call,
+        expectedInitializedAt: profile.initializedAt,
+        httpClientAdapter: _ref.read(coreHttpClientAdapterProvider),
+      );
+      await client.logout().timeout(logoutTimeout);
+    } on Object {
+      // The local wipe is what matters.
+    } finally {
+      if (client != null) unawaited(client.close());
+    }
+  }
+
+  /// What belongs to the instance in use and is not rebuilt with its client.
+  void _leaveActive() {
+    _ref.read(diagnosticsServiceProvider).forgetInstance();
+    _dropPrompts();
+  }
+
+  void _dropPrompts() {
+    _ref
+      ..invalidate(accountPromptsProvider)
+      ..invalidate(homeAccessDoubtsProvider);
+  }
+}
+
+@Riverpod(keepAlive: true)
+InstanceConnectionManager instanceConnectionManager(Ref ref) =>
+    InstanceConnectionManager(ref);

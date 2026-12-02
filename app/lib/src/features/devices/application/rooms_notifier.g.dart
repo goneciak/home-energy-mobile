@@ -47,7 +47,7 @@ final class RoomsNotifierProvider
   }
 }
 
-String _$roomsNotifierHash() => r'4da6c9376f1a087877929b81373d388d57d034a2';
+String _$roomsNotifierHash() => r'3f3e42077183009e40eda78765e5a35fdbbebad4';
 
 /// `GET /rooms`, loaded when a screen that shows rooms opens and on
 /// pull-to-refresh; rooms rarely change, so they are not polled (plan §11).

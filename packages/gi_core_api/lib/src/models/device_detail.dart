@@ -35,6 +35,9 @@ abstract class DeviceDetail with _$DeviceDetail {
     @Default(ProductStatus.unknown)
     ProductStatus status,
     String? roomId,
+
+    /// The device's home; `null` from a GI Core without homes.
+    String? homeId,
     DateTime? lastSeenAt,
     @Default(<DeviceEntity>[]) List<DeviceEntity> entities,
     @JsonKey(unknownEnumValue: CommunicationMode.unknown)

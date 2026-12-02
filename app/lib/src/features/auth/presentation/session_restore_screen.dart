@@ -10,8 +10,7 @@ import 'package:gi_home/src/core/theme/gi_tokens.dart';
 import 'package:gi_home/src/core/widgets/centered_form.dart';
 import 'package:gi_home/src/core/widgets/message_banner.dart';
 import 'package:gi_home/src/core/widgets/open_app_settings_button.dart';
-import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
-import 'package:gi_home/src/features/appliance/presentation/change_appliance_dialog.dart';
+import 'package:gi_home/src/features/appliance/presentation/instances_button.dart';
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/devices/application/device_snapshot.dart';
 import 'package:gi_home/src/features/devices/presentation/offline_snapshot_view.dart';
@@ -40,19 +39,6 @@ class SessionRestoreScreen extends ConsumerWidget {
     final snapshot = unreachable
         ? ref.watch(offlineSnapshotProvider).value
         : null;
-
-    // The stored session may still be valid; removing it here cannot log
-    // out on the appliance, so it is confirmed first.
-    Future<void> changeAppliance() async {
-      final confirmed = await confirmChangeAppliance(
-        context,
-        applianceLabel: ref.read(applianceProfileProvider)?.label ?? '',
-        canLogOut: false,
-      );
-      if (confirmed && context.mounted) {
-        await ref.read(authSessionProvider.notifier).forgetAppliance();
-      }
-    }
 
     return Scaffold(
       body: CenteredForm(
@@ -105,10 +91,7 @@ class SessionRestoreScreen extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: 8),
-                TextButton(
-                  onPressed: changeAppliance,
-                  child: Text(l10n.actionChangeAppliance),
-                ),
+                const InstancesButton(),
                 if (snapshot != null) ...[
                   SizedBox(height: tokens.gap * 1.5),
                   OfflineSnapshotView(

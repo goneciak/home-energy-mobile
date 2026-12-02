@@ -10,7 +10,7 @@ import 'package:gi_home/src/core/platform/backup_exclusion.dart';
 import 'package:gi_home/src/core/platform/device_identity.dart';
 import 'package:gi_home/src/core/platform/platform_providers.dart';
 import 'package:gi_home/src/core/theme/font_licenses.dart';
-import 'package:gi_home/src/features/appliance/data/appliance_profile_store.dart';
+import 'package:gi_home/src/features/appliance/data/instance_store.dart';
 import 'package:gi_home/src/features/auth/data/reinstall_marker.dart';
 import 'package:gi_home/src/features/diagnostics/application/diagnostics_providers.dart';
 import 'package:gi_home/src/features/diagnostics/application/diagnostics_service.dart';
@@ -70,10 +70,12 @@ Future<void> runGiHome({
     _attachDiagnosticsStore(service),
   ).wait;
   // Before anything reads secure storage (plan §7.1).
+  final instances = InstanceStore(prefs);
   await ReinstallMarker(
     prefs,
     appSecureStorage,
-  ).check(hasProfile: ApplianceProfileStore(prefs).read() != null);
+  ).check(hasProfile: instances.hasStoredData);
+  await instances.migrate();
 
   runApp(
     ProviderScope(

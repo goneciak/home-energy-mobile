@@ -18,7 +18,8 @@ mixin _$Automation {
 
  String get id; String get name; bool get enabled;@JsonKey(fromJson: _triggerFromJson, toJson: _triggerToJson) AutomationTrigger get trigger; DateTime get createdAt; DateTime get updatedAt;@JsonKey(fromJson: _conditionsFromJson, toJson: _conditionsToJson) List<AutomationCondition> get conditions;@JsonKey(fromJson: _actionsFromJson, toJson: _actionsToJson) List<AutomationAction> get actions; int get cooldownSeconds; DateTime? get lastTriggeredAt;/// Error code of the last failed run (e.g. `HEATING_SUSPENDED`);
 /// cleared when the rule is switched on again.
- String? get lastError; String? get createdById; List<AutomationExecution> get executions;
+ String? get lastError; String? get createdById;/// The home the rule belongs to; `null` from a GI Core without homes.
+ String? get homeId; List<AutomationExecution> get executions;
 /// Create a copy of Automation
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,20 +33,20 @@ $AutomationCopyWith<Automation> get copyWith => _$AutomationCopyWithImpl<Automat
 @override
 bool operator ==(Object other) {
   final _this = this as Automation;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Automation&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled)&&(identical(other.trigger, _this.trigger) || other.trigger == _this.trigger)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&const DeepCollectionEquality().equals(other.conditions, _this.conditions)&&const DeepCollectionEquality().equals(other.actions, _this.actions)&&(identical(other.cooldownSeconds, _this.cooldownSeconds) || other.cooldownSeconds == _this.cooldownSeconds)&&(identical(other.lastTriggeredAt, _this.lastTriggeredAt) || other.lastTriggeredAt == _this.lastTriggeredAt)&&(identical(other.lastError, _this.lastError) || other.lastError == _this.lastError)&&(identical(other.createdById, _this.createdById) || other.createdById == _this.createdById)&&const DeepCollectionEquality().equals(other.executions, _this.executions));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Automation&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled)&&(identical(other.trigger, _this.trigger) || other.trigger == _this.trigger)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&const DeepCollectionEquality().equals(other.conditions, _this.conditions)&&const DeepCollectionEquality().equals(other.actions, _this.actions)&&(identical(other.cooldownSeconds, _this.cooldownSeconds) || other.cooldownSeconds == _this.cooldownSeconds)&&(identical(other.lastTriggeredAt, _this.lastTriggeredAt) || other.lastTriggeredAt == _this.lastTriggeredAt)&&(identical(other.lastError, _this.lastError) || other.lastError == _this.lastError)&&(identical(other.createdById, _this.createdById) || other.createdById == _this.createdById)&&(identical(other.homeId, _this.homeId) || other.homeId == _this.homeId)&&const DeepCollectionEquality().equals(other.executions, _this.executions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Automation;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.enabled,_this.trigger,_this.createdAt,_this.updatedAt,const DeepCollectionEquality().hash(_this.conditions),const DeepCollectionEquality().hash(_this.actions),_this.cooldownSeconds,_this.lastTriggeredAt,_this.lastError,_this.createdById,const DeepCollectionEquality().hash(_this.executions));
+  return Object.hash(runtimeType,_this.id,_this.name,_this.enabled,_this.trigger,_this.createdAt,_this.updatedAt,const DeepCollectionEquality().hash(_this.conditions),const DeepCollectionEquality().hash(_this.actions),_this.cooldownSeconds,_this.lastTriggeredAt,_this.lastError,_this.createdById,_this.homeId,const DeepCollectionEquality().hash(_this.executions));
 }
 
 @override
 String toString() {
   final _this = this as Automation;
-  return 'Automation(id: ${_this.id}, name: ${_this.name}, enabled: ${_this.enabled}, trigger: ${_this.trigger}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, conditions: ${_this.conditions}, actions: ${_this.actions}, cooldownSeconds: ${_this.cooldownSeconds}, lastTriggeredAt: ${_this.lastTriggeredAt}, lastError: ${_this.lastError}, createdById: ${_this.createdById}, executions: ${_this.executions})';
+  return 'Automation(id: ${_this.id}, name: ${_this.name}, enabled: ${_this.enabled}, trigger: ${_this.trigger}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, conditions: ${_this.conditions}, actions: ${_this.actions}, cooldownSeconds: ${_this.cooldownSeconds}, lastTriggeredAt: ${_this.lastTriggeredAt}, lastError: ${_this.lastError}, createdById: ${_this.createdById}, homeId: ${_this.homeId}, executions: ${_this.executions})';
 }
 
 
@@ -56,7 +57,7 @@ abstract mixin class $AutomationCopyWith<$Res>  {
   factory $AutomationCopyWith(Automation value, $Res Function(Automation) _then) = _$AutomationCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, bool enabled,@JsonKey(fromJson: _triggerFromJson, toJson: _triggerToJson) AutomationTrigger trigger, DateTime createdAt, DateTime updatedAt,@JsonKey(fromJson: _conditionsFromJson, toJson: _conditionsToJson) List<AutomationCondition> conditions,@JsonKey(fromJson: _actionsFromJson, toJson: _actionsToJson) List<AutomationAction> actions, int cooldownSeconds, DateTime? lastTriggeredAt, String? lastError, String? createdById, List<AutomationExecution> executions
+ String id, String name, bool enabled,@JsonKey(fromJson: _triggerFromJson, toJson: _triggerToJson) AutomationTrigger trigger, DateTime createdAt, DateTime updatedAt,@JsonKey(fromJson: _conditionsFromJson, toJson: _conditionsToJson) List<AutomationCondition> conditions,@JsonKey(fromJson: _actionsFromJson, toJson: _actionsToJson) List<AutomationAction> actions, int cooldownSeconds, DateTime? lastTriggeredAt, String? lastError, String? createdById, String? homeId, List<AutomationExecution> executions
 });
 
 
@@ -73,7 +74,7 @@ class _$AutomationCopyWithImpl<$Res>
 
 /// Create a copy of Automation
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? enabled = null,Object? trigger = null,Object? createdAt = null,Object? updatedAt = null,Object? conditions = null,Object? actions = null,Object? cooldownSeconds = null,Object? lastTriggeredAt = freezed,Object? lastError = freezed,Object? createdById = freezed,Object? executions = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? enabled = null,Object? trigger = null,Object? createdAt = null,Object? updatedAt = null,Object? conditions = null,Object? actions = null,Object? cooldownSeconds = null,Object? lastTriggeredAt = freezed,Object? lastError = freezed,Object? createdById = freezed,Object? homeId = freezed,Object? executions = null,}) {
   return _then(Automation(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -87,6 +88,7 @@ as List<AutomationAction>,cooldownSeconds: null == cooldownSeconds ? _self.coold
 as int,lastTriggeredAt: freezed == lastTriggeredAt ? _self.lastTriggeredAt : lastTriggeredAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,lastError: freezed == lastError ? _self.lastError : lastError // ignore: cast_nullable_to_non_nullable
 as String?,createdById: freezed == createdById ? _self.createdById : createdById // ignore: cast_nullable_to_non_nullable
+as String?,homeId: freezed == homeId ? _self.homeId : homeId // ignore: cast_nullable_to_non_nullable
 as String?,executions: null == executions ? _self.executions : executions // ignore: cast_nullable_to_non_nullable
 as List<AutomationExecution>,
   ));
@@ -173,10 +175,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  bool enabled, @JsonKey(fromJson: _triggerFromJson, toJson: _triggerToJson)  AutomationTrigger trigger,  DateTime createdAt,  DateTime updatedAt, @JsonKey(fromJson: _conditionsFromJson, toJson: _conditionsToJson)  List<AutomationCondition> conditions, @JsonKey(fromJson: _actionsFromJson, toJson: _actionsToJson)  List<AutomationAction> actions,  int cooldownSeconds,  DateTime? lastTriggeredAt,  String? lastError,  String? createdById,  List<AutomationExecution> executions)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  bool enabled, @JsonKey(fromJson: _triggerFromJson, toJson: _triggerToJson)  AutomationTrigger trigger,  DateTime createdAt,  DateTime updatedAt, @JsonKey(fromJson: _conditionsFromJson, toJson: _conditionsToJson)  List<AutomationCondition> conditions, @JsonKey(fromJson: _actionsFromJson, toJson: _actionsToJson)  List<AutomationAction> actions,  int cooldownSeconds,  DateTime? lastTriggeredAt,  String? lastError,  String? createdById,  String? homeId,  List<AutomationExecution> executions)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Automation() when $default != null:
-return $default(_that.id,_that.name,_that.enabled,_that.trigger,_that.createdAt,_that.updatedAt,_that.conditions,_that.actions,_that.cooldownSeconds,_that.lastTriggeredAt,_that.lastError,_that.createdById,_that.executions);case _:
+return $default(_that.id,_that.name,_that.enabled,_that.trigger,_that.createdAt,_that.updatedAt,_that.conditions,_that.actions,_that.cooldownSeconds,_that.lastTriggeredAt,_that.lastError,_that.createdById,_that.homeId,_that.executions);case _:
   return orElse();
 
 }
@@ -194,10 +196,10 @@ return $default(_that.id,_that.name,_that.enabled,_that.trigger,_that.createdAt,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  bool enabled, @JsonKey(fromJson: _triggerFromJson, toJson: _triggerToJson)  AutomationTrigger trigger,  DateTime createdAt,  DateTime updatedAt, @JsonKey(fromJson: _conditionsFromJson, toJson: _conditionsToJson)  List<AutomationCondition> conditions, @JsonKey(fromJson: _actionsFromJson, toJson: _actionsToJson)  List<AutomationAction> actions,  int cooldownSeconds,  DateTime? lastTriggeredAt,  String? lastError,  String? createdById,  List<AutomationExecution> executions)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  bool enabled, @JsonKey(fromJson: _triggerFromJson, toJson: _triggerToJson)  AutomationTrigger trigger,  DateTime createdAt,  DateTime updatedAt, @JsonKey(fromJson: _conditionsFromJson, toJson: _conditionsToJson)  List<AutomationCondition> conditions, @JsonKey(fromJson: _actionsFromJson, toJson: _actionsToJson)  List<AutomationAction> actions,  int cooldownSeconds,  DateTime? lastTriggeredAt,  String? lastError,  String? createdById,  String? homeId,  List<AutomationExecution> executions)  $default,) {final _that = this;
 switch (_that) {
 case _Automation():
-return $default(_that.id,_that.name,_that.enabled,_that.trigger,_that.createdAt,_that.updatedAt,_that.conditions,_that.actions,_that.cooldownSeconds,_that.lastTriggeredAt,_that.lastError,_that.createdById,_that.executions);case _:
+return $default(_that.id,_that.name,_that.enabled,_that.trigger,_that.createdAt,_that.updatedAt,_that.conditions,_that.actions,_that.cooldownSeconds,_that.lastTriggeredAt,_that.lastError,_that.createdById,_that.homeId,_that.executions);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -214,10 +216,10 @@ return $default(_that.id,_that.name,_that.enabled,_that.trigger,_that.createdAt,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  bool enabled, @JsonKey(fromJson: _triggerFromJson, toJson: _triggerToJson)  AutomationTrigger trigger,  DateTime createdAt,  DateTime updatedAt, @JsonKey(fromJson: _conditionsFromJson, toJson: _conditionsToJson)  List<AutomationCondition> conditions, @JsonKey(fromJson: _actionsFromJson, toJson: _actionsToJson)  List<AutomationAction> actions,  int cooldownSeconds,  DateTime? lastTriggeredAt,  String? lastError,  String? createdById,  List<AutomationExecution> executions)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  bool enabled, @JsonKey(fromJson: _triggerFromJson, toJson: _triggerToJson)  AutomationTrigger trigger,  DateTime createdAt,  DateTime updatedAt, @JsonKey(fromJson: _conditionsFromJson, toJson: _conditionsToJson)  List<AutomationCondition> conditions, @JsonKey(fromJson: _actionsFromJson, toJson: _actionsToJson)  List<AutomationAction> actions,  int cooldownSeconds,  DateTime? lastTriggeredAt,  String? lastError,  String? createdById,  String? homeId,  List<AutomationExecution> executions)?  $default,) {final _that = this;
 switch (_that) {
 case _Automation() when $default != null:
-return $default(_that.id,_that.name,_that.enabled,_that.trigger,_that.createdAt,_that.updatedAt,_that.conditions,_that.actions,_that.cooldownSeconds,_that.lastTriggeredAt,_that.lastError,_that.createdById,_that.executions);case _:
+return $default(_that.id,_that.name,_that.enabled,_that.trigger,_that.createdAt,_that.updatedAt,_that.conditions,_that.actions,_that.cooldownSeconds,_that.lastTriggeredAt,_that.lastError,_that.createdById,_that.homeId,_that.executions);case _:
   return null;
 
 }
@@ -229,7 +231,7 @@ return $default(_that.id,_that.name,_that.enabled,_that.trigger,_that.createdAt,
 @JsonSerializable()
 
 class _Automation implements Automation {
-  const _Automation({required this.id, required this.name, required this.enabled, @JsonKey(fromJson: _triggerFromJson, toJson: _triggerToJson) required this.trigger, required this.createdAt, required this.updatedAt, @JsonKey(fromJson: _conditionsFromJson, toJson: _conditionsToJson)  List<AutomationCondition> conditions = const <AutomationCondition>[], @JsonKey(fromJson: _actionsFromJson, toJson: _actionsToJson)  List<AutomationAction> actions = const <AutomationAction>[], this.cooldownSeconds = 0, this.lastTriggeredAt, this.lastError, this.createdById,  List<AutomationExecution> executions = const <AutomationExecution>[]}): _conditions = conditions,_actions = actions,_executions = executions;
+  const _Automation({required this.id, required this.name, required this.enabled, @JsonKey(fromJson: _triggerFromJson, toJson: _triggerToJson) required this.trigger, required this.createdAt, required this.updatedAt, @JsonKey(fromJson: _conditionsFromJson, toJson: _conditionsToJson)  List<AutomationCondition> conditions = const <AutomationCondition>[], @JsonKey(fromJson: _actionsFromJson, toJson: _actionsToJson)  List<AutomationAction> actions = const <AutomationAction>[], this.cooldownSeconds = 0, this.lastTriggeredAt, this.lastError, this.createdById, this.homeId,  List<AutomationExecution> executions = const <AutomationExecution>[]}): _conditions = conditions,_actions = actions,_executions = executions;
   factory _Automation.fromJson(Map<String, dynamic> json) => _$AutomationFromJson(json);
 
 @override final  String id;
@@ -258,6 +260,8 @@ class _Automation implements Automation {
 /// cleared when the rule is switched on again.
 @override final  String? lastError;
 @override final  String? createdById;
+/// The home the rule belongs to; `null` from a GI Core without homes.
+@override final  String? homeId;
  final  List<AutomationExecution> _executions;
 @override@JsonKey() List<AutomationExecution> get executions {
   if (_executions is EqualUnmodifiableListView) return _executions;
@@ -279,18 +283,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Automation&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.enabled, enabled) || other.enabled == enabled)&&(identical(other.trigger, trigger) || other.trigger == trigger)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other.conditions, _conditions)&&const DeepCollectionEquality().equals(other.actions, _actions)&&(identical(other.cooldownSeconds, cooldownSeconds) || other.cooldownSeconds == cooldownSeconds)&&(identical(other.lastTriggeredAt, lastTriggeredAt) || other.lastTriggeredAt == lastTriggeredAt)&&(identical(other.lastError, lastError) || other.lastError == lastError)&&(identical(other.createdById, createdById) || other.createdById == createdById)&&const DeepCollectionEquality().equals(other.executions, _executions));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Automation&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.enabled, enabled) || other.enabled == enabled)&&(identical(other.trigger, trigger) || other.trigger == trigger)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other.conditions, _conditions)&&const DeepCollectionEquality().equals(other.actions, _actions)&&(identical(other.cooldownSeconds, cooldownSeconds) || other.cooldownSeconds == cooldownSeconds)&&(identical(other.lastTriggeredAt, lastTriggeredAt) || other.lastTriggeredAt == lastTriggeredAt)&&(identical(other.lastError, lastError) || other.lastError == lastError)&&(identical(other.createdById, createdById) || other.createdById == createdById)&&(identical(other.homeId, homeId) || other.homeId == homeId)&&const DeepCollectionEquality().equals(other.executions, _executions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,enabled,trigger,createdAt,updatedAt,const DeepCollectionEquality().hash(_conditions),const DeepCollectionEquality().hash(_actions),cooldownSeconds,lastTriggeredAt,lastError,createdById,const DeepCollectionEquality().hash(_executions));
+    return Object.hash(runtimeType,id,name,enabled,trigger,createdAt,updatedAt,const DeepCollectionEquality().hash(_conditions),const DeepCollectionEquality().hash(_actions),cooldownSeconds,lastTriggeredAt,lastError,createdById,homeId,const DeepCollectionEquality().hash(_executions));
 }
 
 @override
 String toString() {
-    return 'Automation(id: $id, name: $name, enabled: $enabled, trigger: $trigger, createdAt: $createdAt, updatedAt: $updatedAt, conditions: $conditions, actions: $actions, cooldownSeconds: $cooldownSeconds, lastTriggeredAt: $lastTriggeredAt, lastError: $lastError, createdById: $createdById, executions: $executions)';
+    return 'Automation(id: $id, name: $name, enabled: $enabled, trigger: $trigger, createdAt: $createdAt, updatedAt: $updatedAt, conditions: $conditions, actions: $actions, cooldownSeconds: $cooldownSeconds, lastTriggeredAt: $lastTriggeredAt, lastError: $lastError, createdById: $createdById, homeId: $homeId, executions: $executions)';
 }
 
 
@@ -301,7 +305,7 @@ abstract mixin class _$AutomationCopyWith<$Res> implements $AutomationCopyWith<$
   factory _$AutomationCopyWith(_Automation value, $Res Function(_Automation) _then) = __$AutomationCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, bool enabled,@JsonKey(fromJson: _triggerFromJson, toJson: _triggerToJson) AutomationTrigger trigger, DateTime createdAt, DateTime updatedAt,@JsonKey(fromJson: _conditionsFromJson, toJson: _conditionsToJson) List<AutomationCondition> conditions,@JsonKey(fromJson: _actionsFromJson, toJson: _actionsToJson) List<AutomationAction> actions, int cooldownSeconds, DateTime? lastTriggeredAt, String? lastError, String? createdById, List<AutomationExecution> executions
+ String id, String name, bool enabled,@JsonKey(fromJson: _triggerFromJson, toJson: _triggerToJson) AutomationTrigger trigger, DateTime createdAt, DateTime updatedAt,@JsonKey(fromJson: _conditionsFromJson, toJson: _conditionsToJson) List<AutomationCondition> conditions,@JsonKey(fromJson: _actionsFromJson, toJson: _actionsToJson) List<AutomationAction> actions, int cooldownSeconds, DateTime? lastTriggeredAt, String? lastError, String? createdById, String? homeId, List<AutomationExecution> executions
 });
 
 
@@ -318,7 +322,7 @@ class __$AutomationCopyWithImpl<$Res>
 
 /// Create a copy of Automation
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? enabled = null,Object? trigger = null,Object? createdAt = null,Object? updatedAt = null,Object? conditions = null,Object? actions = null,Object? cooldownSeconds = null,Object? lastTriggeredAt = freezed,Object? lastError = freezed,Object? createdById = freezed,Object? executions = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? enabled = null,Object? trigger = null,Object? createdAt = null,Object? updatedAt = null,Object? conditions = null,Object? actions = null,Object? cooldownSeconds = null,Object? lastTriggeredAt = freezed,Object? lastError = freezed,Object? createdById = freezed,Object? homeId = freezed,Object? executions = null,}) {
   return _then(_Automation(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -332,6 +336,7 @@ as List<AutomationAction>,cooldownSeconds: null == cooldownSeconds ? _self.coold
 as int,lastTriggeredAt: freezed == lastTriggeredAt ? _self.lastTriggeredAt : lastTriggeredAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,lastError: freezed == lastError ? _self.lastError : lastError // ignore: cast_nullable_to_non_nullable
 as String?,createdById: freezed == createdById ? _self.createdById : createdById // ignore: cast_nullable_to_non_nullable
+as String?,homeId: freezed == homeId ? _self.homeId : homeId // ignore: cast_nullable_to_non_nullable
 as String?,executions: null == executions ? _self._executions : executions // ignore: cast_nullable_to_non_nullable
 as List<AutomationExecution>,
   ));

@@ -7,6 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/app/gi_home_app.dart';
+import 'package:gi_home/src/core/data/scope_key.dart';
 import 'package:gi_home/src/core/l10n/request_language.dart';
 import 'package:gi_home/src/core/lifecycle/app_foreground.dart';
 import 'package:gi_home/src/core/platform/platform_providers.dart';
@@ -17,7 +18,6 @@ import 'package:gi_home/src/features/appliance/application/core_client_providers
 import 'package:gi_home/src/features/appliance/domain/appliance_profile.dart';
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/auth/data/secure_token_vault.dart';
-import 'package:gi_home/src/features/devices/data/device_snapshot_store.dart';
 import 'package:gi_home/src/features/diagnostics/application/diagnostics_providers.dart';
 import 'package:gi_home/src/features/diagnostics/application/diagnostics_service.dart';
 import 'package:gi_home/src/features/diagnostics/data/diagnostics_store.dart';
@@ -51,10 +51,8 @@ void main() {
     'mustChangePassword': false,
   };
   final ownerId = ownerUser['id']! as String;
-  final storedCookie = RefreshCookie(
-    name: 'gi_refresh_token',
+  final storedCookie = RefreshCredential(
     value: '11111111-1111-4111-8111-111111111111.${'B' * 43}',
-    path: '/api/v1/auth/refresh',
     obtainedAt: DateTime.utc(2026, 11, 17),
     absoluteExpiry: DateTime.utc(2099),
   );
@@ -200,7 +198,7 @@ void main() {
         (r) => r.uri.path == '/api/v1/auth/me',
       );
       expect(bearer(me), 'Bearer access-stored');
-      expect(vault.cookie, storedCookie);
+      expect(vault.credential, storedCookie);
     });
 
     testWidgets('an expired token is refreshed on a cold start', (
@@ -263,7 +261,7 @@ void main() {
       final profile = container.read(applianceProfileProvider)!;
       expect(profile.lastUserEmail, isNull);
       expect(profile.lastUserId, isNull);
-      expect(vault.cookie, isNull);
+      expect(vault.credential, isNull);
       expect(vault.accessToken, isNull);
       expect(container.read(currentUserProvider), isNull);
       expect(container.read(userProfileProvider).value, isNull);
@@ -346,7 +344,7 @@ void main() {
 
       expect(find.text('Dev Owner'), findsOneWidget);
       expect(core.requestedRoutes, isNot(contains('POST /api/v1/auth/logout')));
-      expect(vault.cookie, isNotNull);
+      expect(vault.credential, isNotNull);
     });
   });
 
@@ -687,7 +685,7 @@ void main() {
         expect(secrets.keys, {
           SecureTokenVault.keyFor(testProfile.profileId),
           SecureTokenVault.accessTokenKeyFor(testProfile.profileId),
-          SecureDeviceSnapshotStore.keyFor(testProfile.profileId, ownerId),
+          ScopeKey(instance: testProfile.profileId, user: ownerId).snapshotKey,
         });
         expect(prefs.containsKey(SessionLocaleStore.key), isTrue);
         expect(files.errorsFile.existsSync(), isTrue);

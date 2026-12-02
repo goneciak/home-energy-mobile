@@ -93,6 +93,34 @@ void main() {
     expect(names['ent-supply']?.name, 'Temperatura zasilania');
   });
 
+  test('an unfiltered device list that spans several homes yields no names '
+      'and no detail is read', () async {
+    final good = entityRichDetailJson();
+    final goodId = good['id']! as String;
+    core.adapter.routes.addAll({
+      'GET /api/v1/devices': (_) => jsonReply({
+        'items': [
+          {...fixtureDeviceJson(), 'id': 'in-a', 'homeId': 'home-a'},
+          {...fixtureDeviceJson(), 'id': goodId, 'homeId': 'home-b'},
+        ],
+        'page': 1,
+        'total': 2,
+        'totalPages': 1,
+        'limit': 100,
+      }),
+      'GET /api/v1/devices/$goodId': (_) => jsonReply(good),
+    });
+
+    final names = await containerFor(UserRole.owner)
+        .read(automationEntityNamesProvider.future);
+
+    expect(names, isEmpty);
+    expect(
+      core.adapter.requests.where((r) => r.path.contains('/devices/')),
+      isEmpty,
+    );
+  });
+
   test('enabling shows the server row and keeps the executions', () async {
     final container = containerFor(UserRole.owner)
       ..listen(automationsProvider, (_, _) {})

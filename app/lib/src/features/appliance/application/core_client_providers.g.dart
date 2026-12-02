@@ -57,7 +57,7 @@ final class ApplianceProbeProvider
 
 String _$applianceProbeHash() => r'fbf567e1262bf86488333b44c40fba53b31ae5be';
 
-/// Secure storage of the current profile's refresh cookie. Failed reads are
+/// Secure storage of the session of the instance in use. Failed reads are
 /// counted across restarts; the third in a row wipes the entry (plan §7.1),
 /// and each one feeds the local diagnostic counters. Demo mode keeps its
 /// session in memory and never touches secure storage.
@@ -65,7 +65,7 @@ String _$applianceProbeHash() => r'fbf567e1262bf86488333b44c40fba53b31ae5be';
 @ProviderFor(tokenVault)
 final tokenVaultProvider = TokenVaultProvider._();
 
-/// Secure storage of the current profile's refresh cookie. Failed reads are
+/// Secure storage of the session of the instance in use. Failed reads are
 /// counted across restarts; the third in a row wipes the entry (plan §7.1),
 /// and each one feeds the local diagnostic counters. Demo mode keeps its
 /// session in memory and never touches secure storage.
@@ -73,7 +73,7 @@ final tokenVaultProvider = TokenVaultProvider._();
 final class TokenVaultProvider
     extends $FunctionalProvider<TokenVault?, TokenVault?, TokenVault?>
     with $Provider<TokenVault?> {
-  /// Secure storage of the current profile's refresh cookie. Failed reads are
+  /// Secure storage of the session of the instance in use. Failed reads are
   /// counted across restarts; the third in a row wipes the entry (plan §7.1),
   /// and each one feeds the local diagnostic counters. Demo mode keeps its
   /// session in memory and never touches secure storage.
@@ -110,7 +110,53 @@ final class TokenVaultProvider
   }
 }
 
-String _$tokenVaultHash() => r'ea5e59d7d4f07af804a690a11f467b01d4f1c8a3';
+String _$tokenVaultHash() => r'34e1526c026b7c036d2958a536ef6a6c807e657f';
+
+/// Orders the vault access of successive clients of one instance.
+
+@ProviderFor(instanceVaults)
+final instanceVaultsProvider = InstanceVaultsProvider._();
+
+/// Orders the vault access of successive clients of one instance.
+
+final class InstanceVaultsProvider
+    extends $FunctionalProvider<InstanceVaults, InstanceVaults, InstanceVaults>
+    with $Provider<InstanceVaults> {
+  /// Orders the vault access of successive clients of one instance.
+  InstanceVaultsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'instanceVaultsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$instanceVaultsHash();
+
+  @$internal
+  @override
+  $ProviderElement<InstanceVaults> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  InstanceVaults create(Ref ref) {
+    return instanceVaults(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(InstanceVaults value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<InstanceVaults>(value),
+    );
+  }
+}
+
+String _$instanceVaultsHash() => r'3d1397e50a38cd4702aab7fa740ddf8974a1a5c5';
 
 /// The GI Core client (and its single [AuthSessionManager]) for the saved
 /// appliance; `null` without a profile.
@@ -198,4 +244,4 @@ final class GiCoreClientProvider
   }
 }
 
-String _$giCoreClientHash() => r'd490aeca131c733fdfdbea35ae8a3d2b0cee8d59';
+String _$giCoreClientHash() => r'f101c5022da4ab6ea0c5224847cc1518cd81d8f2';

@@ -21,6 +21,7 @@ import '../support/environment_fixtures.dart';
 import '../support/fake_device_source.dart';
 import '../support/fixtures.dart';
 import '../support/golden.dart';
+import '../support/home_access.dart';
 import '../support/switch_fixtures.dart';
 import 'golden_devices.dart';
 
@@ -195,6 +196,7 @@ void main() {
             role: UserRole.owner,
           ),
         ),
+        homesOverride(),
         appForegroundProvider.overrideWithValue(AppForeground()),
         clockProvider.overrideWithValue(() => clock),
       ],

@@ -60,7 +60,7 @@ final class DeviceReadSourceProvider
   }
 }
 
-String _$deviceReadSourceHash() => r'75f573e0864c554f294164ddd494c5a85e4d070d';
+String _$deviceReadSourceHash() => r'35c4555a974ba41adc7a8b085050c6a9fed2a202';
 
 /// Device write endpoints of the saved appliance (plan §12). Only read once
 /// signed in, i.e. when a client exists.

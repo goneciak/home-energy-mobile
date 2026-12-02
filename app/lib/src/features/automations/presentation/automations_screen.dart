@@ -14,6 +14,10 @@ import 'package:gi_home/src/features/automations/application/automations_notifie
 import 'package:gi_home/src/features/automations/domain/automation_describer.dart';
 import 'package:gi_home/src/features/devices/domain/confirmation_policy.dart';
 import 'package:gi_home/src/features/devices/presentation/heating_safety_labels.dart';
+import 'package:gi_home/src/features/homes/application/home_context_notifier.dart';
+import 'package:gi_home/src/features/homes/application/permission_providers.dart';
+import 'package:gi_home/src/features/homes/presentation/home_bound.dart';
+import 'package:gi_home/src/features/homes/presentation/view_only_notice.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// "Automatyzacje" (plan §4.3, v1.1): the rules of the appliance, each with
@@ -31,19 +35,29 @@ class AutomationsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final tokens = GiTokens.of(context);
-    final allowed = ref.watch(automationsAllowedProvider);
+    final denial = ref.watch(automationsDenialProvider);
+    final explains = ref.watch(accessContextProvider).explainsDenials;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.automationsTitle)),
-      body: !allowed
+      body: denial != null
           ? Center(
               child: EmptyState(
                 icon: Icons.lock_outline,
-                title: l10n.automationsNoAccess,
+                title: explains
+                    ? permissionDenialText(
+                        l10n,
+                        denial,
+                        instanceRole: l10n.automationsNoAccess,
+                      )
+                    : l10n.automationsNoAccess,
               ),
             )
           : switch (ref.watch(automationsProvider)) {
               AsyncData(:final value) => RefreshIndicator(
-                onRefresh: () => ref.refresh(automationsProvider.future),
+                onRefresh: () {
+                  unawaited(ref.read(homeContextProvider.notifier).refresh());
+                  return ref.refresh(automationsProvider.future);
+                },
                 child: ListView(
                   padding: EdgeInsets.all(tokens.gap),
                   children: [
@@ -91,6 +105,7 @@ class AutomationCard extends ConsumerWidget {
     final now = ref.watch(clockProvider)();
     final names = ref.watch(automationEntityNamesProvider).value ?? const {};
     final busy = ref.watch(automationActionsProvider).contains(rule.id);
+    final denial = ref.watch(automationManageDenialProvider(rule.homeId));
     final lastRun = rule.lastTriggeredAt;
     final lastError = rule.lastError;
     final state = rule.enabled
@@ -117,8 +132,9 @@ class AutomationCard extends ConsumerWidget {
             AutomationWritten() =>
               enable ? l10n.automationsToggledOn : l10n.automationsToggledOff,
             AutomationGone() => l10n.automationsGone,
+            AutomationUnavailable() => l10n.automationsUnavailable,
             AutomationWriteFailed(:final error) =>
-              error is ForbiddenFailure
+              _hasOwnMessage(error)
                   ? failureMessage(l10n, error)
                   : l10n.automationsToggleError,
           },
@@ -129,20 +145,22 @@ class AutomationCard extends ConsumerWidget {
     Future<void> delete() async {
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: Text(context.l10n.automationsDeleteTitle),
-          content: Text(context.l10n.automationsDeleteBody(rule.name)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(context.l10n.actionCancel),
-            ),
-            FilledButton(
-              key: const ValueKey('automation-delete-confirm'),
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(context.l10n.automationsDeleteConfirm),
-            ),
-          ],
+        builder: (context) => HomeBound(
+          child: AlertDialog(
+            title: Text(context.l10n.automationsDeleteTitle),
+            content: Text(context.l10n.automationsDeleteBody(rule.name)),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(context.l10n.actionCancel),
+              ),
+              FilledButton(
+                key: const ValueKey('automation-delete-confirm'),
+                onPressed: () => Navigator.of(context).pop(true),
+                child: Text(context.l10n.automationsDeleteConfirm),
+              ),
+            ],
+          ),
         ),
       );
       if (confirmed != true || !context.mounted) return;
@@ -155,8 +173,9 @@ class AutomationCard extends ConsumerWidget {
           (l10n) => switch (result) {
             AutomationWritten() => l10n.automationsDeleted,
             AutomationGone() => l10n.automationsGone,
+            AutomationUnavailable() => l10n.automationsUnavailable,
             AutomationWriteFailed(:final error) =>
-              error is ForbiddenFailure
+              _hasOwnMessage(error)
                   ? failureMessage(l10n, error)
                   : l10n.automationsDeleteError,
           },
@@ -205,11 +224,17 @@ class AutomationCard extends ConsumerWidget {
                     child: Switch(
                       key: ValueKey('automation-switch-${rule.id}'),
                       value: rule.enabled,
-                      onChanged: (value) => unawaited(toggle(value)),
+                      onChanged: denial == null
+                          ? (value) => unawaited(toggle(value))
+                          : null,
                     ),
                   ),
               ],
             ),
+            if (denial != null) ...[
+              const SizedBox(height: 4),
+              ViewOnlyNotice(denial: denial, padded: false),
+            ],
             const SizedBox(height: 4),
             StatusChip(
               label: rule.enabled
@@ -285,7 +310,9 @@ class AutomationCard extends ConsumerWidget {
                   foregroundColor: tokens.danger,
                   minimumSize: const Size(48, 48),
                 ),
-                onPressed: busy ? null : () => unawaited(delete()),
+                onPressed: busy || denial != null
+                    ? null
+                    : () => unawaited(delete()),
                 icon: const Icon(Icons.delete_outline),
                 label: Text(l10n.automationsDeleteAction),
               ),
@@ -319,8 +346,9 @@ Future<bool> showAutomationEnableConfirmation(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    builder: (context) =>
-        AutomationEnableSheet(name: name, requirement: requirement),
+    builder: (context) => HomeBound(
+      child: AutomationEnableSheet(name: name, requirement: requirement),
+    ),
   );
   return confirmed ?? false;
 }
@@ -377,3 +405,9 @@ class AutomationEnableSheet extends StatelessWidget {
     );
   }
 }
+
+/// Failures whose own text says more than "the change failed".
+bool _hasOwnMessage(Object error) =>
+    error is ForbiddenFailure ||
+    (error is ApiFailure &&
+        error.code == GiErrorCodes.sessionRenewedActionNotRepeated);

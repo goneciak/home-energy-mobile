@@ -3,6 +3,8 @@
 - **Status:** Przyjęta (M0), z odnotowanym doprecyzowaniem planu (zmiana
   `deviceName` to zmiana nazwy). D1 = A jest wartością proponowaną i czeka na
   potwierdzenie właściciela ([decyzje](store-and-product-decisions.md)).
+  Część „Jeden profil w v1” zastępuje
+  [0021](0021-saved-instances.md).
 - **Data:** 2026-11-19
 - **Plan:** §7.1, §7.8, §9.2, §9.3, §21 (L13), D1, spike S5
 

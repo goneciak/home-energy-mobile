@@ -21,20 +21,24 @@
 # GI_CORE_URL, FAKE_ESPHOME_URL, GI_EDGE_SIM_URL and GI_EDGE_SIM_CONTROL_URL (the GI Edge
 # device simulator, docs/gi-edge-simulator.md). --seed runs the seeder with --init --yes;
 # --edge-sim also provisions and activates the simulator. --down removes the project and
-# its volumes (down -v).
+# its volumes (down -v). --multi-home (Core with homes only) adds the multi-home seed.
 #
 # Nothing is written to the backend repo by this script. Compose itself only
 # produces files the backend already gitignores (see README, "Backend").
 # Re-running is safe: `up -d` leaves services with unchanged configuration as they are.
 #
-# Usage: tools/dev-up.sh [--backend-dir DIR] [--lan] [--port N] [--seed] [--timeout SECONDS]
-#        tools/dev-up.sh --contract [--run-id ID] [--seed [--edge-sim]] [--backend-dir DIR] [--timeout SECONDS]
+# Usage: tools/dev-up.sh [--backend-dir DIR] [--lan] [--port N] [--seed [--multi-home]] [--timeout SECONDS]
+#        tools/dev-up.sh --contract [--run-id ID] [--seed [--edge-sim] [--multi-home]] [--backend-dir DIR]
+#                        [--timeout SECONDS]
 #        tools/dev-up.sh --contract --run-id ID --down
 #   --lan       dev only: publish GI Core on 0.0.0.0 (GI_CORE_BIND_ADDRESS) for a physical
 #               phone on the LAN; changing it on a running stack recreates the containers
 #   --port      dev only: host port (GI_CORE_PORT, default 3000)
 #   --seed      run the seeder after the health check
 #   --edge-sim  contract only (with --seed): also provision and activate the GI Edge simulator
+#   --multi-home
+#               with --seed, against a Core with homes only: a second home, memberships,
+#               an approved service access and an account without a home
 #   --contract  start (or with --down remove) the contract stack gi-mobile-contract-<run-id>
 #   --run-id    contract project suffix (default: random when starting; required with --down)
 #   --down      contract only: docker compose ... down -v
@@ -42,7 +46,7 @@
 #               builds the images)
 set -euo pipefail
 
-usage() { sed -n '2,41p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,46p' "$0" | sed 's/^# \{0,1\}//'; }
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 override="$repo_root/tools/backend/compose.override.yml"
@@ -56,6 +60,7 @@ run_id=""
 down=false
 dev_only=false
 edge_sim=false
+multi_home=false
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -64,6 +69,7 @@ while [[ $# -gt 0 ]]; do
     --port) port="${2:?--port needs a number}"; dev_only=true; shift 2 ;;
     --seed) seed=true; shift ;;
     --edge-sim) edge_sim=true; shift ;;
+    --multi-home) multi_home=true; shift ;;
     --timeout) timeout="${2:?--timeout needs seconds}"; shift 2 ;;
     --contract) contract=true; shift ;;
     --run-id) run_id="${2:?--run-id needs a value}"; shift 2 ;;
@@ -97,6 +103,9 @@ run_seeder() {
   (cd "$repo_root" && "$dart" run tools/seed_core.dart "$@")
 }
 
+if [[ "$multi_home" == true && "$seed" != true ]]; then
+  die "--multi-home is a seeder option (add --seed)"
+fi
 if [[ "$contract" != true && ( "$down" == true || -n "$run_id" ) ]]; then
   die "--run-id and --down apply to the contract stack only (add --contract)"
 fi
@@ -148,6 +157,7 @@ if [[ "$contract" == true ]]; then
   if [[ "$seed" == true ]]; then
     seed_args=(--base-url "$core_url" --init --yes)
     if [[ "$edge_sim" == true ]]; then seed_args+=(--edge-sim gi-edge-sim); fi
+    if [[ "$multi_home" == true ]]; then seed_args+=(--multi-home); fi
     run_seeder "${seed_args[@]}"
   fi
 
@@ -189,7 +199,9 @@ wait_health "http://127.0.0.1:$port/api/v1/health/live" "$timeout" \
 echo "GI Core is up."
 
 if [[ "$seed" == true ]]; then
-  run_seeder --base-url "http://127.0.0.1:$port" --init --allow-initialized
+  seed_args=(--base-url "http://127.0.0.1:$port" --init --allow-initialized)
+  if [[ "$multi_home" == true ]]; then seed_args+=(--multi-home); fi
+  run_seeder "${seed_args[@]}"
 fi
 
 cat <<EOF
