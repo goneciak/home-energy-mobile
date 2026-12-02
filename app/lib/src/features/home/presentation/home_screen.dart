@@ -12,6 +12,8 @@ import 'package:gi_home/src/core/widgets/permission_state.dart';
 import 'package:gi_home/src/core/widgets/section_header.dart';
 import 'package:gi_home/src/core/widgets/skeleton.dart';
 import 'package:gi_home/src/core/widgets/state_views.dart';
+import 'package:gi_home/src/features/boiler/application/home_boilers.dart';
+import 'package:gi_home/src/features/boiler/presentation/widgets/home_boiler_tiles.dart';
 import 'package:gi_home/src/features/devices/application/device_list_notifier.dart';
 import 'package:gi_home/src/features/devices/application/heating_suspension_controller.dart';
 import 'package:gi_home/src/features/devices/application/rooms_notifier.dart';
@@ -50,6 +52,8 @@ class HomeScreen extends ConsumerWidget {
     }
 
     Future<void> refresh() => Future.wait([
+      // The new device list repeats the boiler looks that failed.
+      Future.sync(ref.read(giBoilerRegistryProvider.notifier).retry),
       ref.read(homeContextProvider.notifier).refresh(),
       ref.read(deviceListProvider.notifier).refresh(),
       ref.read(roomsProvider.notifier).refresh(),
@@ -184,6 +188,7 @@ class _Dashboard extends StatelessWidget {
             ),
           ),
         ],
+        const HomeBoilerTiles(),
         if (data.value.isEmpty)
           EmptyState(
             icon: Icons.devices_other,

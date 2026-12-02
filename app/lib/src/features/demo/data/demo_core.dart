@@ -233,6 +233,15 @@ final class DemoCore {
         ),
       ),
       ('GET', ['homes']) => _ok(_demoHomes.homes()),
+      ('PATCH', ['homes', final id]) => _homeReply(
+        _demoHomes.rename(id, body),
+        path,
+      ),
+      ('PUT', ['homes', 'devices', final id, 'home']) => _moveDevice(
+        id,
+        body,
+        path,
+      ),
       ('GET', ['homes', final id, 'members']) => _homeReply(
         _demoHomes.members(id),
         path,
@@ -323,7 +332,26 @@ final class DemoCore {
     firstHomeId: demoHomeId,
     secondHomeId: demoSecondHomeId,
     invitedHomeId: demoInvitedHomeId,
+    workshopHomeId: demoWorkshopHomeId,
   );
+
+  /// Moves a device to another home the user owns; it leaves its room.
+  DemoReply _moveDevice(String id, Object? body, String path) {
+    final target = body is Map<String, Object?> ? body['homeId'] : null;
+    if (target is! String || !_uuidPattern.hasMatch(target)) {
+      return _error(400, 'VALIDATION_FAILED', path);
+    }
+    return _withDevice(id, path, (device) {
+      final from = device['homeId']! as String;
+      final reply = _demoHomes.move(from, target);
+      if (reply.code != null || from == target) return _homeReply(reply, path);
+      device
+        ..['homeId'] = target
+        ..['roomId'] = null
+        ..['updatedAt'] = _iso(_now().toUtc());
+      return _homeReply(reply, path);
+    });
+  }
 
   DemoReply _homeReply(DemoHomeReply reply, String path) =>
       switch (reply.code) {
@@ -396,6 +424,10 @@ final class DemoCore {
   /// The demo home the user joins by accepting [DemoHomes.invitationToken].
   static const demoInvitedHomeId = 'd0000000-0000-4000-8000-000000000003';
 
+  /// The demo home without devices that the user also owns, so that a device
+  /// can be moved.
+  static const demoWorkshopHomeId = 'd0000000-0000-4000-8000-000000000004';
+
   static List<Map<String, Object?>> _ofHome(
     List<Map<String, Object?>> rows,
     Map<String, String> query,
@@ -427,7 +459,10 @@ final class DemoCore {
     Object? Function() body,
   ) {
     final id = query['homeId'];
-    if (id != null && id != demoHomeId && id != demoSecondHomeId) {
+    if (id != null &&
+        id != demoHomeId &&
+        id != demoSecondHomeId &&
+        id != demoWorkshopHomeId) {
       return _error(404, 'HOME_NOT_FOUND', path);
     }
     return _ok(body());
@@ -681,17 +716,19 @@ final class DemoCore {
     return fields;
   }
 
-  bool _roomNameTaken(String name, {String? except}) => _list('rooms').any(
-    (r) => r['name'] == name && r['id'] != except && r['homeId'] == demoHomeId,
-  );
+  /// Room names are unique within one home.
+  bool _roomNameTaken(String name, Object? homeId, {String? except}) => _list(
+    'rooms',
+  ).any((r) => r['name'] == name && r['id'] != except && r['homeId'] == homeId);
 
   /// `POST /rooms`: 201 with the new room.
   DemoReply _createRoom(Object? body, String path) {
-    final homeId = body is Map<String, Object?> ? body['homeId'] : null;
-    if (homeId == demoSecondHomeId) {
+    final requested = body is Map<String, Object?> ? body['homeId'] : null;
+    if (requested == demoSecondHomeId) {
       return _error(403, 'HOME_FORBIDDEN', path);
     }
-    if (homeId != null && homeId != demoHomeId) {
+    final homeId = requested ?? demoHomeId;
+    if (homeId != demoHomeId && homeId != demoWorkshopHomeId) {
       return _error(404, 'HOME_NOT_FOUND', path);
     }
     final fields = body is Map<String, Object?>
@@ -699,7 +736,9 @@ final class DemoCore {
         : null;
     if (fields == null) return _error(400, 'VALIDATION_FAILED', path);
     final name = fields['name']! as String;
-    if (_roomNameTaken(name)) return _error(409, 'ROOM_NAME_EXISTS', path);
+    if (_roomNameTaken(name, homeId)) {
+      return _error(409, 'ROOM_NAME_EXISTS', path);
+    }
     final stamp = _iso(_now().toUtc());
     final row = <String, Object?>{
       'id': _uuid(),
@@ -708,7 +747,7 @@ final class DemoCore {
       'sortOrder': fields['sortOrder'] ?? 0,
       'createdAt': stamp,
       'updatedAt': stamp,
-      'homeId': demoHomeId,
+      'homeId': homeId,
     };
     (_fixtures['rooms']! as List<Object?>).add(row);
     return (status: 201, body: _copy(row));
@@ -724,7 +763,7 @@ final class DemoCore {
     final room = _room(id);
     if (room == null) return _error(404, 'ROOM_NOT_FOUND', path);
     final name = fields['name'];
-    if (name is String && _roomNameTaken(name, except: id)) {
+    if (name is String && _roomNameTaken(name, room['homeId'], except: id)) {
       return _error(409, 'ROOM_NAME_EXISTS', path);
     }
     room
@@ -1271,7 +1310,36 @@ final class DemoCore {
       'revision': value('config.revision'),
       'syncedAt': supported ? now : null,
       'deviceOnline': supported,
-      'strategy': {'active': null, 'requested': null, 'available': <Object?>[]},
+      'strategy': {
+        'active': null,
+        'requested': null,
+        'available': <Object?>[
+          {
+            'id': 'WEATHER_CURVE',
+            'weatherMode': 0,
+            'label': 'Krzywa grzewcza (pogodowa)',
+            'description':
+                'Temperatura zasilania wyliczana z temperatury zewnętrznej, '
+                'z ograniczoną korektą pokojową i ograniczonym '
+                'wyprzedzaniem wg prognozy.',
+            'requires': <Object?>[
+              'curveSlope',
+              'curveExponent',
+              'minSupply',
+              'maxSupply',
+            ],
+          },
+          {
+            'id': 'FIXED_SUPPLY',
+            'weatherMode': 1,
+            'label': 'Stała temperatura zasilania',
+            'description':
+                'Regulator utrzymuje stałą temperaturę zasilania '
+                'niezależnie od pogody.',
+            'requires': <Object?>['supplyManual'],
+          },
+        ],
+      },
       'fields': [
         if (supported)
           {
@@ -1292,7 +1360,35 @@ final class DemoCore {
             'writable': false,
           },
       ],
-      'notRemote': <Object?>[],
+      'notRemote': {
+        'SERVICE': <Object?>[
+          'coPumpOn',
+          'coPumpHysteresis',
+          'dhwHysteresis',
+          'dhwMaxPriority',
+          'coBreakAfterPriority',
+          'dhwCoolingGuard',
+          'pumpsWhenBoilerOff',
+          'noDhwSensor',
+        ],
+        'LOCAL_ONLY': <Object?>[
+          'regulation',
+          'pid*',
+          'combustionProfile',
+          'feed*',
+          'fan*',
+          'sustain*',
+          'minPower',
+          'maxPower',
+          'minSetpoint',
+          'maxSetpoint',
+          'minReturn',
+          'returnHysteresis',
+          'valve*',
+          'outputs',
+          'mode(ACTIVE)',
+        ],
+      },
       'diagnostics': {
         if (supported) ...{'supervisor_level': value('diag.supervisor_level')},
         if (supported) 'armed': false,

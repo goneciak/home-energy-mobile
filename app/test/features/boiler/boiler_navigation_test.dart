@@ -106,7 +106,9 @@ void main() {
 
     final entry = find.byKey(const ValueKey('device-boiler'));
     expect(entry, findsOneWidget);
-    expect(find.text('Tryb obserwacji, tylko odczyt'), findsOneWidget);
+    // The entry says nothing about the mode: the outputs may be armed.
+    expect(find.text('Podgląd, tylko odczyt'), findsOneWidget);
+    expect(find.textContaining('obserwacji'), findsNothing);
     await tester.tap(entry);
     await tester.pump();
     await tester.pump();

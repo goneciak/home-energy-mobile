@@ -33,8 +33,12 @@ const Set<HomeOperation> _members = {
   HomeOperation.readMembers,
   HomeOperation.changeMemberRole,
   HomeOperation.removeMember,
+  HomeOperation.renameHome,
+  HomeOperation.transferDevice,
 };
 const Set<HomeOperation> _membersWrite = {
+  HomeOperation.renameHome,
+  HomeOperation.transferDevice,
   HomeOperation.changeMemberRole,
   HomeOperation.removeMember,
 };
@@ -111,6 +115,7 @@ void main() {
       HomePermission.control,
       HomePermission.manageDevices,
       HomePermission.manageMembers,
+      HomePermission.adminHome,
     });
     expect(PermissionResolver.permissionsOf(HomeRole.member), {
       HomePermission.read,

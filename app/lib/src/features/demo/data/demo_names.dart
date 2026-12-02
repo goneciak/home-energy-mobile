@@ -7,6 +7,7 @@
 const _english = <String, String>{
   'Czujnik na werandzie': 'Porch sensor',
   'Domek letniskowy': 'Holiday cottage',
+  'Warsztat': 'Workshop',
   'Mój dom': 'My home',
   'Oświetlenie werandy': 'Porch light',
   'Weranda': 'Porch',

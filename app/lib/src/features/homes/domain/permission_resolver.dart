@@ -1,7 +1,14 @@
 import 'package:gi_core_api/gi_core_api.dart';
 
 /// What a user may do in one home, by their role there.
-enum HomePermission { read, diagnostics, control, manageDevices, manageMembers }
+enum HomePermission {
+  read,
+  diagnostics,
+  control,
+  manageDevices,
+  manageMembers,
+  adminHome,
+}
 
 /// An action of the app that depends on the user's roles. Each one names the
 /// endpoint whose catalog roles form the instance gate, and the permission it
@@ -29,6 +36,12 @@ enum HomeOperation {
   ),
   deleteAutomation(GiEndpoints.automationsDelete, HomePermission.manageDevices),
 
+  renameHome(GiEndpoints.homeRename, HomePermission.adminHome),
+
+  /// Moving a device to another home: asked once for the home of the device
+  /// and once for the target.
+  transferDevice(GiEndpoints.deviceHomeAssign, HomePermission.manageDevices),
+
   /// The members of a home: only its owners may read them.
   readMembers(
     GiEndpoints.homeMembers,
@@ -54,7 +67,8 @@ enum HomeOperation {
       _write ??
       (permission == HomePermission.control ||
           permission == HomePermission.manageDevices ||
-          permission == HomePermission.manageMembers);
+          permission == HomePermission.manageMembers ||
+          permission == HomePermission.adminHome);
 }
 
 /// Why an operation is not offered.
@@ -81,6 +95,7 @@ abstract final class PermissionResolver {
       HomePermission.control,
       HomePermission.manageDevices,
       HomePermission.manageMembers,
+      HomePermission.adminHome,
     },
     HomeRole.member => const {
       HomePermission.read,

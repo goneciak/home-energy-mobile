@@ -478,6 +478,35 @@ abstract final class GiEndpoints {
     addedIn: '0690b4f',
   );
 
+  /// `PATCH /homes/:homeId` with `{name}` (1-80 characters): 200; only an
+  /// owner of the home. The body of the answer is not part of the contract
+  /// and is not read.
+  static const homeRename = Endpoint(
+    id: 'HomesController_rename',
+    method: HttpMethod.patch,
+    path: '/homes/{homeId}',
+    roles: _anyRole,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'homes',
+    addedIn: '0690b4f',
+  );
+
+  /// `PUT /homes/devices/:deviceId/home` with `{homeId}`: 204; the user must
+  /// be an owner of both the device's home and the target. The device leaves
+  /// its room.
+  static const deviceHomeAssign = Endpoint(
+    id: 'HomesController_moveDevice',
+    method: HttpMethod.put,
+    path: '/homes/devices/{deviceId}/home',
+    roles: _anyRole,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'homes',
+    homeScope: HomeScope.body,
+    addedIn: '0690b4f',
+  );
+
   /// `GET /devices/:deviceId/entities/:entityId/history?from=&to=&limit=`.
   static const entityHistory = Endpoint(
     id: 'HistoryController_getEntityHistory',
@@ -601,6 +630,8 @@ abstract final class GiEndpoints {
     invitationAccept,
     memberRoleChange,
     memberRemove,
+    homeRename,
+    deviceHomeAssign,
     entityHistory,
     authSessionsList,
     authSessionRevoke,

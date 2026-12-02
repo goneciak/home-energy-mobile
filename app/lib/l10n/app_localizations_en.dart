@@ -3097,7 +3097,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get boilerEntryTitle => 'GI Boiler: installation view';
 
   @override
-  String get boilerEntrySubtitle => 'Observation mode, read only';
+  String get boilerEntrySubtitle => 'View only';
 
   @override
   String get boilerObservationPill => 'Observation mode';
@@ -3119,7 +3119,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get boilerWarnArmed =>
-      'The device reports armed outputs, so this is not observation only and the boiler may be driven. Nothing can be changed here.';
+      'Warning: the controller reports armed outputs, so this is not observation only and the boiler may be driven. Nothing can be changed here.';
 
   @override
   String get boilerWarnActuator =>
@@ -3312,7 +3312,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get boilerAlarmNoFuel => 'No fuel';
 
   @override
-  String get boilerAlarmExtinguished => 'Fire out';
+  String get boilerAlarmCombustionOutage =>
+      'Suspected combustion outage: supervised stop, latched, acknowledge at the device';
 
   @override
   String get boilerAlarmHardOverheat => 'Hard overheating (95 °C)';
@@ -3397,6 +3398,47 @@ class AppLocalizationsEn extends AppLocalizations {
     String dhw,
   ) {
     return 'Installation diagram. Boiler $boiler, return $returnTemp, after the valve $valve, hot water $dhw. Computed commands are hypothetical and do not describe real outputs.';
+  }
+
+  @override
+  String get boilerArmedPill => 'Outputs armed';
+
+  @override
+  String get boilerOriginComputedArmed => 'computed';
+
+  @override
+  String get boilerComputedSectionArmed => 'Computed by the controller';
+
+  @override
+  String get boilerCmdRequestedArmed => 'yes';
+
+  @override
+  String get boilerCmdNotRequestedArmed => 'no';
+
+  @override
+  String get boilerValveOpenArmed => 'opening';
+
+  @override
+  String get boilerValveCloseArmed => 'closing';
+
+  @override
+  String get boilerValveHoldArmed => 'no change';
+
+  @override
+  String get boilerFooterNoteArmed =>
+      'The commands are what the controller computes, and it reports armed outputs. This app does not show output states or confirm how the boiler runs.';
+
+  @override
+  String get boilerSchemaComputedArmed => 'calc.';
+
+  @override
+  String boilerSchemaSemanticsArmed(
+    String boiler,
+    String returnTemp,
+    String valve,
+    String dhw,
+  ) {
+    return 'Installation diagram. Boiler $boiler, return $returnTemp, after the valve $valve, hot water $dhw. The controller reports armed outputs; the diagram does not show their state.';
   }
 
   @override
@@ -3653,4 +3695,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String inviteAccepted(String role) {
     return 'You joined the home. Your role: $role.';
   }
+
+  @override
+  String homeBoilerSubtitle(String name) {
+    return '$name · view only, no controls in the app';
+  }
+
+  @override
+  String homesRenameAction(String home) {
+    return 'Rename home $home';
+  }
+
+  @override
+  String get homesRenameTitle => 'Rename home';
+
+  @override
+  String get homesRenameLabel => 'Home name';
+
+  @override
+  String get homesRenameInvalid => 'Enter a name of 1 to 80 characters.';
+
+  @override
+  String get homesRenameConfirm => 'Save';
+
+  @override
+  String get homesRenamed => 'Home renamed.';
+
+  @override
+  String homesMoveSection(String home) {
+    return 'Devices in $home';
+  }
+
+  @override
+  String get homesMoveNoTarget =>
+      'To move a device you also need to be an owner of another home.';
+
+  @override
+  String get homesMoveEmpty => 'There are no devices in this home.';
+
+  @override
+  String get homesMoveAction => 'Move to another home';
+
+  @override
+  String homesMovePick(String device) {
+    return 'Move $device where?';
+  }
+
+  @override
+  String homesMoveTitle(String device) {
+    return 'Move $device?';
+  }
+
+  @override
+  String homesMoveBody(String from, String to) {
+    return 'From “$from” to “$to”.\n\n• The device is taken out of its room.\n• Automations of “$from” stay there and no longer react to this device. Automations of “$to” that select entities by role may start acting on it.\n• Heating schedules stay with the device.\n• Access to the device, including its history and events, will follow the roles in “$to”. Someone who belongs only to “$from” loses it.\n• Weather and PV forecast for the device will come from the settings of “$to”.\n\nMoving it back does not restore the room.';
+  }
+
+  @override
+  String get homesMoveConfirm => 'Move';
+
+  @override
+  String homesMoved(String device, String home) {
+    return '$device moved to $home.';
+  }
+
+  @override
+  String get homesChangeUnknown =>
+      'It is not known whether the change was saved. Check the list before trying again.';
+
+  @override
+  String get homesDeviceGone => 'The device was not found.';
+
+  @override
+  String get homesHomeGone => 'You no longer have access to this home.';
 }

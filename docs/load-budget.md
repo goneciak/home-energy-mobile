@@ -26,6 +26,8 @@ obniżają koszt odpowiedzi, ale żądanie dalej się liczy.
 | Home: karta ogrzewania, 1–2 karty | 15 s na kartę | 4 na kartę | `PollingBudget.heatingCard` |
 | Home: karta ogrzewania, n > 2 kart | `max(15 s, n × 6 s)` na kartę | łącznie 10 | `PollingBudget.heatingCardInterval` ([ADR 0016](decisions/0016-home-card-cadence-request-budget.md)) |
 | Home: pokoje | raz, przy otwarciu | 0 (jednorazowo) | `rooms_notifier.dart` |
+| Home: rozpoznanie GI Boiler | raz na urządzenie GI Edge w sesji domu; po błędzie nie częściej niż co 5 min lub po pociągnięciu w dół | 0 (jednorazowo) | `home_boilers.dart` |
+| Dom i członkowie: urządzenia do przeniesienia | raz, przy otwarciu | 0 (jednorazowo) | `home_management_providers.dart` |
 | Szczegóły urządzenia, w użyciu | 5 s | 12 | `PollingBudget.deviceDetail` |
 | Szczegóły urządzenia, bezczynność po 2 min | 15 s | 4 | `PollingBudget.deviceDetailIdle`, `deviceDetailIdleAfter` |
 | Po poleceniu (przełącznik, wstrzymanie grzania) | 2 s, najwyżej 45 s | do 30 (krótka seria) | `PollingBudget.postCommandPoll` |

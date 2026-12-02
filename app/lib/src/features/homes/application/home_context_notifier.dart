@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/core/lifecycle/app_foreground.dart';
@@ -115,11 +116,22 @@ class HomeContextNotifier extends _$HomeContextNotifier {
         : const HomeContext.loading();
   }
 
+  /// Completes when no read of the homes is running.
+  @visibleForTesting
+  Future<void> get idle => _inFlight ?? Future.value();
+
   /// Reads the homes again; joins a request already running. Never throws.
   Future<void> refresh() {
     final session = _session;
     if (session == null) return Future.value();
     return _inFlight ??= _run(session);
+  }
+
+  /// Reads the homes after a change made by the app: a request already
+  /// running may predate it, so one more follows it.
+  Future<void> refreshAfterWrite() {
+    if (_inFlight != null) _again = true;
+    return refresh();
   }
 
   /// An answer hints that the access may have changed without a refusal (the

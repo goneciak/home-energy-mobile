@@ -14,6 +14,12 @@ abstract interface class HomeManagementSource {
 
   /// `DELETE /homes/:homeId/members/:userId`.
   Future<void> removeMember(String homeId, String userId);
+
+  /// `PATCH /homes/:homeId`.
+  Future<void> rename(String homeId, String name);
+
+  /// `PUT /homes/devices/:deviceId/home`.
+  Future<void> moveDevice(String deviceId, String targetHomeId);
 }
 
 /// [HomeManagementSource] backed by the GI Core client.
@@ -41,4 +47,12 @@ final class GiCoreHomeManagementSource implements HomeManagementSource {
   @override
   Future<void> removeMember(String homeId, String userId) =>
       _client.removeMember(homeId, userId);
+
+  @override
+  Future<void> rename(String homeId, String name) =>
+      _client.renameHome(homeId, name);
+
+  @override
+  Future<void> moveDevice(String deviceId, String targetHomeId) =>
+      _client.moveDeviceToHome(deviceId, targetHomeId);
 }

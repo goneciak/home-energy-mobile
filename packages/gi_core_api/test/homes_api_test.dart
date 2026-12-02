@@ -69,7 +69,10 @@ void main() {
         GiEndpoints.solarCurrent,
         GiEndpoints.pvForecast,
       });
-      expect(declaring(HomeScope.body), {GiEndpoints.roomsCreate});
+      expect(declaring(HomeScope.body), {
+        GiEndpoints.roomsCreate,
+        GiEndpoints.deviceHomeAssign,
+      });
       expect(GiEndpoints.homesList.allows(UserRole.user), isTrue);
       expect(GiEndpoints.homesList.allows(UserRole.service), isTrue);
       expect(GiEndpoints.homesList.addedIn, homesBackendRef);
@@ -78,7 +81,13 @@ void main() {
     test('a homeId is refused where the endpoint does not declare it', () {
       final dio = Dio();
       for (final endpoint in GiEndpoints.all) {
-        final params = {'id': 'a', 'entityId': 'b'};
+        final params = {
+          'id': 'a',
+          'entityId': 'b',
+          'homeId': 'c',
+          'userId': 'd',
+          'deviceId': 'e',
+        };
         if (endpoint.path.contains('{scheduleId}') ||
             endpoint.path.contains('{sessionId}')) {
           continue;

@@ -10,6 +10,7 @@ const _heating = '9d3c6a52-1f0e-4c8b-a6d2-0b7e5f4a1c01';
 const String _first = DemoCore.demoHomeId;
 const String _second = DemoCore.demoSecondHomeId;
 const String _invited = DemoCore.demoInvitedHomeId;
+const String _workshop = DemoCore.demoWorkshopHomeId;
 const _self = 'demo-owner';
 
 /// The device events and the members of the demo homes: the answers GI Core
@@ -85,10 +86,10 @@ void main() {
     List<Map<String, dynamic>> homes() =>
         (call('GET', '/homes').body! as List).cast<Map<String, dynamic>>();
 
-    test('the user owns the first home and only looks at the second', () {
+    test('the user owns two homes and only looks at one', () {
       expect(
         [for (final h in homes()) '${h['id']}:${h['role']}'],
-        ['$_second:VIEWER', '$_first:OWNER'],
+        ['$_second:VIEWER', '$_first:OWNER', '$_workshop:OWNER'],
       );
     });
 
@@ -170,7 +171,7 @@ void main() {
       expect(call('DELETE', '/homes/$_second/members/other').status, 403);
 
       expect(call('DELETE', '/homes/$_second/members/$_self').status, 204);
-      expect([for (final h in homes()) h['id']], [_first]);
+      expect([for (final h in homes()) h['id']], [_first, _workshop]);
       expect(call('DELETE', '/homes/$_second/members/$_self').status, 404);
     });
 
@@ -181,7 +182,10 @@ void main() {
 
       expect(accepted.status, 200);
       expect(accepted.body, {'homeId': _invited, 'role': 'MEMBER'});
-      expect([for (final h in homes()) h['id']], [_invited, _second, _first]);
+      expect(
+        [for (final h in homes()) h['id']],
+        [_invited, _second, _first, _workshop],
+      );
       final again = call('POST', '/homes/invitations/accept', {
         'token': DemoHomes.invitationToken,
       });

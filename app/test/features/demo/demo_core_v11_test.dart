@@ -262,6 +262,7 @@ void main() {
         {
           DemoCore.demoHomeId: HomeRole.owner,
           DemoCore.demoSecondHomeId: HomeRole.viewer,
+          DemoCore.demoWorkshopHomeId: HomeRole.owner,
         },
       );
     });

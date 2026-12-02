@@ -3126,7 +3126,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get boilerEntryTitle => 'GI Boiler: podgląd instalacji';
 
   @override
-  String get boilerEntrySubtitle => 'Tryb obserwacji, tylko odczyt';
+  String get boilerEntrySubtitle => 'Podgląd, tylko odczyt';
 
   @override
   String get boilerObservationPill => 'Tryb obserwacji';
@@ -3148,7 +3148,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get boilerWarnArmed =>
-      'Urządzenie zgłasza uzbrojone wyjścia, więc to nie jest wyłącznie obserwacja i kocioł może być sterowany. Nic tu nie można zmienić.';
+      'Uwaga: sterownik zgłasza uzbrojone wyjścia, więc to nie jest wyłącznie obserwacja i kocioł może być sterowany. Nic tu nie można zmienić.';
 
   @override
   String get boilerWarnActuator =>
@@ -3342,7 +3342,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get boilerAlarmNoFuel => 'Brak paliwa';
 
   @override
-  String get boilerAlarmExtinguished => 'Wygaśnięcie';
+  String get boilerAlarmCombustionOutage =>
+      'Podejrzenie wygaśnięcia ognia: zatrzymanie nadzorowane, zatrzaśnięte, wymaga potwierdzenia na urządzeniu';
 
   @override
   String get boilerAlarmHardOverheat => 'Twarde przegrzanie (95 °C)';
@@ -3428,6 +3429,47 @@ class AppLocalizationsPl extends AppLocalizations {
     String dhw,
   ) {
     return 'Schemat instalacji. Kocioł $boiler, powrót $returnTemp, za zaworem $valve, CWU $dhw. Polecenia obliczone są hipotetyczne i nie opisują rzeczywistych wyjść.';
+  }
+
+  @override
+  String get boilerArmedPill => 'Uzbrojone wyjścia';
+
+  @override
+  String get boilerOriginComputedArmed => 'obliczone';
+
+  @override
+  String get boilerComputedSectionArmed => 'Obliczone przez sterownik';
+
+  @override
+  String get boilerCmdRequestedArmed => 'tak';
+
+  @override
+  String get boilerCmdNotRequestedArmed => 'nie';
+
+  @override
+  String get boilerValveOpenArmed => 'otwieranie';
+
+  @override
+  String get boilerValveCloseArmed => 'zamykanie';
+
+  @override
+  String get boilerValveHoldArmed => 'bez zmiany';
+
+  @override
+  String get boilerFooterNoteArmed =>
+      'Polecenia to wynik obliczeń sterownika, który zgłasza uzbrojone wyjścia. Aplikacja nie pokazuje stanu wyjść i nie potwierdza, jak pracuje kocioł.';
+
+  @override
+  String get boilerSchemaComputedArmed => 'obl.';
+
+  @override
+  String boilerSchemaSemanticsArmed(
+    String boiler,
+    String returnTemp,
+    String valve,
+    String dhw,
+  ) {
+    return 'Schemat instalacji. Kocioł $boiler, powrót $returnTemp, za zaworem $valve, CWU $dhw. Sterownik zgłasza uzbrojone wyjścia; schemat nie pokazuje ich stanu.';
   }
 
   @override
@@ -3684,4 +3726,77 @@ class AppLocalizationsPl extends AppLocalizations {
   String inviteAccepted(String role) {
     return 'Dołączono do domu. Twoja rola: $role.';
   }
+
+  @override
+  String homeBoilerSubtitle(String name) {
+    return '$name · podgląd, bez sterowania z aplikacji';
+  }
+
+  @override
+  String homesRenameAction(String home) {
+    return 'Zmień nazwę domu $home';
+  }
+
+  @override
+  String get homesRenameTitle => 'Zmiana nazwy domu';
+
+  @override
+  String get homesRenameLabel => 'Nazwa domu';
+
+  @override
+  String get homesRenameInvalid => 'Wpisz nazwę od 1 do 80 znaków.';
+
+  @override
+  String get homesRenameConfirm => 'Zapisz';
+
+  @override
+  String get homesRenamed => 'Zmieniono nazwę domu.';
+
+  @override
+  String homesMoveSection(String home) {
+    return 'Urządzenia w domu $home';
+  }
+
+  @override
+  String get homesMoveNoTarget =>
+      'Aby przenieść urządzenie, musisz być właścicielem także drugiego domu.';
+
+  @override
+  String get homesMoveEmpty => 'W tym domu nie ma urządzeń.';
+
+  @override
+  String get homesMoveAction => 'Przenieś do innego domu';
+
+  @override
+  String homesMovePick(String device) {
+    return 'Dokąd przenieść: $device?';
+  }
+
+  @override
+  String homesMoveTitle(String device) {
+    return 'Przenieść urządzenie $device?';
+  }
+
+  @override
+  String homesMoveBody(String from, String to) {
+    return 'Z domu „$from” do domu „$to”.\n\n• Urządzenie przestanie być przypisane do pomieszczenia.\n• Automatyzacje domu „$from” zostają w nim i przestają reagować na to urządzenie. Automatyzacje domu „$to”, które wybierają encje według roli, mogą zacząć na nim działać.\n• Harmonogramy grzania zostają przy urządzeniu.\n• Dostęp do urządzenia, także do historii i zdarzeń, będzie wynikał z ról w domu „$to”. Kto należy tylko do domu „$from”, straci go.\n• Pogoda i prognoza PV dla urządzenia będą pochodzić z ustawień domu „$to”.\n\nPrzeniesienie z powrotem nie przywróci pomieszczenia.';
+  }
+
+  @override
+  String get homesMoveConfirm => 'Przenieś';
+
+  @override
+  String homesMoved(String device, String home) {
+    return 'Przeniesiono urządzenie $device do domu $home.';
+  }
+
+  @override
+  String get homesChangeUnknown =>
+      'Nie wiadomo, czy zmiana została zapisana. Sprawdź listę, zanim spróbujesz ponownie.';
+
+  @override
+  String get homesDeviceGone => 'Nie znaleziono urządzenia.';
+
+  @override
+  String get homesHomeGone => 'Nie masz już dostępu do tego domu.';
 }

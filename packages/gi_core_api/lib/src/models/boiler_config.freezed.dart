@@ -18,8 +18,8 @@ mixin _$BoilerConfig {
 
  String get deviceId; String? get homeId;/// Whether the device publishes `config.revision` at all.
  bool get supported; String? get mode; String? get notice; int? get revision; DateTime? get syncedAt;/// Latest `config.*` reading younger than 2 minutes.
- bool get deviceOnline; BoilerStrategy? get strategy; List<BoilerConfigField> get fields;/// Settings that can only be changed on the device (not decoded further).
- List<Object?> get notRemote;/// `diag.*` readings without the prefix (`supervisor_level`, `armed`).
+ bool get deviceOnline; BoilerStrategy? get strategy; List<BoilerConfigField> get fields;/// Settings that cannot be changed through the API.
+@JsonKey(fromJson: BoilerNotRemote.parse, toJson: BoilerNotRemote.encode) BoilerNotRemote get notRemote;/// `diag.*` readings without the prefix (`supervisor_level`, `armed`).
  Map<String, Object?> get diagnostics; BoilerWeather? get weather;
 /// Create a copy of BoilerConfig
 /// with the given fields replaced by the non-null parameter values.
@@ -34,14 +34,14 @@ $BoilerConfigCopyWith<BoilerConfig> get copyWith => _$BoilerConfigCopyWithImpl<B
 @override
 bool operator ==(Object other) {
   final _this = this as BoilerConfig;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BoilerConfig&&(identical(other.deviceId, _this.deviceId) || other.deviceId == _this.deviceId)&&(identical(other.homeId, _this.homeId) || other.homeId == _this.homeId)&&(identical(other.supported, _this.supported) || other.supported == _this.supported)&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.notice, _this.notice) || other.notice == _this.notice)&&(identical(other.revision, _this.revision) || other.revision == _this.revision)&&(identical(other.syncedAt, _this.syncedAt) || other.syncedAt == _this.syncedAt)&&(identical(other.deviceOnline, _this.deviceOnline) || other.deviceOnline == _this.deviceOnline)&&(identical(other.strategy, _this.strategy) || other.strategy == _this.strategy)&&const DeepCollectionEquality().equals(other.fields, _this.fields)&&const DeepCollectionEquality().equals(other.notRemote, _this.notRemote)&&const DeepCollectionEquality().equals(other.diagnostics, _this.diagnostics)&&(identical(other.weather, _this.weather) || other.weather == _this.weather));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BoilerConfig&&(identical(other.deviceId, _this.deviceId) || other.deviceId == _this.deviceId)&&(identical(other.homeId, _this.homeId) || other.homeId == _this.homeId)&&(identical(other.supported, _this.supported) || other.supported == _this.supported)&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.notice, _this.notice) || other.notice == _this.notice)&&(identical(other.revision, _this.revision) || other.revision == _this.revision)&&(identical(other.syncedAt, _this.syncedAt) || other.syncedAt == _this.syncedAt)&&(identical(other.deviceOnline, _this.deviceOnline) || other.deviceOnline == _this.deviceOnline)&&(identical(other.strategy, _this.strategy) || other.strategy == _this.strategy)&&const DeepCollectionEquality().equals(other.fields, _this.fields)&&(identical(other.notRemote, _this.notRemote) || other.notRemote == _this.notRemote)&&const DeepCollectionEquality().equals(other.diagnostics, _this.diagnostics)&&(identical(other.weather, _this.weather) || other.weather == _this.weather));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as BoilerConfig;
-  return Object.hash(runtimeType,_this.deviceId,_this.homeId,_this.supported,_this.mode,_this.notice,_this.revision,_this.syncedAt,_this.deviceOnline,_this.strategy,const DeepCollectionEquality().hash(_this.fields),const DeepCollectionEquality().hash(_this.notRemote),const DeepCollectionEquality().hash(_this.diagnostics),_this.weather);
+  return Object.hash(runtimeType,_this.deviceId,_this.homeId,_this.supported,_this.mode,_this.notice,_this.revision,_this.syncedAt,_this.deviceOnline,_this.strategy,const DeepCollectionEquality().hash(_this.fields),_this.notRemote,const DeepCollectionEquality().hash(_this.diagnostics),_this.weather);
 }
 
 @override
@@ -58,7 +58,7 @@ abstract mixin class $BoilerConfigCopyWith<$Res>  {
   factory $BoilerConfigCopyWith(BoilerConfig value, $Res Function(BoilerConfig) _then) = _$BoilerConfigCopyWithImpl;
 @useResult
 $Res call({
- String deviceId, String? homeId, bool supported, String? mode, String? notice, int? revision, DateTime? syncedAt, bool deviceOnline, BoilerStrategy? strategy, List<BoilerConfigField> fields, List<Object?> notRemote, Map<String, Object?> diagnostics, BoilerWeather? weather
+ String deviceId, String? homeId, bool supported, String? mode, String? notice, int? revision, DateTime? syncedAt, bool deviceOnline, BoilerStrategy? strategy, List<BoilerConfigField> fields,@JsonKey(fromJson: BoilerNotRemote.parse, toJson: BoilerNotRemote.encode) BoilerNotRemote notRemote, Map<String, Object?> diagnostics, BoilerWeather? weather
 });
 
 
@@ -88,7 +88,7 @@ as DateTime?,deviceOnline: null == deviceOnline ? _self.deviceOnline : deviceOnl
 as bool,strategy: freezed == strategy ? _self.strategy : strategy // ignore: cast_nullable_to_non_nullable
 as BoilerStrategy?,fields: null == fields ? _self.fields : fields // ignore: cast_nullable_to_non_nullable
 as List<BoilerConfigField>,notRemote: null == notRemote ? _self.notRemote : notRemote // ignore: cast_nullable_to_non_nullable
-as List<Object?>,diagnostics: null == diagnostics ? _self.diagnostics : diagnostics // ignore: cast_nullable_to_non_nullable
+as BoilerNotRemote,diagnostics: null == diagnostics ? _self.diagnostics : diagnostics // ignore: cast_nullable_to_non_nullable
 as Map<String, Object?>,weather: freezed == weather ? _self.weather : weather // ignore: cast_nullable_to_non_nullable
 as BoilerWeather?,
   ));
@@ -199,7 +199,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String deviceId,  String? homeId,  bool supported,  String? mode,  String? notice,  int? revision,  DateTime? syncedAt,  bool deviceOnline,  BoilerStrategy? strategy,  List<BoilerConfigField> fields,  List<Object?> notRemote,  Map<String, Object?> diagnostics,  BoilerWeather? weather)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String deviceId,  String? homeId,  bool supported,  String? mode,  String? notice,  int? revision,  DateTime? syncedAt,  bool deviceOnline,  BoilerStrategy? strategy,  List<BoilerConfigField> fields, @JsonKey(fromJson: BoilerNotRemote.parse, toJson: BoilerNotRemote.encode)  BoilerNotRemote notRemote,  Map<String, Object?> diagnostics,  BoilerWeather? weather)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _BoilerConfig() when $default != null:
 return $default(_that.deviceId,_that.homeId,_that.supported,_that.mode,_that.notice,_that.revision,_that.syncedAt,_that.deviceOnline,_that.strategy,_that.fields,_that.notRemote,_that.diagnostics,_that.weather);case _:
@@ -220,7 +220,7 @@ return $default(_that.deviceId,_that.homeId,_that.supported,_that.mode,_that.not
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String deviceId,  String? homeId,  bool supported,  String? mode,  String? notice,  int? revision,  DateTime? syncedAt,  bool deviceOnline,  BoilerStrategy? strategy,  List<BoilerConfigField> fields,  List<Object?> notRemote,  Map<String, Object?> diagnostics,  BoilerWeather? weather)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String deviceId,  String? homeId,  bool supported,  String? mode,  String? notice,  int? revision,  DateTime? syncedAt,  bool deviceOnline,  BoilerStrategy? strategy,  List<BoilerConfigField> fields, @JsonKey(fromJson: BoilerNotRemote.parse, toJson: BoilerNotRemote.encode)  BoilerNotRemote notRemote,  Map<String, Object?> diagnostics,  BoilerWeather? weather)  $default,) {final _that = this;
 switch (_that) {
 case _BoilerConfig():
 return $default(_that.deviceId,_that.homeId,_that.supported,_that.mode,_that.notice,_that.revision,_that.syncedAt,_that.deviceOnline,_that.strategy,_that.fields,_that.notRemote,_that.diagnostics,_that.weather);case _:
@@ -240,7 +240,7 @@ return $default(_that.deviceId,_that.homeId,_that.supported,_that.mode,_that.not
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String deviceId,  String? homeId,  bool supported,  String? mode,  String? notice,  int? revision,  DateTime? syncedAt,  bool deviceOnline,  BoilerStrategy? strategy,  List<BoilerConfigField> fields,  List<Object?> notRemote,  Map<String, Object?> diagnostics,  BoilerWeather? weather)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String deviceId,  String? homeId,  bool supported,  String? mode,  String? notice,  int? revision,  DateTime? syncedAt,  bool deviceOnline,  BoilerStrategy? strategy,  List<BoilerConfigField> fields, @JsonKey(fromJson: BoilerNotRemote.parse, toJson: BoilerNotRemote.encode)  BoilerNotRemote notRemote,  Map<String, Object?> diagnostics,  BoilerWeather? weather)?  $default,) {final _that = this;
 switch (_that) {
 case _BoilerConfig() when $default != null:
 return $default(_that.deviceId,_that.homeId,_that.supported,_that.mode,_that.notice,_that.revision,_that.syncedAt,_that.deviceOnline,_that.strategy,_that.fields,_that.notRemote,_that.diagnostics,_that.weather);case _:
@@ -255,7 +255,7 @@ return $default(_that.deviceId,_that.homeId,_that.supported,_that.mode,_that.not
 @JsonSerializable()
 
 class _BoilerConfig extends BoilerConfig {
-  const _BoilerConfig({required this.deviceId, this.homeId, this.supported = false, this.mode, this.notice, this.revision, this.syncedAt, this.deviceOnline = false, this.strategy,  List<BoilerConfigField> fields = const <BoilerConfigField>[],  List<Object?> notRemote = const <Object?>[],  Map<String, Object?> diagnostics = const <String, Object?>{}, this.weather}): _fields = fields,_notRemote = notRemote,_diagnostics = diagnostics,super._();
+  const _BoilerConfig({required this.deviceId, this.homeId, this.supported = false, this.mode, this.notice, this.revision, this.syncedAt, this.deviceOnline = false, this.strategy,  List<BoilerConfigField> fields = const <BoilerConfigField>[], @JsonKey(fromJson: BoilerNotRemote.parse, toJson: BoilerNotRemote.encode) this.notRemote = const BoilerNotRemote(),  Map<String, Object?> diagnostics = const <String, Object?>{}, this.weather}): _fields = fields,_diagnostics = diagnostics,super._();
   factory _BoilerConfig.fromJson(Map<String, dynamic> json) => _$BoilerConfigFromJson(json);
 
 @override final  String deviceId;
@@ -276,15 +276,8 @@ class _BoilerConfig extends BoilerConfig {
   return EqualUnmodifiableListView(_fields);
 }
 
-/// Settings that can only be changed on the device (not decoded further).
- final  List<Object?> _notRemote;
-/// Settings that can only be changed on the device (not decoded further).
-@override@JsonKey() List<Object?> get notRemote {
-  if (_notRemote is EqualUnmodifiableListView) return _notRemote;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_notRemote);
-}
-
+/// Settings that cannot be changed through the API.
+@override@JsonKey(fromJson: BoilerNotRemote.parse, toJson: BoilerNotRemote.encode) final  BoilerNotRemote notRemote;
 /// `diag.*` readings without the prefix (`supervisor_level`, `armed`).
  final  Map<String, Object?> _diagnostics;
 /// `diag.*` readings without the prefix (`supervisor_level`, `armed`).
@@ -309,13 +302,13 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BoilerConfig&&(identical(other.deviceId, deviceId) || other.deviceId == deviceId)&&(identical(other.homeId, homeId) || other.homeId == homeId)&&(identical(other.supported, supported) || other.supported == supported)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.notice, notice) || other.notice == notice)&&(identical(other.revision, revision) || other.revision == revision)&&(identical(other.syncedAt, syncedAt) || other.syncedAt == syncedAt)&&(identical(other.deviceOnline, deviceOnline) || other.deviceOnline == deviceOnline)&&(identical(other.strategy, strategy) || other.strategy == strategy)&&const DeepCollectionEquality().equals(other.fields, _fields)&&const DeepCollectionEquality().equals(other.notRemote, _notRemote)&&const DeepCollectionEquality().equals(other.diagnostics, _diagnostics)&&(identical(other.weather, weather) || other.weather == weather));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BoilerConfig&&(identical(other.deviceId, deviceId) || other.deviceId == deviceId)&&(identical(other.homeId, homeId) || other.homeId == homeId)&&(identical(other.supported, supported) || other.supported == supported)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.notice, notice) || other.notice == notice)&&(identical(other.revision, revision) || other.revision == revision)&&(identical(other.syncedAt, syncedAt) || other.syncedAt == syncedAt)&&(identical(other.deviceOnline, deviceOnline) || other.deviceOnline == deviceOnline)&&(identical(other.strategy, strategy) || other.strategy == strategy)&&const DeepCollectionEquality().equals(other.fields, _fields)&&(identical(other.notRemote, notRemote) || other.notRemote == notRemote)&&const DeepCollectionEquality().equals(other.diagnostics, _diagnostics)&&(identical(other.weather, weather) || other.weather == weather));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,deviceId,homeId,supported,mode,notice,revision,syncedAt,deviceOnline,strategy,const DeepCollectionEquality().hash(_fields),const DeepCollectionEquality().hash(_notRemote),const DeepCollectionEquality().hash(_diagnostics),weather);
+    return Object.hash(runtimeType,deviceId,homeId,supported,mode,notice,revision,syncedAt,deviceOnline,strategy,const DeepCollectionEquality().hash(_fields),notRemote,const DeepCollectionEquality().hash(_diagnostics),weather);
 }
 
 @override
@@ -331,7 +324,7 @@ abstract mixin class _$BoilerConfigCopyWith<$Res> implements $BoilerConfigCopyWi
   factory _$BoilerConfigCopyWith(_BoilerConfig value, $Res Function(_BoilerConfig) _then) = __$BoilerConfigCopyWithImpl;
 @override @useResult
 $Res call({
- String deviceId, String? homeId, bool supported, String? mode, String? notice, int? revision, DateTime? syncedAt, bool deviceOnline, BoilerStrategy? strategy, List<BoilerConfigField> fields, List<Object?> notRemote, Map<String, Object?> diagnostics, BoilerWeather? weather
+ String deviceId, String? homeId, bool supported, String? mode, String? notice, int? revision, DateTime? syncedAt, bool deviceOnline, BoilerStrategy? strategy, List<BoilerConfigField> fields,@JsonKey(fromJson: BoilerNotRemote.parse, toJson: BoilerNotRemote.encode) BoilerNotRemote notRemote, Map<String, Object?> diagnostics, BoilerWeather? weather
 });
 
 
@@ -360,8 +353,8 @@ as int?,syncedAt: freezed == syncedAt ? _self.syncedAt : syncedAt // ignore: cas
 as DateTime?,deviceOnline: null == deviceOnline ? _self.deviceOnline : deviceOnline // ignore: cast_nullable_to_non_nullable
 as bool,strategy: freezed == strategy ? _self.strategy : strategy // ignore: cast_nullable_to_non_nullable
 as BoilerStrategy?,fields: null == fields ? _self._fields : fields // ignore: cast_nullable_to_non_nullable
-as List<BoilerConfigField>,notRemote: null == notRemote ? _self._notRemote : notRemote // ignore: cast_nullable_to_non_nullable
-as List<Object?>,diagnostics: null == diagnostics ? _self._diagnostics : diagnostics // ignore: cast_nullable_to_non_nullable
+as List<BoilerConfigField>,notRemote: null == notRemote ? _self.notRemote : notRemote // ignore: cast_nullable_to_non_nullable
+as BoilerNotRemote,diagnostics: null == diagnostics ? _self._diagnostics : diagnostics // ignore: cast_nullable_to_non_nullable
 as Map<String, Object?>,weather: freezed == weather ? _self.weather : weather // ignore: cast_nullable_to_non_nullable
 as BoilerWeather?,
   ));

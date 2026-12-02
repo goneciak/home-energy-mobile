@@ -362,6 +362,16 @@ void main() {
       expect(odd.warnings, isEmpty);
     });
 
+    test('an armed flag of a disabled entity still warns', () {
+      final disabled = snapshot(
+        overrides: {
+          'diag.armed': boilerEntity('diag.armed', 1, enabled: false),
+        },
+      );
+
+      expect(disabled.warnings, [BoilerWarning.armed]);
+    });
+
     test('an armed flag that went stale or unavailable still warns', () {
       final gone = snapshot(
         overrides: {
@@ -388,6 +398,39 @@ void main() {
     BoilerAlarms alarms(Object? mask) => snapshot(
       overrides: {'shadow.alarm_mask': entity('shadow.alarm_mask', mask)},
     ).alarms;
+
+    test(
+      'falls back to diag.alarm_mask when the shadow one is not current',
+      () {
+        BoilerAlarms read(DeviceEntity? shadow, DeviceEntity? diag) => snapshot(
+          overrides: {'shadow.alarm_mask': shadow, 'diag.alarm_mask': diag},
+        ).alarms;
+        final old = boilerEntity(
+          'shadow.alarm_mask',
+          2,
+          seenAgo: const Duration(minutes: 7),
+        );
+        final oldDiag = boilerEntity(
+          'diag.alarm_mask',
+          128,
+          seenAgo: const Duration(minutes: 7),
+        );
+
+        expect(read(null, entity('diag.alarm_mask', 128)).active, [
+          BoilerAlarm.combustionOutage,
+        ]);
+        expect(read(old, entity('diag.alarm_mask', 128)).mask, 128);
+        expect(
+          read(
+            entity('shadow.alarm_mask', 0),
+            entity('diag.alarm_mask', 128),
+          ).mask,
+          0,
+        );
+        expect(read(old, oldDiag), BoilerAlarms.unavailable);
+        expect(read(null, null), BoilerAlarms.unavailable);
+      },
+    );
 
     test('decodes every known bit', () {
       for (final alarm in BoilerAlarm.values) {

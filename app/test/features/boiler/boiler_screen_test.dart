@@ -7,11 +7,13 @@ import 'package:gi_home/src/core/lifecycle/app_foreground.dart';
 import 'package:gi_home/src/core/platform/platform_providers.dart';
 import 'package:gi_home/src/core/polling/polling_providers.dart';
 import 'package:gi_home/src/core/polling/reachability_tracker.dart';
+import 'package:gi_home/src/core/widgets/message_banner.dart';
 import 'package:gi_home/src/core/widgets/permission_state.dart';
 import 'package:gi_home/src/core/widgets/skeleton.dart';
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/boiler/application/boiler_providers.dart';
 import 'package:gi_home/src/features/boiler/presentation/boiler_screen.dart';
+import 'package:gi_home/src/features/boiler/presentation/widgets/boiler_schematic.dart';
 import 'package:gi_home/src/features/devices/application/device_repositories.dart';
 import 'package:gi_home/src/features/homes/domain/home_context.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,6 +43,7 @@ void main() {
     double textScale = 1,
     Size size = const Size(400, 6000),
     bool settle = true,
+    Locale locale = const Locale('pl'),
     List<Override> overrides = const [],
   }) async {
     tester.view
@@ -52,6 +55,7 @@ void main() {
     await tester.pumpWidget(
       testScreen(
         const BoilerScreen(deviceId: boilerDeviceId),
+        locale: locale,
         overrides: [
           deviceReadSourceProvider.overrideWithValue(devices),
           boilerReadSourceProvider.overrideWithValue(boiler),
@@ -417,7 +421,137 @@ void main() {
     });
   });
 
+  group('armed outputs', () {
+    void expectStrongWarning(WidgetTester tester) {
+      expect(
+        find.byKey(const ValueKey('boiler-warning-armed')),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<MessageBanner>(
+              find.byKey(const ValueKey('boiler-warning-armed')),
+            )
+            .tone,
+        MessageTone.error,
+      );
+      expect(find.text('Uzbrojone wyjścia'), findsOneWidget);
+      expect(find.text(_banner), findsNothing);
+      expect(find.text('Tryb obserwacji'), findsNothing);
+      expect(
+        find.byKey(const ValueKey('boiler-observation-banner')),
+        findsNothing,
+      );
+      expect(find.textContaining('hipotet'), findsNothing);
+      expect(find.textContaining('Hipotet'), findsNothing);
+      expect(
+        find.textContaining('Nie opisują rzeczywistych wyjść'),
+        findsNothing,
+      );
+      expect(
+        find.bySemanticsLabel(
+          RegExp('hipotet|nie opisują', caseSensitive: false),
+        ),
+        findsNothing,
+      );
+      expect(find.textContaining('nie pokazuje stanu wyjść'), findsOneWidget);
+      expect(find.byKey(const ValueKey('boiler-read-only')), findsOneWidget);
+      for (final type in <Type>[Switch, Checkbox, Slider, TextField]) {
+        expect(find.byType(type), findsNothing);
+      }
+    }
+
+    testWidgets(
+      'replace the observation claims while device.mode says SHADOW',
+      (tester) async {
+        overrideEntities({'diag.armed': boilerEntity('diag.armed', 1)});
+        await pump(tester);
+
+        expectStrongWarning(tester);
+        expect(inGroup('boiler-computed', 'tak'), findsWidgets);
+      },
+    );
+
+    testWidgets('the diagram still says its commands are computed', (
+      tester,
+    ) async {
+      overrideEntities({'diag.armed': boilerEntity('diag.armed', 1)});
+      await pump(tester);
+
+      Finder drawn(String text) => find.descendant(
+        of: find.byType(BoilerSchematic),
+        matching: find.text(text),
+      );
+      // Feeder, fan and pump: a bare "tak" would read as an output state.
+      expect(drawn('tak'), findsNothing);
+      expect(drawn('tak (obl.)'), findsWidgets);
+      expect(drawn('praca (obl.)'), findsOneWidget);
+    });
+
+    testWidgets('a stale armed flag counts too', (tester) async {
+      overrideEntities({
+        'diag.armed': boilerEntity(
+          'diag.armed',
+          1,
+          seenAgo: const Duration(hours: 2),
+        ),
+      });
+      await pump(tester);
+
+      expectStrongWarning(tester);
+    });
+
+    testWidgets('in English', (tester) async {
+      boiler.result = boilerConfig(diagnostics: {'armed': 1});
+      await pump(tester, locale: const Locale('en'));
+
+      expect(find.text('Outputs armed'), findsOneWidget);
+      expect(find.textContaining('reports armed outputs'), findsWidgets);
+      expect(find.textContaining('ypothetical'), findsNothing);
+      expect(find.textContaining('existing controller'), findsNothing);
+    });
+
+    testWidgets('not armed: unchanged', (tester) async {
+      overrideEntities({'diag.armed': boilerEntity('diag.armed', 0)});
+      await pump(tester);
+
+      expect(find.text(_banner), findsOneWidget);
+      expect(find.text('Tryb obserwacji'), findsOneWidget);
+      expect(find.textContaining('hipotet'), findsWidgets);
+      expect(find.byKey(const ValueKey('boiler-warning-armed')), findsNothing);
+    });
+  });
+
   group('alarms', () {
+    const outage =
+        'Podejrzenie wygaśnięcia ognia: zatrzymanie nadzorowane, '
+        'zatrzaśnięte, wymaga potwierdzenia na urządzeniu';
+
+    testWidgets('bit 7 is a latched, supervised stop', (tester) async {
+      overrideEntities({
+        'shadow.alarm_mask': boilerEntity('shadow.alarm_mask', 128),
+      });
+      await pump(tester);
+
+      expect(inGroup('boiler-alarms', outage), findsOneWidget);
+    });
+
+    testWidgets('diag.alarm_mask stands in for a mask that is not current', (
+      tester,
+    ) async {
+      overrideEntities({
+        'shadow.alarm_mask': boilerEntity(
+          'shadow.alarm_mask',
+          0,
+          seenAgo: const Duration(minutes: 7),
+        ),
+        'diag.alarm_mask': boilerEntity('diag.alarm_mask', 128),
+      });
+      await pump(tester);
+
+      expect(inGroup('boiler-alarms', outage), findsOneWidget);
+    });
+
     testWidgets('bits become texts, unknown bits are kept', (tester) async {
       overrideEntities({
         'shadow.alarm_mask': boilerEntity(

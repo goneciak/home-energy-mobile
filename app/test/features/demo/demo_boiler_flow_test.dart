@@ -88,6 +88,26 @@ void main() {
     fail('Timed out waiting for $finder (gone: $gone)');
   }
 
+  testWidgets('Home offers the demo boiler as a shortcut', (tester) async {
+    await pumpApp(tester);
+    await tester.ensureVisible(find.byKey(const ValueKey('demo-enter')));
+    await tester.tap(find.byKey(const ValueKey('demo-enter')));
+    final shortcut = find.byKey(
+      const ValueKey('home-boiler-9d3c6a52-1f0e-4c8b-a6d2-0b7e5f4a1c04'),
+    );
+    await waitFor(tester, shortcut);
+    await tester.ensureVisible(shortcut);
+    await tester.pump();
+    await tester.tap(shortcut);
+    await waitFor(
+      tester,
+      find.byKey(const ValueKey('boiler-observation-banner')),
+    );
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(minutes: 1));
+  });
+
   testWidgets('the demo boiler opens the read-only view', (tester) async {
     await pumpApp(tester);
     await tester.ensureVisible(find.byKey(const ValueKey('demo-enter')));

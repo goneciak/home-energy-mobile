@@ -51,15 +51,18 @@ Future<SharedPreferencesWithCache> inMemoryPreferences({
 }
 
 /// [child] inside a Polish, themed [MaterialApp] and a [ProviderScope].
-Widget testScreen(Widget child, {List<Override> overrides = const []}) =>
-    ProviderScope(
-      retry: (retryCount, error) => null,
-      overrides: overrides,
-      child: MaterialApp(
-        theme: AppTheme.dark(),
-        locale: const Locale('pl'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: child,
-      ),
-    );
+Widget testScreen(
+  Widget child, {
+  List<Override> overrides = const [],
+  Locale locale = const Locale('pl'),
+}) => ProviderScope(
+  retry: (retryCount, error) => null,
+  overrides: overrides,
+  child: MaterialApp(
+    theme: AppTheme.dark(),
+    locale: locale,
+    localizationsDelegates: appLocalizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: child,
+  ),
+);

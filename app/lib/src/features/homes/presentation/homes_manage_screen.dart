@@ -17,6 +17,7 @@ import 'package:gi_home/src/features/homes/domain/home_context.dart';
 import 'package:gi_home/src/features/homes/domain/member_rules.dart';
 import 'package:gi_home/src/features/homes/domain/permission_resolver.dart';
 import 'package:gi_home/src/features/homes/presentation/accept_invitation_dialog.dart';
+import 'package:gi_home/src/features/homes/presentation/home_devices_section.dart';
 import 'package:gi_home/src/features/homes/presentation/home_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,9 +69,19 @@ class HomesManageScreen extends ConsumerWidget {
               if (list.isNotEmpty) ...[
                 SectionHeader(l10n.homesManageYourHomes),
                 for (final home in list)
-                  _HomeTile(home: home, current: home.id == active?.id),
+                  _HomeTile(
+                    key: ValueKey(home.id),
+                    home: home,
+                    current: home.id == active?.id,
+                  ),
               ],
               if (active != null) _MembersSection(home: active),
+              if (active != null)
+                HomeDevicesSection(
+                  key: ValueKey('home-devices-${active.id}'),
+                  home: active,
+                  homes: list,
+                ),
               SectionHeader(l10n.inviteAcceptTitle),
               ListTile(
                 key: const ValueKey('accept-invitation'),
@@ -89,29 +100,66 @@ class HomesManageScreen extends ConsumerWidget {
   }
 }
 
-class _HomeTile extends StatelessWidget {
-  const new({required this.home, required this.current});
+class _HomeTile extends ConsumerStatefulWidget {
+  const new({required this.home, required this.current, super.key});
 
   final HomeSummary home;
   final bool current;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return MergeSemantics(
-      child: ListTile(
-        key: ValueKey('manage-home-${home.id}'),
-        minTileHeight: 56,
-        leading: Icon(current ? Icons.house : Icons.house_outlined),
-        title: Text(home.name),
-        subtitle: Text(
-          [
-            l10n.homesYourRole(homeRoleLabel(l10n, home.role)),
-            if (current) l10n.homesManageCurrent,
-          ].join(' · '),
-        ),
+  ConsumerState<_HomeTile> createState() => _HomeTileState();
+}
+
+class _HomeTileState extends ConsumerState<_HomeTile> {
+  bool _busy = false;
+
+  Future<void> _rename() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final management = ref.read(homeManagementProvider);
+    final home = widget.home;
+    final name = await showRenameHome(context, home.name);
+    if (name == null || !mounted) return;
+    setState(() => _busy = true);
+    final failure = await management.rename(home.id, name);
+    if (mounted) setState(() => _busy = false);
+    messenger.showSnackBar(
+      localizedSnackBar(
+        (l10n) => failure == null
+            ? l10n.homesRenamed
+            : homeChangeFailureMessage(l10n, failure),
       ),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final home = widget.home;
+    final mayRename = ref
+        .watch(accessContextProvider)
+        .allows(HomeOperation.renameHome, homeId: home.id);
+    final tile = ListTile(
+      key: ValueKey('manage-home-${home.id}'),
+      minTileHeight: 56,
+      leading: Icon(widget.current ? Icons.house : Icons.house_outlined),
+      title: Text(home.name),
+      subtitle: Text(
+        [
+          l10n.homesYourRole(homeRoleLabel(l10n, home.role)),
+          if (widget.current) l10n.homesManageCurrent,
+        ].join(' · '),
+      ),
+      trailing: mayRename
+          ? IconButton(
+              key: ValueKey('rename-home-${home.id}'),
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: l10n.homesRenameAction(home.name),
+              onPressed: _busy ? null : () => unawaited(_rename()),
+            )
+          : null,
+    );
+    // The button stays a target of its own.
+    return mayRename ? tile : MergeSemantics(child: tile);
   }
 }
 

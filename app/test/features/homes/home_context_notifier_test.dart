@@ -83,8 +83,23 @@ void main() {
     addTearDown(client.close);
   });
 
-  Future<void> settle() =>
-      Future<void>.delayed(const Duration(milliseconds: 20));
+  /// Lets every pending event run and, with [c], waits for the running read.
+  /// Never a fixed wall-clock wait: that fails on a loaded machine.
+  Future<void> settle([ProviderContainer? c]) async {
+    await pumpEventQueue();
+    if (c == null) return;
+    await c.read(homeContextProvider.notifier).idle;
+    await pumpEventQueue();
+  }
+
+  /// Waits for what a retry timer brings.
+  Future<void> until(bool Function() met) async {
+    final watch = Stopwatch()..start();
+    while (!met()) {
+      if (watch.elapsed > const Duration(seconds: 10)) fail('never happened');
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+  }
 
   int asked() => adapter.requestedRoutes
       .where((route) => route == 'GET /api/v1/homes')
@@ -113,7 +128,7 @@ void main() {
 
   Future<ProviderContainer> start() async {
     final c = container()..listen(homeContextProvider, (_, _) {});
-    await settle();
+    await settle(c);
     return c;
   }
 
@@ -125,7 +140,7 @@ void main() {
     test('loading first, then the only home is selected', () async {
       final c = container();
       expect(read(c), const HomeContext.loading());
-      await settle();
+      await settle(c);
       expect(read(c).activeHome?.id, 'a');
       expect(asked(), 1);
     });
@@ -173,7 +188,7 @@ void main() {
       status = 500;
       final again = container();
       expect(read(again), const HomeContext.unsupported());
-      await settle();
+      await settle(again);
       expect(read(again), const HomeContext.unsupported());
     });
 
@@ -187,13 +202,12 @@ void main() {
       final c = await start();
       expect(read(c), const HomeContext.unsupported());
       adapter.requests.clear();
-      await Future<void>.delayed(const Duration(milliseconds: 80));
+      await until(() => asked() > 0);
       expect(read(c), const HomeContext.unsupported());
-      expect(asked(), greaterThan(0));
 
       status = 200;
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-      expect(read(c), isA<HomesActive>());
+      await until(() => read(c) is HomesActive);
+      await settle(c);
       final done = asked();
       await Future<void>.delayed(const Duration(milliseconds: 80));
       expect(asked(), done);
@@ -231,6 +245,7 @@ void main() {
       adapter.requests.clear();
       hold = Completer<void>();
       final both = [notifier(c).refresh(), notifier(c).refresh()];
+      await until(() => asked() == 1);
       await settle();
       hold!.complete();
       await Future.wait(both);
@@ -243,7 +258,7 @@ void main() {
       foreground
         ..update(AppLifecycleState.paused)
         ..update(AppLifecycleState.resumed);
-      await settle();
+      await settle(c);
       expect(read(c).activeHome?.role, HomeRole.viewer);
     });
 
@@ -267,7 +282,7 @@ void main() {
       c
           .read(homeAccessDoubtsProvider.notifier)
           .report(const ApiFailure.forbidden(code: 'HTTP_403'));
-      await settle();
+      await settle(c);
       expect(read(c), isA<HomesUnavailable>());
     });
 
@@ -279,12 +294,12 @@ void main() {
           .report(const ApiFailure.notFound(code: 'DEVICE_NOT_FOUND'));
       for (var i = 0; i < 4; i++) {
         refuse();
-        await settle();
+        await settle(c);
       }
       expect(asked(), 1);
       now = now.add(HomeContextNotifier.doubtCooldown);
       refuse();
-      await settle();
+      await settle(c);
       expect(asked(), 2);
     });
 
@@ -294,7 +309,7 @@ void main() {
       c.read(homeAccessDoubtsProvider.notifier)
         ..report(const ApiFailure.notFound(code: 'ROOM_NOT_FOUND'))
         ..report(StateError('x'));
-      await settle();
+      await settle(c);
       expect(asked(), 0);
     });
 
@@ -303,7 +318,7 @@ void main() {
       adapter.requests.clear();
       hold = Completer<void>();
       final running = notifier(c).refresh();
-      await settle();
+      await until(() => asked() == 1);
       homes = [_home('a', 'VIEWER')];
       c
           .read(homeAccessDoubtsProvider.notifier)
@@ -323,7 +338,7 @@ void main() {
         client.createRoom('Garaż', homeId: 'a'),
         throwsA(isA<ForbiddenFailure>()),
       );
-      await settle();
+      await settle(c);
       expect(asked(), 1);
       expect(read(c).activeHome?.role, HomeRole.viewer);
     });
@@ -333,7 +348,7 @@ void main() {
       adapter.requests.clear();
       hold = Completer<void>();
       final running = notifier(c).refresh();
-      await settle();
+      await until(() => asked() == 1);
       status = 500;
       c
           .read(homeAccessDoubtsProvider.notifier)
@@ -367,9 +382,9 @@ void main() {
       adapter.requests.clear();
       status = 500;
       notifier(c).verifyAccess();
-      await settle();
+      await settle(c);
       notifier(c).verifyAccess();
-      await settle();
+      await settle(c);
       expect(asked(), 1);
       expect(read(c).activeHome?.id, 'a');
 
@@ -377,7 +392,7 @@ void main() {
       homes = [];
       now = now.add(HomeContextNotifier.doubtCooldown);
       notifier(c).verifyAccess();
-      await settle();
+      await settle(c);
       expect(read(c), const HomeContext.noHome());
     });
 
@@ -391,12 +406,11 @@ void main() {
         status = 500;
         final c = await start();
         expect(read(c), isA<HomesUnavailable>());
-        await Future<void>.delayed(const Duration(milliseconds: 80));
-        expect(asked(), greaterThan(1));
+        await until(() => asked() > 1);
 
         status = answer;
-        await Future<void>.delayed(const Duration(milliseconds: 80));
-        expect(read(c), expected);
+        await until(() => expected.matches(read(c), {}));
+        await settle(c);
         final done = asked();
         await Future<void>.delayed(const Duration(milliseconds: 80));
         expect(asked(), done);
@@ -406,9 +420,9 @@ void main() {
     test('nothing is repeated in the background', () async {
       backoff = const [Duration(milliseconds: 30)];
       status = 500;
-      await start();
+      final c = await start();
       foreground.update(AppLifecycleState.paused);
-      await settle();
+      await settle(c);
       final before = asked();
       await Future<void>.delayed(const Duration(milliseconds: 80));
       expect(asked(), before);
@@ -421,7 +435,7 @@ void main() {
       c
           .read(homeAccessDoubtsProvider.notifier)
           .report(const ApiFailure.forbidden(code: 'HTTP_403'));
-      await settle();
+      await settle(c);
       expect(asked(), 0);
     });
   });

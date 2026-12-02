@@ -121,7 +121,7 @@ final class HomeContextNotifierProvider
 }
 
 String _$homeContextNotifierHash() =>
-    r'8857fa606bde7f17b7f3152ad1b3b17f255cfa6b';
+    r'30ccaf9d1d39d179d534bb2d26e55c22e02179ee';
 
 /// The homes of the signed-in user on the connected GI Core.
 ///

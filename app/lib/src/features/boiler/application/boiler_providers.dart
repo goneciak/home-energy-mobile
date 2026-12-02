@@ -36,6 +36,10 @@ BoilerReadSource boilerReadSource(Ref ref) {
 class BoilerConfigNotifier extends _$BoilerConfigNotifier {
   ForegroundPoller? _poller;
 
+  /// Counts builds: a rebuild (another home) makes answers still on their
+  /// way to the previous build stale.
+  int _generation = 0;
+
   @override
   PolledData<BoilerConfig> build(String deviceId) {
     final source = ref.watch(boilerReadSourceProvider);
@@ -46,6 +50,7 @@ class BoilerConfigNotifier extends _$BoilerConfigNotifier {
       ),
     );
     _poller = null;
+    final generation = ++_generation;
     if (!scope.ready) {
       // Nothing is asked before the home is known.
       return PolledData(
@@ -54,30 +59,32 @@ class BoilerConfigNotifier extends _$BoilerConfigNotifier {
       );
     }
     final buildRef = ref;
+    bool live() => buildRef.mounted && generation == _generation;
     late final ForegroundPoller poller;
     poller = _poller = ref.pollWhileWatched(
       interval: FreshnessPolicy.boilerConfig.interval,
       onSharedFailure: (error) {
-        if (buildRef.mounted) state = state.failed(error);
+        if (live()) state = state.failed(error);
       },
       task: () async {
+        if (!live()) return;
         state = state.refreshing();
         try {
           final config = await source.config(deviceId);
-          if (buildRef.mounted) state = state.succeeded(Fetched(config, now()));
+          if (live()) state = state.succeeded(Fetched(config, now()));
         } on RouteAbsentFailure catch (error) {
-          if (buildRef.mounted) state = PolledData(error: error);
+          if (live()) state = PolledData(error: error);
           poller.halt();
         } on NotFoundFailure catch (error) {
-          if (buildRef.mounted) state = PolledData(error: error);
+          if (live()) state = PolledData(error: error);
           poller.halt();
           _doubt(buildRef, error);
         } on ForbiddenFailure catch (error) {
-          if (buildRef.mounted) state = state.failed(error);
+          if (live()) state = state.failed(error);
           poller.halt();
           _doubt(buildRef, error);
         } on Object catch (error) {
-          if (buildRef.mounted) state = state.failed(error);
+          if (live()) state = state.failed(error);
           rethrow;
         }
       },

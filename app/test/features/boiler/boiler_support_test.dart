@@ -55,12 +55,12 @@ void main() {
       );
 
       expect(
-        boilerReadingNote(pl, current, now),
+        boilerReadingNote(pl, current, now, armed: false),
         'obliczone, hipotetyczne · 12 s temu',
       );
-      expect(boilerReadingNote(pl, noOrigin, now), '12 s temu');
+      expect(boilerReadingNote(pl, noOrigin, now, armed: false), '12 s temu');
       expect(
-        boilerReadingNote(pl, BoilerReading.missing, now),
+        boilerReadingNote(pl, BoilerReading.missing, now, armed: false),
         'brak aktualnych danych',
       );
     });
@@ -73,12 +73,21 @@ void main() {
     });
 
     test('commands, valve, state, supervisor', () {
-      expect(boilerCommandLabel(pl, BoilerCommand.unknown), '--');
-      expect(boilerValveLabel(pl, 'open'), 'otwieranie (hipotet.)');
-      expect(boilerValveLabel(pl, 'close'), 'zamykanie (hipotet.)');
-      expect(boilerValveLabel(pl, 'hold'), 'bez zmiany (hipotet.)');
-      expect(boilerValveLabel(pl, 'x'), '--');
-      expect(boilerValveLabel(pl, null), '--');
+      expect(boilerCommandLabel(pl, BoilerCommand.unknown, armed: false), '--');
+      expect(
+        boilerValveLabel(pl, 'open', armed: false),
+        'otwieranie (hipotet.)',
+      );
+      expect(
+        boilerValveLabel(pl, 'close', armed: false),
+        'zamykanie (hipotet.)',
+      );
+      expect(
+        boilerValveLabel(pl, 'hold', armed: false),
+        'bez zmiany (hipotet.)',
+      );
+      expect(boilerValveLabel(pl, 'x', armed: false), '--');
+      expect(boilerValveLabel(pl, null, armed: false), '--');
       expect(boilerStateLabel(pl, null), '--');
       expect({
         for (final s in [

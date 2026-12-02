@@ -37,12 +37,13 @@ String boilerSpoken(AppLocalizations l10n, BoilerReading reading) =>
 String boilerReadingNote(
   AppLocalizations l10n,
   BoilerReading reading,
-  DateTime now,
-) {
+  DateTime now, {
+  required bool armed,
+}) {
   final seen = reading.lastSeenAt;
   return switch (reading.state) {
     BoilerReadingState.current => [
-      ?_origin(l10n, reading.origin),
+      ?_origin(l10n, reading.origin, armed: armed),
       boilerAge(l10n, seen!, now),
     ].join(' · '),
     BoilerReadingState.stale => [
@@ -55,18 +56,25 @@ String boilerReadingNote(
 
 /// The origin of a current [reading] when it is not a measurement, so a
 /// simulated or computed number is never read as measured.
-String? boilerOriginNote(AppLocalizations l10n, BoilerReading reading) =>
-    reading.isCurrent && reading.origin != BoilerOrigin.measured
-    ? _origin(l10n, reading.origin)
+String? boilerOriginNote(
+  AppLocalizations l10n,
+  BoilerReading reading, {
+  required bool armed,
+}) => reading.isCurrent && reading.origin != BoilerOrigin.measured
+    ? _origin(l10n, reading.origin, armed: armed)
     : null;
 
-String? _origin(AppLocalizations l10n, BoilerOrigin? origin) =>
-    switch (origin) {
-      BoilerOrigin.measured => l10n.boilerOriginMeasured,
-      BoilerOrigin.simulated => l10n.boilerOriginSimulated,
-      BoilerOrigin.computed => l10n.boilerOriginComputed,
-      null => null,
-    };
+String? _origin(
+  AppLocalizations l10n,
+  BoilerOrigin? origin, {
+  required bool armed,
+}) => switch (origin) {
+  BoilerOrigin.measured => l10n.boilerOriginMeasured,
+  BoilerOrigin.simulated => l10n.boilerOriginSimulated,
+  BoilerOrigin.computed =>
+    armed ? l10n.boilerOriginComputedArmed : l10n.boilerOriginComputed,
+  null => null,
+};
 
 /// The origin of a temperature as an icon, so the origin is not carried by
 /// colour alone.
@@ -76,22 +84,31 @@ IconData boilerOriginIcon(BoilerOrigin? origin) => switch (origin) {
   BoilerOrigin.computed => Icons.calculate_outlined,
 };
 
-/// A computed command as hypothetical text; "--" when it is not known.
-String boilerCommandLabel(AppLocalizations l10n, BoilerCommand command) =>
-    switch (command) {
-      BoilerCommand.requested => l10n.boilerCmdRequested,
-      BoilerCommand.notRequested => l10n.boilerCmdNotRequested,
-      BoilerCommand.unknown => l10n.boilerNoValue,
-    };
+/// A computed command, marked hypothetical unless the controller reports
+/// [armed] outputs; "--" when it is not known.
+String boilerCommandLabel(
+  AppLocalizations l10n,
+  BoilerCommand command, {
+  required bool armed,
+}) => switch (command) {
+  BoilerCommand.requested =>
+    armed ? l10n.boilerCmdRequestedArmed : l10n.boilerCmdRequested,
+  BoilerCommand.notRequested =>
+    armed ? l10n.boilerCmdNotRequestedArmed : l10n.boilerCmdNotRequested,
+  BoilerCommand.unknown => l10n.boilerNoValue,
+};
 
 /// `shadow.valve_cmd` (`open`, `close`, `hold`).
-String boilerValveLabel(AppLocalizations l10n, String? command) =>
-    switch (command) {
-      'open' => l10n.boilerValveOpen,
-      'close' => l10n.boilerValveClose,
-      'hold' => l10n.boilerValveHold,
-      _ => l10n.boilerNoValue,
-    };
+String boilerValveLabel(
+  AppLocalizations l10n,
+  String? command, {
+  required bool armed,
+}) => switch (command) {
+  'open' => armed ? l10n.boilerValveOpenArmed : l10n.boilerValveOpen,
+  'close' => armed ? l10n.boilerValveCloseArmed : l10n.boilerValveClose,
+  'hold' => armed ? l10n.boilerValveHoldArmed : l10n.boilerValveHold,
+  _ => l10n.boilerNoValue,
+};
 
 /// `shadow.state`; an unknown name is shown as it came.
 String boilerStateLabel(AppLocalizations l10n, String? state) =>
@@ -126,7 +143,7 @@ String boilerAlarmLabel(AppLocalizations l10n, BoilerAlarm alarm) =>
       BoilerAlarm.hardwareNotApproved => l10n.boilerAlarmHardwareNotApproved,
       BoilerAlarm.valveBlocked => l10n.boilerAlarmValveBlocked,
       BoilerAlarm.noFuel => l10n.boilerAlarmNoFuel,
-      BoilerAlarm.extinguished => l10n.boilerAlarmExtinguished,
+      BoilerAlarm.combustionOutage => l10n.boilerAlarmCombustionOutage,
       BoilerAlarm.hardOverheat => l10n.boilerAlarmHardOverheat,
     };
 
