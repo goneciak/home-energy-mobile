@@ -140,7 +140,7 @@ final class BoilerConfigNotifierProvider
 }
 
 String _$boilerConfigNotifierHash() =>
-    r'0a4509c725eaad73810dec8fc9c5b2a64f22a694';
+    r'95e45bf4722c62a8f673e3eb0a9ce217c9e253d5';
 
 /// `GET /devices/:id/boiler/config`, polled every
 /// [FreshnessPolicy.boilerConfig] while the GI Boiler screen is visible and

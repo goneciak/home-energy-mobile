@@ -173,23 +173,117 @@ final class HomeMembersFamily extends $Family
   String toString() => r'homeMembersProvider';
 }
 
-/// Changes of memberships and joining a home. Every call reports to the
-/// [CommandGuard] while it runs (the home is not switched under it), never
-/// retries, and answers with the failure instead of throwing.
+/// The devices of the home [homeId], which must be the active one: read once
+/// for the screen that moves them, and again after a move.
+
+@ProviderFor(homeDevices)
+final homeDevicesProvider = HomeDevicesFamily._();
+
+/// The devices of the home [homeId], which must be the active one: read once
+/// for the screen that moves them, and again after a move.
+
+final class HomeDevicesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<DeviceListItem>>,
+          List<DeviceListItem>,
+          FutureOr<List<DeviceListItem>>
+        >
+    with
+        $FutureModifier<List<DeviceListItem>>,
+        $FutureProvider<List<DeviceListItem>> {
+  /// The devices of the home [homeId], which must be the active one: read once
+  /// for the screen that moves them, and again after a move.
+  HomeDevicesProvider._({
+    required HomeDevicesFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'homeDevicesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$homeDevicesHash();
+
+  @override
+  String toString() {
+    return r'homeDevicesProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<DeviceListItem>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<DeviceListItem>> create(Ref ref) {
+    final argument = this.argument as String;
+    return homeDevices(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HomeDevicesProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$homeDevicesHash() => r'06395889e24287dab850a14a949e43a6424df1e2';
+
+/// The devices of the home [homeId], which must be the active one: read once
+/// for the screen that moves them, and again after a move.
+
+final class HomeDevicesFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<DeviceListItem>>, String> {
+  HomeDevicesFamily._()
+    : super(
+        retry: null,
+        name: r'homeDevicesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The devices of the home [homeId], which must be the active one: read once
+  /// for the screen that moves them, and again after a move.
+
+  HomeDevicesProvider call(String homeId) =>
+      HomeDevicesProvider._(argument: homeId, from: this);
+
+  @override
+  String toString() => r'homeDevicesProvider';
+}
+
+/// Changes of homes: memberships, joining, renaming and moving devices. Every
+/// call reports to the [CommandGuard] while it runs (the home is not switched
+/// under it), never retries, and answers with the failure instead of
+/// throwing.
 
 @ProviderFor(homeManagement)
 final homeManagementProvider = HomeManagementProvider._();
 
-/// Changes of memberships and joining a home. Every call reports to the
-/// [CommandGuard] while it runs (the home is not switched under it), never
-/// retries, and answers with the failure instead of throwing.
+/// Changes of homes: memberships, joining, renaming and moving devices. Every
+/// call reports to the [CommandGuard] while it runs (the home is not switched
+/// under it), never retries, and answers with the failure instead of
+/// throwing.
 
 final class HomeManagementProvider
     extends $FunctionalProvider<HomeManagement, HomeManagement, HomeManagement>
     with $Provider<HomeManagement> {
-  /// Changes of memberships and joining a home. Every call reports to the
-  /// [CommandGuard] while it runs (the home is not switched under it), never
-  /// retries, and answers with the failure instead of throwing.
+  /// Changes of homes: memberships, joining, renaming and moving devices. Every
+  /// call reports to the [CommandGuard] while it runs (the home is not switched
+  /// under it), never retries, and answers with the failure instead of
+  /// throwing.
   HomeManagementProvider._()
     : super(
         from: null,

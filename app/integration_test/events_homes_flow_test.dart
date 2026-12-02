@@ -1,9 +1,13 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gi_home/src/app/bootstrap.dart';
+import 'package:gi_home/src/app/gi_home_app.dart';
 import 'package:gi_home/src/core/config/config_providers.dart';
 import 'package:gi_home/src/core/l10n/l10n.dart';
 import 'package:gi_home/src/features/devices/presentation/device_tile.dart';
+import 'package:gi_home/src/features/homes/application/home_context_notifier.dart';
+import 'package:gi_home/src/features/homes/domain/home_context.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,7 +16,8 @@ import 'support/home_selection.dart';
 
 /// Events and home management against a multi-home GI Core (the contract
 /// stack started with `-MultiHome`): login → the seeded home → a device's
-/// event history → Settings → Homes with the homes listed.
+/// event history → Settings → Homes: the homes listed, the seeded one renamed
+/// and renamed back, and a device move opened and cancelled.
 ///
 /// From `app/`, as `app_flow_test.dart`:
 /// `flutter test integration_test/events_homes_flow_test.dart -d <device>`
@@ -71,7 +76,7 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('login → events → home management', (tester) async {
+  testWidgets('login → events → home management with a rename', (tester) async {
     expect(
       email.isNotEmpty && password.isNotEmpty,
       isTrue,
@@ -131,5 +136,52 @@ void main() {
     );
     await tapWhenVisible(tester, find.byKey(const ValueKey('settings-homes')));
     await waitFor(tester, keyed((key) => key.startsWith('manage-home-')));
+
+    // Rename the seeded home, then give it its name back.
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(GiHomeApp)),
+      listen: false,
+    );
+    final home = (container.read(homeContextProvider) as HomesActive).home;
+    final tile = find.byKey(ValueKey('manage-home-${home.id}'));
+    Future<void> rename(String name) async {
+      await tapWhenVisible(
+        tester,
+        find.byKey(ValueKey('rename-home-${home.id}')),
+      );
+      final field = find.byKey(const ValueKey('rename-name'));
+      await waitFor(tester, field);
+      await tester.enterText(field, name);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tapWhenVisible(
+        tester,
+        find.byKey(const ValueKey('rename-confirm')),
+      );
+      await waitFor(tester, field, gone: true);
+      await waitFor(
+        tester,
+        find.descendant(of: tile, matching: find.text(name)),
+      );
+    }
+
+    await rename('Dom po zmianie');
+    await rename(home.name);
+
+    // Moving a device is offered up to the confirmation, then cancelled.
+    final movable = keyed((key) => key.startsWith('move-device-'));
+    await tester.scrollUntilVisible(
+      movable.first,
+      300,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
+    await tapWhenVisible(tester, movable);
+    await tapWhenVisible(
+      tester,
+      keyed((key) => key.startsWith('move-target-')),
+    );
+    final cancel = find.byKey(const ValueKey('confirm-cancel'));
+    await tapWhenVisible(tester, cancel);
+    await waitFor(tester, cancel, gone: true);
+    await waitFor(tester, movable);
   });
 }

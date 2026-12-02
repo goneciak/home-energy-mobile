@@ -29,7 +29,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Nothing on this screen writes: there is no switch, field or button that
 /// sends anything, whatever the roles of the user. The banner that says the
-/// existing controller runs the boiler cannot be dismissed.
+/// existing controller runs the boiler cannot be dismissed; while the
+/// controller reports armed outputs a warning takes its place.
 class BoilerScreen extends ConsumerWidget {
   const new({required this.deviceId, super.key});
 
@@ -212,30 +213,44 @@ class _BoilerView extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(snapshot.deviceName, style: textTheme.titleLarge),
-              StatusChip(
-                label: l10n.boilerObservationPill,
-                icon: Icons.visibility_outlined,
-                tone: StatusTone.info,
-              ),
+              if (snapshot.isArmed)
+                StatusChip(
+                  label: l10n.boilerArmedPill,
+                  icon: Icons.warning_amber_rounded,
+                  tone: StatusTone.danger,
+                )
+              else
+                StatusChip(
+                  label: l10n.boilerObservationPill,
+                  icon: Icons.visibility_outlined,
+                  tone: StatusTone.info,
+                ),
             ],
           ),
         ),
-        // Permanent: it cannot be dismissed and nothing hides it.
+        // Permanent: it cannot be dismissed and nothing hides it. Armed
+        // outputs replace the claim of observation with a warning.
         padded(
-          MessageBanner(
-            key: const ValueKey('boiler-observation-banner'),
-            tone: MessageTone.info,
-            message: l10n.boilerObservationBanner,
-          ),
+          snapshot.isArmed
+              ? MessageBanner(
+                  key: const ValueKey('boiler-warning-armed'),
+                  message: boilerWarningLabel(l10n, BoilerWarning.armed),
+                )
+              : MessageBanner(
+                  key: const ValueKey('boiler-observation-banner'),
+                  tone: MessageTone.info,
+                  message: l10n.boilerObservationBanner,
+                ),
         ),
         for (final warning in snapshot.warnings)
-          padded(
-            MessageBanner(
-              key: ValueKey('boiler-warning-${warning.name}'),
-              tone: MessageTone.warning,
-              message: boilerWarningLabel(l10n, warning),
+          if (warning != BoilerWarning.armed)
+            padded(
+              MessageBanner(
+                key: ValueKey('boiler-warning-${warning.name}'),
+                tone: MessageTone.warning,
+                message: boilerWarningLabel(l10n, warning),
+              ),
             ),
-          ),
         for (final banner in banners) padded(banner),
         if (snapshot.hasNoCurrentTemperature)
           padded(
@@ -261,7 +276,9 @@ class _BoilerView extends StatelessWidget {
         padded(_Diagnostics(snapshot: snapshot, now: now), bottom: 12),
         padded(
           Text(
-            l10n.boilerFooterNote,
+            snapshot.isArmed
+                ? l10n.boilerFooterNoteArmed
+                : l10n.boilerFooterNote,
             key: const ValueKey('boiler-footer-note'),
             style: textTheme.bodySmall?.copyWith(color: tokens.textMuted),
           ),
@@ -304,7 +321,7 @@ class _Tiles extends StatelessWidget {
         title: l10n.boilerTileHome,
         value: boilerTemperature(l10n, snapshot.room),
         note: [
-          ?boilerOriginNote(l10n, snapshot.room),
+          ?boilerOriginNote(l10n, snapshot.room, armed: snapshot.isArmed),
           if (setpoint != null)
             l10n.boilerSetpointValue(boilerTemperatureOf(l10n, setpoint)),
         ].join(' · ').nullIfEmpty,
@@ -314,7 +331,7 @@ class _Tiles extends StatelessWidget {
         key: const ValueKey('boiler-tile-outdoor'),
         title: l10n.boilerTileOutdoor,
         value: boilerTemperature(l10n, snapshot.outdoor),
-        note: boilerOriginNote(l10n, snapshot.outdoor),
+        note: boilerOriginNote(l10n, snapshot.outdoor, armed: snapshot.isArmed),
         spoken: boilerSpoken(l10n, snapshot.outdoor),
       ),
       _Tile(
@@ -322,7 +339,9 @@ class _Tiles extends StatelessWidget {
         title: l10n.boilerTileForecast,
         value: boilerTemperature(l10n, snapshot.forecastOutdoor),
         note: snapshot.forecastOutdoor.isCurrent
-            ? l10n.boilerOriginComputed
+            ? (snapshot.isArmed
+                  ? l10n.boilerOriginComputedArmed
+                  : l10n.boilerOriginComputed)
             : null,
         spoken: boilerSpoken(l10n, snapshot.forecastOutdoor),
       ),
@@ -505,7 +524,7 @@ class _Measurements extends StatelessWidget {
     _ValueRow temperature(String label, BoilerReading reading) => _ValueRow(
       label: label,
       value: boilerTemperature(l10n, reading),
-      note: boilerReadingNote(l10n, reading, now),
+      note: boilerReadingNote(l10n, reading, now, armed: snapshot.isArmed),
       icon: boilerOriginIcon(reading.origin),
       spoken: boilerSpoken(l10n, reading),
     );
@@ -532,7 +551,7 @@ class _Measurements extends StatelessWidget {
           value: fuel.value == null
               ? l10n.boilerNoValue
               : l10n.boilerEstimateKg(fuel.value!.round().toString()),
-          note: boilerReadingNote(l10n, fuel, now),
+          note: boilerReadingNote(l10n, fuel, now, armed: snapshot.isArmed),
           spoken: fuel.isCurrent
               ? l10n.boilerEstimateKg(fuel.value!.round().toString())
               : l10n.boilerNoCurrentData,
@@ -542,7 +561,8 @@ class _Measurements extends StatelessWidget {
   }
 }
 
-/// What the SHADOW controller computes; every line is hypothetical.
+/// What the controller computes; hypothetical unless it reports armed
+/// outputs.
 class _Computed extends StatelessWidget {
   const new({required this.snapshot, required this.now});
 
@@ -555,7 +575,9 @@ class _Computed extends StatelessWidget {
     final power = snapshot.powerDemand;
     return _Group(
       key: const ValueKey('boiler-computed'),
-      title: l10n.boilerComputedSection,
+      title: snapshot.isArmed
+          ? l10n.boilerComputedSectionArmed
+          : l10n.boilerComputedSection,
       children: [
         _ValueRow(
           label: l10n.boilerLabelState,
@@ -565,7 +587,12 @@ class _Computed extends StatelessWidget {
         _ValueRow(
           label: l10n.boilerLabelEffectiveSetpoint,
           value: boilerTemperature(l10n, snapshot.effectiveSetpoint),
-          note: boilerReadingNote(l10n, snapshot.effectiveSetpoint, now),
+          note: boilerReadingNote(
+            l10n,
+            snapshot.effectiveSetpoint,
+            now,
+            armed: snapshot.isArmed,
+          ),
           icon: Icons.calculate_outlined,
           spoken: boilerSpoken(l10n, snapshot.effectiveSetpoint),
         ),
@@ -574,7 +601,7 @@ class _Computed extends StatelessWidget {
           value: power.value == null
               ? l10n.boilerNoValue
               : l10n.boilerPercentValue(power.value!.round().toString()),
-          note: boilerReadingNote(l10n, power, now),
+          note: boilerReadingNote(l10n, power, now, armed: snapshot.isArmed),
           icon: Icons.calculate_outlined,
           spoken: power.isCurrent
               ? l10n.boilerPercentValue(power.value!.round().toString())
@@ -582,35 +609,61 @@ class _Computed extends StatelessWidget {
         ),
         _ValueRow(
           label: l10n.boilerLabelFeederCmd,
-          value: boilerCommandLabel(l10n, snapshot.feeder),
+          value: boilerCommandLabel(
+            l10n,
+            snapshot.feeder,
+            armed: snapshot.isArmed,
+          ),
           icon: Icons.calculate_outlined,
         ),
         _ValueRow(
           label: l10n.boilerLabelFanCmd,
-          value: boilerCommandLabel(l10n, snapshot.fan),
+          value: boilerCommandLabel(
+            l10n,
+            snapshot.fan,
+            armed: snapshot.isArmed,
+          ),
           icon: Icons.calculate_outlined,
         ),
         _ValueRow(
           label: l10n.boilerLabelPumpCoCmd,
-          value: boilerCommandLabel(l10n, snapshot.pumpCo),
+          value: boilerCommandLabel(
+            l10n,
+            snapshot.pumpCo,
+            armed: snapshot.isArmed,
+          ),
           icon: Icons.calculate_outlined,
         ),
         _ValueRow(
           label: l10n.boilerLabelPumpDhwCmd,
-          value: boilerCommandLabel(l10n, snapshot.pumpDhw),
+          value: boilerCommandLabel(
+            l10n,
+            snapshot.pumpDhw,
+            armed: snapshot.isArmed,
+          ),
           icon: Icons.calculate_outlined,
         ),
         _ValueRow(
           label: l10n.boilerLabelValveCmd,
-          value: boilerValveLabel(l10n, snapshot.valveCommand),
+          value: boilerValveLabel(
+            l10n,
+            snapshot.valveCommand,
+            armed: snapshot.isArmed,
+          ),
           icon: Icons.calculate_outlined,
         ),
         _ValueRow(
-          label:
-              '${l10n.boilerLabelWeatherTarget} '
-              '(${l10n.boilerSchemaHypothetical})',
+          label: snapshot.isArmed
+              ? l10n.boilerLabelWeatherTarget
+              : '${l10n.boilerLabelWeatherTarget} '
+                    '(${l10n.boilerSchemaHypothetical})',
           value: boilerTemperature(l10n, snapshot.weatherSupplyTarget),
-          note: boilerReadingNote(l10n, snapshot.weatherSupplyTarget, now),
+          note: boilerReadingNote(
+            l10n,
+            snapshot.weatherSupplyTarget,
+            now,
+            armed: snapshot.isArmed,
+          ),
           icon: Icons.calculate_outlined,
           spoken: boilerSpoken(l10n, snapshot.weatherSupplyTarget),
         ),

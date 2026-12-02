@@ -38,7 +38,7 @@ _BoilerConfig _$BoilerConfigFromJson(
     ),
     notRemote: $checkedConvert(
       'notRemote',
-      (v) => v as List<dynamic>? ?? const <Object?>[],
+      (v) => v == null ? const BoilerNotRemote() : BoilerNotRemote.parse(v),
     ),
     diagnostics: $checkedConvert(
       'diagnostics',
@@ -65,7 +65,7 @@ Map<String, dynamic> _$BoilerConfigToJson(_BoilerConfig instance) =>
       'deviceOnline': instance.deviceOnline,
       'strategy': instance.strategy?.toJson(),
       'fields': instance.fields.map((e) => e.toJson()).toList(),
-      'notRemote': instance.notRemote,
+      'notRemote': BoilerNotRemote.encode(instance.notRemote),
       'diagnostics': instance.diagnostics,
       'weather': instance.weather?.toJson(),
     };

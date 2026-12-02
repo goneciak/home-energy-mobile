@@ -109,7 +109,36 @@ abstract final class ShadowBoiler {
       'revision': 12,
       'syncedAt': at,
       'deviceOnline': true,
-      'strategy': {'active': null, 'requested': null, 'available': <Object?>[]},
+      'strategy': {
+        'active': null,
+        'requested': null,
+        'available': <Object?>[
+          {
+            'id': 'WEATHER_CURVE',
+            'weatherMode': 0,
+            'label': 'Krzywa grzewcza (pogodowa)',
+            'description':
+                'Temperatura zasilania wyliczana z temperatury zewnętrznej, '
+                'z ograniczoną korektą pokojową i ograniczonym '
+                'wyprzedzaniem wg prognozy.',
+            'requires': <Object?>[
+              'curveSlope',
+              'curveExponent',
+              'minSupply',
+              'maxSupply',
+            ],
+          },
+          {
+            'id': 'FIXED_SUPPLY',
+            'weatherMode': 1,
+            'label': 'Stała temperatura zasilania',
+            'description':
+                'Regulator utrzymuje stałą temperaturę zasilania '
+                'niezależnie od pogody.',
+            'requires': <Object?>['supplyManual'],
+          },
+        ],
+      },
       'fields': [
         {
           'key': 'roomSetpoint',
@@ -129,7 +158,35 @@ abstract final class ShadowBoiler {
           'writable': false,
         },
       ],
-      'notRemote': <Object?>[],
+      'notRemote': {
+        'SERVICE': <Object?>[
+          'coPumpOn',
+          'coPumpHysteresis',
+          'dhwHysteresis',
+          'dhwMaxPriority',
+          'coBreakAfterPriority',
+          'dhwCoolingGuard',
+          'pumpsWhenBoilerOff',
+          'noDhwSensor',
+        ],
+        'LOCAL_ONLY': <Object?>[
+          'regulation',
+          'pid*',
+          'combustionProfile',
+          'feed*',
+          'fan*',
+          'sustain*',
+          'minPower',
+          'maxPower',
+          'minSetpoint',
+          'maxSetpoint',
+          'minReturn',
+          'returnHysteresis',
+          'valve*',
+          'outputs',
+          'mode(ACTIVE)',
+        ],
+      },
       'diagnostics': {'supervisor_level': 'ok', 'armed': false},
       'weather': {
         'forecastState': 'ok',

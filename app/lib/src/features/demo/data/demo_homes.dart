@@ -4,7 +4,8 @@ typedef DemoHomeReply = ({int status, Object? body, String? code});
 
 /// The memberships of the demo homes, kept in memory.
 ///
-/// The demo user ([selfId]) owns [firstHomeId], only looks at
+/// The demo user ([selfId]) owns [firstHomeId] and the empty
+/// [workshopHomeId], only looks at
 /// [secondHomeId] and has not joined [invitedHomeId] until the demo
 /// invitation ([invitationToken]) is accepted. The answers follow GI Core:
 /// only an owner reads the members, every change is the owner's, anyone may
@@ -15,6 +16,7 @@ final class DemoHomes {
     required this.firstHomeId,
     required this.secondHomeId,
     required this.invitedHomeId,
+    required this.workshopHomeId,
   }) {
     _members = {
       firstHomeId: [
@@ -38,6 +40,9 @@ final class DemoHomes {
         ),
         _member(selfId, 'VIEWER', 'demo@gi-home.invalid', 'Demo', 'GI Home'),
       ],
+      workshopHomeId: [
+        _member(selfId, 'OWNER', 'demo@gi-home.invalid', 'Demo', 'GI Home'),
+      ],
       invitedHomeId: [
         _member(
           'demo-parent',
@@ -57,6 +62,14 @@ final class DemoHomes {
   final String firstHomeId;
   final String secondHomeId;
   final String invitedHomeId;
+  final String workshopHomeId;
+
+  late final Map<String, String> _names = {
+    firstHomeId: 'Mój dom',
+    secondHomeId: 'Domek letniskowy',
+    invitedHomeId: 'Dom rodziców',
+    workshopHomeId: 'Warsztat',
+  };
 
   late final Map<String, List<Map<String, Object?>>> _members;
   bool _invitationUsed = false;
@@ -75,12 +88,6 @@ final class DemoHomes {
     'lastName': lastName,
   };
 
-  String _nameOf(String homeId) => homeId == firstHomeId
-      ? 'Mój dom'
-      : homeId == secondHomeId
-      ? 'Domek letniskowy'
-      : 'Dom rodziców';
-
   Map<String, Object?>? _self(String homeId) {
     for (final member in _members[homeId] ?? const <Map<String, Object?>>[]) {
       if (member['userId'] == selfId) return member;
@@ -91,9 +98,9 @@ final class DemoHomes {
   /// `GET /homes`: the homes the user belongs to, sorted by name.
   List<Map<String, Object?>> homes() {
     final rows = [
-      for (final id in [firstHomeId, secondHomeId, invitedHomeId])
+      for (final id in _names.keys)
         if (_self(id) case final self?)
-          {'id': id, 'name': _nameOf(id), 'role': self['role']},
+          {'id': id, 'name': _names[id], 'role': self['role']},
     ]..sort((a, b) => '${a['name']}'.compareTo('${b['name']}'));
     return rows;
   }
@@ -111,6 +118,29 @@ final class DemoHomes {
     }
     if (self['role'] != 'OWNER') return _error(403, 'HOME_FORBIDDEN');
     return (status: 200, body: _members[homeId], code: null);
+  }
+
+  /// `PATCH /homes/:homeId`: owners only.
+  DemoHomeReply rename(String homeId, Object? body) {
+    final name = body is Map<String, Object?> ? body['name'] : null;
+    if (name is! String || name.isEmpty || name.runes.length > 80) {
+      return _error(400, 'VALIDATION_FAILED');
+    }
+    final denied = _ownerOnly(homeId);
+    if (denied != null) return denied;
+    _names[homeId] = name.trim();
+    return (
+      status: 200,
+      body: {'id': homeId, 'name': _names[homeId]},
+      code: null,
+    );
+  }
+
+  /// Whether the device of [fromHomeId] may be moved to [targetHomeId]: the
+  /// user must own both (`PUT /homes/devices/:deviceId/home`).
+  DemoHomeReply move(String fromHomeId, String targetHomeId) {
+    if (_self(fromHomeId) == null) return _error(404, 'DEVICE_NOT_FOUND');
+    return _ownerOnly(fromHomeId) ?? _ownerOnly(targetHomeId) ?? _noContent;
   }
 
   /// `PUT /homes/:homeId/members/:userId/role`.

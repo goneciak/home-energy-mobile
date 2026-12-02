@@ -905,6 +905,39 @@ final class GiCoreClient {
     noContent: true,
   );
 
+  /// `PATCH /homes/:homeId`: renames the home (its owners only). Surrounding
+  /// spaces are dropped; a name that is not [isValidHomeName] is an
+  /// [ArgumentError] before anything is sent. The answer is not read: ask
+  /// [homes] again. Never retried.
+  Future<void> renameHome(String homeId, String name) {
+    if (!isValidHomeName(name)) {
+      throw ArgumentError.value(name, 'name', 'must be 1-80 characters');
+    }
+    return _call<void>(
+      GiEndpoints.homeRename,
+      (_) {},
+      (_) => null,
+      pathParams: {'homeId': homeId},
+      data: {'name': name.trim()},
+      noContent: true,
+    );
+  }
+
+  /// `PUT /homes/devices/:deviceId/home`: 204. Moves the device to
+  /// [targetHomeId] and takes it out of its room. The user must own both
+  /// homes. Never retried.
+  Future<void> moveDeviceToHome(String deviceId, String targetHomeId) {
+    final homeId = _checkedHomeId(targetHomeId);
+    return _call<void>(
+      GiEndpoints.deviceHomeAssign,
+      (_) {},
+      (_) => null,
+      pathParams: {'deviceId': deviceId},
+      data: {'homeId': homeId},
+      noContent: true,
+    );
+  }
+
   /// `GET /devices/:id/boiler/config` (any role; read access to the device's
   /// home). Older GI Core versions fail with [RouteAbsentFailure].
   Future<BoilerConfig> boilerConfig(

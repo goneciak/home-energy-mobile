@@ -49,6 +49,8 @@ Wpisy katalogu `GiEndpoints.all` (`packages/gi_core_api/lib/src/catalog/endpoint
 | `HomesController_accept` | POST | `/homes/invitations/accept` | Bearer, każda rola | — | M4 | `homes` | `write` | `accepted_handwritten`, `invite_invalid_handwritten` | zwolniony (niżej) |
 | `HomesController_role` | PUT | `/homes/{homeId}/members/{userId}/role` | Bearer, każda rola | — | M4 | `homes` | `write` | `last_owner_handwritten` | zwolniony (niżej) |
 | `HomesController_remove` | DELETE | `/homes/{homeId}/members/{userId}` | Bearer, każda rola | — | M4 | `homes` | `write` | `last_owner_handwritten` | zwolniony (niżej) |
+| `HomesController_rename` | PATCH | `/homes/{homeId}` | Bearer, każda rola | — | M4 | `homes` | `write` | `home_forbidden_handwritten` | `homes_contract_test.dart` |
+| `HomesController_moveDevice` | PUT | `/homes/devices/{deviceId}/home` | Bearer, każda rola | body | M4 | `homes` | `write` | `home_forbidden_handwritten` | `homes_contract_test.dart` |
 | `HistoryController_getEntityHistory` | GET | `/devices/{id}/entities/{entityId}/history` | Bearer, każda rola | — | M3 | `history` | `read`, 2 ponowienia | `error_entity_not_found`, `error_entity_not_found_handwritten`, `error_range_invalid`, `error_range_invalid_handwritten`, `error_validation`, `mixed_kinds_handwritten`, `relay`, `switch_handwritten`, `temperature_empty` | `environment_history_contract_test.dart` |
 | `AuthController_listSessions` | GET | `/auth/sessions` | Bearer, każda rola | — | M3 | `sessions` | `read`, 2 ponowienia | `owner` | `account_contract_test.dart` |
 | `AuthController_revokeSession` | DELETE | `/auth/sessions/{sessionId}` | Bearer, każda rola | — | M3 | `sessions` | `write` | `error_forbidden_handwritten`, `error_not_found`, `error_not_found_handwritten` | `account_contract_test.dart` |
@@ -68,6 +70,8 @@ Starsze wersje odpowiadają `HTTP_404`; aplikacja traktuje to jako brak funkcji.
 - `HomesController_accept`: od `0690b4f`
 - `HomesController_role`: od `0690b4f`
 - `HomesController_remove`: od `0690b4f`
+- `HomesController_rename`: od `0690b4f`
+- `HomesController_moveDevice`: od `0690b4f`
 
 ## Zwolnienia z testu na żywo
 

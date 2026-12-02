@@ -15,9 +15,10 @@ const boilerReturnColor = Color(0xFF5AA9E6);
 /// the return pipe, with the temperatures and the computed commands as
 /// labels.
 ///
-/// Everything the controller computes is drawn dashed and labelled
-/// "hipotet.": a flame or an actuator outline says what the SHADOW
-/// controller WOULD do, never that an output is on. The diagram scales with
+/// Everything the controller computes is drawn dashed: a flame or an
+/// actuator outline says what the controller computes, never that an output
+/// is on. It is also labelled "hipotet." unless the controller reports armed
+/// outputs. The diagram scales with
 /// the available width; its labels follow the system text size up to 1.2
 /// times so they stay inside their places (the lists below the diagram show
 /// every value at the full text size). A screen reader gets one sentence.
@@ -36,7 +37,10 @@ class BoilerSchematic extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tokens = GiTokens.of(context);
-    final spoken = l10n.boilerSchemaSemantics(
+    final describe = snapshot.isArmed
+        ? l10n.boilerSchemaSemanticsArmed
+        : l10n.boilerSchemaSemantics;
+    final spoken = describe(
       boilerSpoken(l10n, snapshot.boiler),
       boilerSpoken(l10n, snapshot.returnPipe),
       boilerSpoken(l10n, snapshot.valve),
@@ -140,11 +144,15 @@ class BoilerSchematic extends StatelessWidget {
     );
 
     final hypothetical = l10n.boilerSchemaHypothetical;
-    String command(BoilerCommand value) => switch (value) {
-      BoilerCommand.requested => l10n.boilerCmdRequested,
-      BoilerCommand.notRequested => l10n.boilerCmdNotRequested,
-      BoilerCommand.unknown => l10n.boilerNoValue,
-    };
+    // With armed outputs a bare command would read as the state of an output.
+    String computed(String text) => '$text (${l10n.boilerSchemaComputedArmed})';
+    String command(BoilerCommand value) {
+      final text = boilerCommandLabel(l10n, value, armed: snapshot.isArmed);
+      return snapshot.isArmed && value != BoilerCommand.unknown
+          ? computed(text)
+          : text;
+    }
+
     return [
       at(
         0.29,
@@ -178,6 +186,8 @@ class BoilerSchematic extends StatelessWidget {
           boilerTemperature(l10n, snapshot.boiler),
           note: snapshot.state == null
               ? null
+              : snapshot.isArmed
+              ? computed(boilerStateLabel(l10n, snapshot.state))
               : '${boilerStateLabel(l10n, snapshot.state)} ($hypothetical)',
           origin: snapshot.boiler.origin,
         ),

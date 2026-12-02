@@ -83,6 +83,20 @@ class FakeHomeManagement implements HomeManagementSource {
   }
 
   @override
+  Future<void> rename(String homeId, String name) async {
+    calls.add('rename:$homeId:$name');
+    if (gate case final gate?) await gate;
+    if (writeFailure case final failure?) throw failure;
+  }
+
+  @override
+  Future<void> moveDevice(String deviceId, String targetHomeId) async {
+    calls.add('move:$deviceId:$targetHomeId');
+    if (gate case final gate?) await gate;
+    if (writeFailure case final failure?) throw failure;
+  }
+
+  @override
   Future<void> removeMember(String homeId, String userId) async {
     calls.add('remove:$homeId:$userId');
     if (gate case final gate?) await gate;

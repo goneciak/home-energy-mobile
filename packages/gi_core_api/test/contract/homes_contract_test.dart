@@ -5,9 +5,10 @@
 /// need a second home run against a multi-home seed
 /// (`tools/dev-up.ps1 -Contract -Seed -MultiHome`) and are skipped elsewhere.
 ///
-/// Safety: no test sends a command to a real entity. The one write that must
+/// Safety: no test sends a command to a real entity. The writes that must
 /// succeed (a role change used to prove that the instance role still gates a
-/// home owner) is reverted. Up to five logins.
+/// home owner, a rename of the first home, a move of a device of the second
+/// home) are reverted. Up to five logins.
 @Tags(['contract'])
 library;
 
@@ -27,6 +28,8 @@ const liveCoverage = <Endpoint>[
   GiEndpoints.roomsList,
   GiEndpoints.automationsList,
   GiEndpoints.weatherCurrent,
+  GiEndpoints.homeRename,
+  GiEndpoints.deviceHomeAssign,
 ];
 
 /// A valid UUID that no home has.
@@ -193,6 +196,89 @@ Future<void> main() async {
           ),
         ]);
       });
+
+      homesTest('the owner renames a home; surrounding spaces are '
+          'dropped', () async {
+        final home = defaultHome();
+        addTearDown(() => owner.renameHome(home.id, home.name));
+
+        await owner.renameHome(home.id, '  Contract rename ');
+
+        expect(
+          (await owner.homes()).singleWhere((h) => h.id == home.id).name,
+          'Contract rename',
+        );
+      });
+
+      homesTest('renaming an unknown home: 404 HOME_NOT_FOUND', () async {
+        await expectLater(
+          owner.renameHome(_unknownHome, 'contract-unknown'),
+          failure<NotFoundFailure>(GiErrorCodes.homeNotFound),
+        );
+      });
+
+      homesTest('a VIEWER may neither rename the home nor move its '
+          'device', () async {
+        final first = defaultHome().id;
+        final second = secondHome();
+        final device = (await owner.devices(homeId: second.id)).items.first;
+        final admin = await signIn('ADMIN');
+        await admin.homes();
+
+        await expectLater(
+          admin.renameHome(second.id, 'contract-viewer'),
+          failure<ForbiddenFailure>(GiErrorCodes.homeForbidden),
+        );
+        await expectLater(
+          admin.moveDeviceToHome(device.id, first),
+          failure<ForbiddenFailure>(GiErrorCodes.homeForbidden),
+        );
+        expect(
+          (await owner.homes()).singleWhere((h) => h.id == second.id).name,
+          second.name,
+        );
+        expect((await owner.device(device.id)).homeId, second.id);
+      }, multi: true);
+
+      homesTest('a move to an unknown home, or of a foreign device, is a '
+          '404', () async {
+        final second = secondHome().id;
+        final device = (await owner.devices(homeId: second)).items.first;
+        final service = await signIn('SERVICE');
+        await service.homes();
+
+        await expectLater(
+          owner.moveDeviceToHome(device.id, _unknownHome),
+          failure<NotFoundFailure>(GiErrorCodes.homeNotFound),
+        );
+        await expectLater(
+          service.moveDeviceToHome(device.id, defaultHome().id),
+          failure<NotFoundFailure>(GiErrorCodes.deviceNotFound),
+        );
+        expect((await owner.device(device.id)).homeId, second);
+      }, multi: true);
+
+      homesTest('the owner of both homes moves a device; it leaves its '
+          'room', () async {
+        final first = defaultHome().id;
+        final second = secondHome().id;
+        final device = (await owner.devices(homeId: second)).items.first;
+        final roomId = device.roomId;
+        addTearDown(() async {
+          await owner.moveDeviceToHome(device.id, second);
+          if (roomId != null) await owner.setDeviceRoom(device.id, roomId);
+        });
+
+        await owner.moveDeviceToHome(device.id, first);
+
+        final moved = await owner.device(device.id);
+        expect(moved.homeId, first);
+        expect(moved.roomId, isNull);
+        expect(
+          (await owner.devices(homeId: second)).items.map((d) => d.id),
+          isNot(contains(device.id)),
+        );
+      }, multi: true);
 
       homesTest('each account lists its own homes and roles', () async {
         final expected = {

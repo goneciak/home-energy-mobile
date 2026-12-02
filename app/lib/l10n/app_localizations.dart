@@ -5201,7 +5201,7 @@ abstract class AppLocalizations {
   /// No description provided for @boilerEntrySubtitle.
   ///
   /// In pl, this message translates to:
-  /// **'Tryb obserwacji, tylko odczyt'**
+  /// **'Podgląd, tylko odczyt'**
   String get boilerEntrySubtitle;
 
   /// No description provided for @boilerObservationPill.
@@ -5237,7 +5237,7 @@ abstract class AppLocalizations {
   /// Wording to be agreed with the firmware author.
   ///
   /// In pl, this message translates to:
-  /// **'Urządzenie zgłasza uzbrojone wyjścia, więc to nie jest wyłącznie obserwacja i kocioł może być sterowany. Nic tu nie można zmienić.'**
+  /// **'Uwaga: sterownik zgłasza uzbrojone wyjścia, więc to nie jest wyłącznie obserwacja i kocioł może być sterowany. Nic tu nie można zmienić.'**
   String get boilerWarnArmed;
 
   /// No description provided for @boilerWarnActuator.
@@ -5588,11 +5588,11 @@ abstract class AppLocalizations {
   /// **'Brak paliwa'**
   String get boilerAlarmNoFuel;
 
-  /// No description provided for @boilerAlarmExtinguished.
+  /// No description provided for @boilerAlarmCombustionOutage.
   ///
   /// In pl, this message translates to:
-  /// **'Wygaśnięcie'**
-  String get boilerAlarmExtinguished;
+  /// **'Podejrzenie wygaśnięcia ognia: zatrzymanie nadzorowane, zatrzaśnięte, wymaga potwierdzenia na urządzeniu'**
+  String get boilerAlarmCombustionOutage;
 
   /// No description provided for @boilerAlarmHardOverheat.
   ///
@@ -5743,6 +5743,77 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Schemat instalacji. Kocioł {boiler}, powrót {returnTemp}, za zaworem {valve}, CWU {dhw}. Polecenia obliczone są hipotetyczne i nie opisują rzeczywistych wyjść.'**
   String boilerSchemaSemantics(
+    String boiler,
+    String returnTemp,
+    String valve,
+    String dhw,
+  );
+
+  /// GI Boiler with armed outputs: boilerArmedPill
+  ///
+  /// In pl, this message translates to:
+  /// **'Uzbrojone wyjścia'**
+  String get boilerArmedPill;
+
+  /// GI Boiler with armed outputs: boilerOriginComputedArmed
+  ///
+  /// In pl, this message translates to:
+  /// **'obliczone'**
+  String get boilerOriginComputedArmed;
+
+  /// GI Boiler with armed outputs: boilerComputedSectionArmed
+  ///
+  /// In pl, this message translates to:
+  /// **'Obliczone przez sterownik'**
+  String get boilerComputedSectionArmed;
+
+  /// GI Boiler with armed outputs: boilerCmdRequestedArmed
+  ///
+  /// In pl, this message translates to:
+  /// **'tak'**
+  String get boilerCmdRequestedArmed;
+
+  /// GI Boiler with armed outputs: boilerCmdNotRequestedArmed
+  ///
+  /// In pl, this message translates to:
+  /// **'nie'**
+  String get boilerCmdNotRequestedArmed;
+
+  /// GI Boiler with armed outputs: boilerValveOpenArmed
+  ///
+  /// In pl, this message translates to:
+  /// **'otwieranie'**
+  String get boilerValveOpenArmed;
+
+  /// GI Boiler with armed outputs: boilerValveCloseArmed
+  ///
+  /// In pl, this message translates to:
+  /// **'zamykanie'**
+  String get boilerValveCloseArmed;
+
+  /// GI Boiler with armed outputs: boilerValveHoldArmed
+  ///
+  /// In pl, this message translates to:
+  /// **'bez zmiany'**
+  String get boilerValveHoldArmed;
+
+  /// GI Boiler with armed outputs: boilerFooterNoteArmed
+  ///
+  /// In pl, this message translates to:
+  /// **'Polecenia to wynik obliczeń sterownika, który zgłasza uzbrojone wyjścia. Aplikacja nie pokazuje stanu wyjść i nie potwierdza, jak pracuje kocioł.'**
+  String get boilerFooterNoteArmed;
+
+  /// GI Boiler with armed outputs: short mark of a computed value in the diagram.
+  ///
+  /// In pl, this message translates to:
+  /// **'obl.'**
+  String get boilerSchemaComputedArmed;
+
+  /// GI Boiler with armed outputs: boilerSchemaSemanticsArmed
+  ///
+  /// In pl, this message translates to:
+  /// **'Schemat instalacji. Kocioł {boiler}, powrót {returnTemp}, za zaworem {valve}, CWU {dhw}. Sterownik zgłasza uzbrojone wyjścia; schemat nie pokazuje ich stanu.'**
+  String boilerSchemaSemanticsArmed(
     String boiler,
     String returnTemp,
     String valve,
@@ -6179,6 +6250,120 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Dołączono do domu. Twoja rola: {role}.'**
   String inviteAccepted(String role);
+
+  /// Home management: rename and device move.
+  ///
+  /// In pl, this message translates to:
+  /// **'{name} · podgląd, bez sterowania z aplikacji'**
+  String homeBoilerSubtitle(String name);
+
+  /// Home management: rename and device move.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmień nazwę domu {home}'**
+  String homesRenameAction(String home);
+
+  /// Home management: rename and device move.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmiana nazwy domu'**
+  String get homesRenameTitle;
+
+  /// Home management: rename and device move.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nazwa domu'**
+  String get homesRenameLabel;
+
+  /// Home management: rename and device move.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wpisz nazwę od 1 do 80 znaków.'**
+  String get homesRenameInvalid;
+
+  /// Home management: rename and device move.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zapisz'**
+  String get homesRenameConfirm;
+
+  /// Home management: rename and device move.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmieniono nazwę domu.'**
+  String get homesRenamed;
+
+  /// Home management: rename and device move.
+  ///
+  /// In pl, this message translates to:
+  /// **'Urządzenia w domu {home}'**
+  String homesMoveSection(String home);
+
+  /// Home management: rename and device move.
+  ///
+  /// In pl, this message translates to:
+  /// **'Aby przenieść urządzenie, musisz być właścicielem także drugiego domu.'**
+  String get homesMoveNoTarget;
+
+  /// Home management: rename and device move.
+  ///
+  /// In pl, this message translates to:
+  /// **'W tym domu nie ma urządzeń.'**
+  String get homesMoveEmpty;
+
+  /// Home management: rename and device move.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przenieś do innego domu'**
+  String get homesMoveAction;
+
+  /// Home management: rename and device move.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dokąd przenieść: {device}?'**
+  String homesMovePick(String device);
+
+  /// Home management: rename and device move.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przenieść urządzenie {device}?'**
+  String homesMoveTitle(String device);
+
+  /// Home management: rename and device move.
+  ///
+  /// In pl, this message translates to:
+  /// **'Z domu „{from}” do domu „{to}”.\n\n• Urządzenie przestanie być przypisane do pomieszczenia.\n• Automatyzacje domu „{from}” zostają w nim i przestają reagować na to urządzenie. Automatyzacje domu „{to}”, które wybierają encje według roli, mogą zacząć na nim działać.\n• Harmonogramy grzania zostają przy urządzeniu.\n• Dostęp do urządzenia, także do historii i zdarzeń, będzie wynikał z ról w domu „{to}”. Kto należy tylko do domu „{from}”, straci go.\n• Pogoda i prognoza PV dla urządzenia będą pochodzić z ustawień domu „{to}”.\n\nPrzeniesienie z powrotem nie przywróci pomieszczenia.'**
+  String homesMoveBody(String from, String to);
+
+  /// Home management: rename and device move.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przenieś'**
+  String get homesMoveConfirm;
+
+  /// Home management: rename and device move.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przeniesiono urządzenie {device} do domu {home}.'**
+  String homesMoved(String device, String home);
+
+  /// Home management: rename and device move.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie wiadomo, czy zmiana została zapisana. Sprawdź listę, zanim spróbujesz ponownie.'**
+  String get homesChangeUnknown;
+
+  /// Home management: rename and device move.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie znaleziono urządzenia.'**
+  String get homesDeviceGone;
+
+  /// Home management: rename and device move.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie masz już dostępu do tego domu.'**
+  String get homesHomeGone;
 }
 
 class _AppLocalizationsDelegate

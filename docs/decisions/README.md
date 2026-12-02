@@ -30,6 +30,7 @@ jest zmieniany (ADR-y backendu, np. „ADR 006”, to osobna numeracja).
 | [0021](0021-saved-instances.md) | Wiele zapisanych instancji w LAN i InstanceConnectionManager | Przyjęta, zastępuje jeden profil z 0005 | §7.1, §9.2, §9.3, D1 |
 | [0022](0022-home-context-permissions.md) | Kontekst domu, wykrywanie możliwości i PermissionResolver | Przyjęta | §2, §12.8, §16 |
 | [0023](0023-data-scoping.md) | Zakres danych: instancja, konto i dom | Przyjęta | §8.3, §11, §12 |
+| [0024](0024-local-first-lan-relay-fallback.md) | Dostęp lokalny najpierw, Relay jako zapas (zapas niezaimplementowany) | Przyjęta | §0, §9, D6 |
 
 ## Odstępstwa od planu zapisane w ADR-ach
 
@@ -51,6 +52,6 @@ właściciela: [store-and-product-decisions.md](store-and-product-decisions.md).
 
 ## Nowy ADR
 
-Kolejny numer (`0024-…`), plik `NNNN-krotki-tytul.md` z sekcjami Status,
+Kolejny numer (`0025-…`), plik `NNNN-krotki-tytul.md` z sekcjami Status,
 Kontekst, Decyzja, Konsekwencje i odniesieniami do planu; dopisz wiersz do
 tabeli powyżej.

@@ -29,8 +29,10 @@ abstract class BoilerConfig with _$BoilerConfig {
     BoilerStrategy? strategy,
     @Default(<BoilerConfigField>[]) List<BoilerConfigField> fields,
 
-    /// Settings that can only be changed on the device (not decoded further).
-    @Default(<Object?>[]) List<Object?> notRemote,
+    /// Settings that cannot be changed through the API.
+    @JsonKey(fromJson: BoilerNotRemote.parse, toJson: BoilerNotRemote.encode)
+    @Default(BoilerNotRemote())
+    BoilerNotRemote notRemote,
 
     /// `diag.*` readings without the prefix (`supervisor_level`, `armed`).
     @Default(<String, Object?>{}) Map<String, Object?> diagnostics,
@@ -47,6 +49,56 @@ abstract class BoilerConfig with _$BoilerConfig {
       if (field.key == key) return field;
     }
     return null;
+  }
+}
+
+/// The `notRemote` block of [BoilerConfig] (`NOT_REMOTE` of Core's
+/// catalogue): names, some with a `*` wildcard, of settings the API never
+/// accepts. The app only reads it, so an unexpected shape is empty rather
+/// than a decoding failure of the whole configuration.
+@immutable
+final class BoilerNotRemote {
+  const new({this.service = const [], this.localOnly = const []});
+
+  factory parse(Object? json) {
+    if (json is! Map) return const BoilerNotRemote();
+    List<String> names(String key) => switch (json[key]) {
+      final List<Object?> list => List.unmodifiable(list.whereType<String>()),
+      _ => const [],
+    };
+    return BoilerNotRemote(
+      service: names('SERVICE'),
+      localOnly: names('LOCAL_ONLY'),
+    );
+  }
+
+  /// `SERVICE`: service settings.
+  final List<String> service;
+
+  /// `LOCAL_ONLY`: settings changed only on the device.
+  final List<String> localOnly;
+
+  static Map<String, Object?> encode(BoilerNotRemote value) => {
+    'SERVICE': value.service,
+    'LOCAL_ONLY': value.localOnly,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is BoilerNotRemote &&
+      _same(other.service, service) &&
+      _same(other.localOnly, localOnly);
+
+  @override
+  int get hashCode =>
+      Object.hash(Object.hashAll(service), Object.hashAll(localOnly));
+
+  static bool _same(List<String> a, List<String> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 }
 

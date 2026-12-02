@@ -17,6 +17,15 @@ enum HomeRole {
   unknown,
 }
 
+/// The longest home name GI Core accepts.
+const homeNameMaxLength = 80;
+
+/// Whether [name], without surrounding spaces, may be the name of a home.
+bool isValidHomeName(String name) {
+  final length = name.trim().runes.length;
+  return length > 0 && length <= homeNameMaxLength;
+}
+
 /// Element of `GET /homes` (a plain array, sorted by name): a home the
 /// signed-in user can access. Only GI Core versions with homes have the
 /// route.

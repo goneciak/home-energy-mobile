@@ -7,7 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The GI Boiler screen in demo mode on a real target, without any GI Core:
-/// demo → the observation boiler device → its schematic screen.
+/// demo → the shortcut on Home → the boiler screen, then the observation
+/// boiler device → its schematic screen.
 ///
 /// From `app/`:
 /// `flutter test integration_test/boiler_flow_test.dart -d <device>`
@@ -49,6 +50,26 @@ void main() {
     final enter = find.byKey(const ValueKey('demo-enter'));
     await waitFor(tester, enter);
     await tapWhenVisible(tester, enter);
+
+    final shortcut = find.byWidgetPredicate((widget) {
+      final key = widget.key;
+      return key is ValueKey<String> && key.value.startsWith('home-boiler-');
+    });
+    await tapWhenVisible(tester, shortcut);
+    await waitFor(
+      tester,
+      find.byKey(const ValueKey('boiler-observation-banner')),
+    );
+    // The shortcut leads below the device: back twice ends on Home.
+    await tapWhenVisible(tester, find.byType(BackButton));
+    await waitFor(tester, find.byKey(const ValueKey('device-boiler')));
+    await tapWhenVisible(tester, find.byType(BackButton));
+    // The details are gone once the pop has settled.
+    await waitFor(
+      tester,
+      find.byKey(const ValueKey('device-boiler')),
+      gone: true,
+    );
 
     final device = find.text('GI Boiler (obserwacja)');
     await waitFor(tester, find.text('Sterownik kotłowni'));

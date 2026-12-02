@@ -140,12 +140,33 @@ same odczyty). Kształt odpowiedzi tej trasy jest odtworzony w fixture'ach testo
 żywo wymaga stosu z urządzeniem GI Boiler. Aplikacja nie wywołuje
 metody zapisu tej trasy.
 
+### Stan względem commitu `8644a96`
+
+Porównanie z kodem backendu, bez uruchomienia; przypięcie się nie zmienia i
+testów kontraktowych na tym commicie nie uruchomiono.
+
+- `boiler/config`: `notRemote` to obiekt z listami `SERVICE` i `LOCAL_ONLY`.
+  Aplikacja dekoduje ten kształt (inny traktuje jako pusty), a fixture'y,
+  tryb demo i `tools/mock_core` go używają. Stosy kontraktowe nie wytwarzają
+  urządzenia GI Boiler, więc fixture jest wyprowadzony z kodu usługi.
+- Sterownik może zgłaszać `device.mode=SHADOW` także z uzbrojonymi wyjściami.
+  Gdy `diag.armed` jest prawdą (także nieświeżą), ekran zamiast informacji o
+  obserwacji pokazuje ostrzeżenie.
+- Bit 7 maski alarmów to podejrzenie wygaśnięcia ognia (zatrzymanie
+  nadzorowane, potwierdzane na urządzeniu). Gdy `shadow.alarm_mask` nie jest
+  aktualna, aplikacja czyta `diag.alarm_mask`.
+- Dostęp: lokalnie najpierw; zapas przez Relay nie jest zaimplementowany
+  ([ADR 0024](decisions/0024-local-first-lan-relay-fallback.md)).
+- Powiadomień o alarmach (push, historia) aplikacja nie ma.
+
 ## Zdarzenia urządzeń i członkowie domu
 
 Ekran zdarzeń korzysta z `GET /devices/{id}/events?limit=`, ekran „Dom i
 członkowie” z `GET /homes/{homeId}/members`, `POST /homes/invitations/accept`,
 `PUT /homes/{homeId}/members/{userId}/role` i
-`DELETE /homes/{homeId}/members/{userId}`. Trasy istnieją w nowszej generacji GI
+`DELETE /homes/{homeId}/members/{userId}`, a także `PATCH /homes/{homeId}`
+(treść odpowiedzi nie jest czytana; aplikacja odczytuje domy od nowa) i
+`PUT /homes/devices/{deviceId}/home`. Trasy istnieją w nowszej generacji GI
 Core; starsza odpowiada `HTTP_404`, co aplikacja traktuje jako brak funkcji
 (ekran zdarzeń pokazuje komunikat, a ekran domów w ogóle się nie otwiera, bo
 starszy GI Core nie ma domów).

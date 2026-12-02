@@ -82,7 +82,7 @@ enum BoilerWarning {
   actuatorState,
 }
 
-/// Bits of `shadow.alarm_mask` (firmware `types.h`).
+/// Bits of `shadow.alarm_mask` and `diag.alarm_mask` (firmware `types.h`).
 enum BoilerAlarm {
   boilerSensor(0),
   overheat(1),
@@ -91,7 +91,10 @@ enum BoilerAlarm {
   hardwareNotApproved(4),
   valveBlocked(5),
   noFuel(6),
-  extinguished(7),
+
+  /// Suspected combustion outage: a supervised stop, latched until it is
+  /// acknowledged at the device.
+  combustionOutage(7),
   hardOverheat(8);
 
   new(this.bit);
@@ -240,12 +243,15 @@ final class BoilerSnapshot {
 
     final mode = text('device.mode')?.toUpperCase();
     final actuator = text('device.actuator_state')?.toLowerCase();
-    final armedEntity = entities['diag.armed'];
+    // Read from all entities: disabling the entity must not hide the warning.
+    final armedByEntity = detail.entities
+        .where((entity) => entity.sourceName == 'diag.armed')
+        .any((entity) => _truthy(entity.value.raw));
     final armed =
         _truthy(config?.diagnostics['armed']) ||
         // A stale or unavailable `true` is no proof that the outputs are
         // safe, so it still warns.
-        (armedEntity != null && _truthy(armedEntity.value.raw));
+        armedByEntity;
     final configMode = config?.mode;
     final warnings = <BoilerWarning>[
       if (mode == null) BoilerWarning.modeUnknown,
@@ -293,7 +299,10 @@ final class BoilerSnapshot {
       pumpCo: command('shadow.pump_co_cmd'),
       pumpDhw: command('shadow.pump_dhw_cmd'),
       valveCommand: text('shadow.valve_cmd')?.toLowerCase(),
-      alarms: BoilerAlarms.decode(numeric('shadow.alarm_mask').value),
+      // The device health block carries the same mask.
+      alarms: BoilerAlarms.decode(
+        numeric('shadow.alarm_mask').value ?? numeric('diag.alarm_mask').value,
+      ),
       flueTemperature: flueIsGas ? flueGas : flueSurface,
       flueIsGas: flueIsGas,
       feederTemperature: numeric('diag.feeder_temp_c'),
@@ -365,6 +374,10 @@ final class BoilerSnapshot {
   final DateTime? newestReading;
 
   bool get hasWarning => warnings.isNotEmpty;
+
+  /// The controller reports armed outputs, whatever `device.mode` says: its
+  /// computed commands must not be presented as hypothetical.
+  bool get isArmed => warnings.contains(BoilerWarning.armed);
 
   /// Whether no temperature reading of the device is current.
   bool get hasNoCurrentTemperature => ![

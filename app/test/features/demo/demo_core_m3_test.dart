@@ -442,6 +442,7 @@ void main() {
       'sessionId': otherSession,
       'homeId': DemoCore.demoHomeId,
       'userId': 'demo-member',
+      'deviceId': boilerId,
     };
     for (final endpoint in GiEndpoints.all) {
       final fresh = DemoCore.fromJsonString(demoFixtures(), now: () => now);

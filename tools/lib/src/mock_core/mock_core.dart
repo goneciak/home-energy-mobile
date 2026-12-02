@@ -547,6 +547,10 @@ final class MockCore {
         return _boilerConfig(request, requestId, params['id']!);
       case 'DeviceEventsController_list' when !legacy:
         return _deviceEvents(request, requestId, params['id']!);
+      case 'HomesController_rename':
+        return await _renameHome(request, requestId, access!.session, params);
+      case 'HomesController_moveDevice':
+        return await _moveDevice(request, requestId, access!.session, params);
       case 'HomesController_members':
         return _members(request, requestId, access!.session, params);
       case 'HomesController_accept':
@@ -665,6 +669,78 @@ final class MockCore {
   /// Invitations a test hands out: token -> home and role. A token works
   /// once; accepting it removes it.
   final Map<String, ({String homeId, HomeRole role})> invitations = {};
+
+  /// Names given by `PATCH /homes/{homeId}`, by home id.
+  final Map<String, String> _homeNames = {};
+
+  /// The homes devices were moved to, by device id.
+  final Map<String, String> _movedDevices = {};
+
+  static final _uuidShape = RegExp(
+    r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+    caseSensitive: false,
+  );
+
+  Future<Response> _renameHome(
+    Request request,
+    String requestId,
+    _Session session,
+    Map<String, String> params,
+  ) async {
+    final homeId = params['homeId']!;
+    final body = await _typedBody(
+      request,
+      requestId,
+      valid: {
+        'name': (v) => v is String && v.isNotEmpty && v.runes.length <= 80
+            ? null
+            : 'name must be 1-80 characters',
+      },
+      required: const ['name'],
+    );
+    _assertHome(request, requestId, session, homeId, _HomeAction.manageDevices);
+    final name = (body['name']! as String).trim();
+    _homeNames[homeId] = name;
+    return _json({'id': homeId, 'name': name});
+  }
+
+  Future<Response> _moveDevice(
+    Request request,
+    String requestId,
+    _Session session,
+    Map<String, String> params,
+  ) async {
+    final deviceId = params['deviceId']!;
+    final body = await _typedBody(
+      request,
+      requestId,
+      valid: {
+        'homeId': (v) => v is String && _uuidShape.hasMatch(v)
+            ? null
+            : 'homeId must be a UUID',
+      },
+      required: const ['homeId'],
+    );
+    final from = _deviceExists(deviceId) ? _homeOfDevice(deviceId) : null;
+    if (from == null || _roleIn(session, from) == null) {
+      return _error(
+        request,
+        requestId,
+        404,
+        'DEVICE_NOT_FOUND',
+        'Device not found.',
+      );
+    }
+    final target = body['homeId']! as String;
+    _assertHome(request, requestId, session, from, _HomeAction.manageDevices);
+    _assertHome(request, requestId, session, target, _HomeAction.manageDevices);
+    if (from != target) {
+      final device = await _mutableDevice(request, requestId, deviceId);
+      device['roomId'] = null;
+      _movedDevices[deviceId] = target;
+    }
+    return Response(204);
+  }
 
   /// The members of a home besides the signed-in accounts, by home id and
   /// user id. Every home starts with a member and a viewer.
@@ -949,13 +1025,18 @@ final class MockCore {
   List<Map<String, Object?>> _homesOf(_Session session) => [
     for (final home in homes)
       if (_roleIn(session, home.id) case final role?)
-        {'id': home.id, 'name': home.name, 'role': role.name.toUpperCase()},
+        {
+          'id': home.id,
+          'name': _homeNames[home.id] ?? home.name,
+          'role': role.name.toUpperCase(),
+        },
   ]..sort((a, b) => (a['name']! as String).compareTo(b['name']! as String));
 
   String _homeOf(Set<String> Function(MockHome home) ids, Object? id) =>
       homes.where((h) => ids(h).contains(id)).firstOrNull?.id ?? homes.first.id;
 
-  String _homeOfDevice(String id) => _homeOf((h) => h.deviceIds, id);
+  String _homeOfDevice(String id) =>
+      _movedDevices[id] ?? _homeOf((h) => h.deviceIds, id);
 
   String _homeOfRoom(Map<String, Object?> room) =>
       _createdRoomHomes[room['id']] ?? _homeOf((h) => h.roomIds, room['id']);
@@ -1360,7 +1441,24 @@ final class MockCore {
       'deviceOnline': false,
       'fields': <Object?>[],
       'diagnostics': <String, Object?>{},
-      'weather': <String, Object?>{},
+      'weather': <String, Object?>{
+        for (final key in const [
+          'forecastState',
+          'forecastWeight',
+          'forecastBiasC',
+          'forecastAppliedBiasC',
+          'forecastSpreadC',
+          'forecastSamples',
+          'forecastOutdoorC',
+          'measuredOutdoorC',
+          'predictedOutdoorC',
+          'hypotheticalSupplyTargetC',
+          'rawSupplyTargetC',
+          'decisionReason',
+          'sentToDevice',
+        ])
+          key: null,
+      },
     });
   }
 

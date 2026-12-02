@@ -316,6 +316,13 @@ podgląd instalacji”, widoczny dla urządzeń rozpoznanych po nazwach encji).
 - Tryb urządzenia jest sprawdzany osobno. Gdy nie jest potwierdzony jako
   SHADOW, albo urządzenie zgłasza uzbrojone wyjścia, ekran pokazuje
   ostrzeżenie i nadal niczego nie pozwala zmienić.
+- Wejście na ekran w szczegółach urządzenia nie twierdzi nic o trybie pracy.
+- Przy uzbrojonych wyjściach (`diag.armed`, także nieświeżym albo z
+  wyłączonej encji) mocne
+  ostrzeżenie zastępuje baner i znacznik obserwacji, a polecenia, schemat i
+  przypis nie są opisywane jako hipotetyczne. Na
+  schemacie polecenia i stan regulatora mają dopisek „obl.” (obliczone). Ekran nadal nie pokazuje stanu
+  wyjść.
 - Odczyt obejmuje encje urządzenia (odświeżane co 5 s) oraz konfigurację
   urządzenia (co 30 s). Starszy GI Core bez tej trasy pokazuje same odczyty.
 - Ekran działa w trybie demo (urządzenie „GI Boiler (obserwacja)”) oraz wobec
@@ -363,7 +370,8 @@ może czytać dane domu urządzenia, widzi go niezależnie od roli w instancji.
 
 **Ustawienia → Dom i członkowie** (na GI Core z domami) pokazuje domy
 użytkownika z rolą w każdym, członków bieżącego domu oraz przyjmowanie
-zaproszenia. Ten sam przycisk „Przyjmij zaproszenie” jest na ekranie braku
+zaproszenia. Właściciel zmienia tu też nazwę domu i przenosi urządzenia do
+innego domu. Ten sam przycisk „Przyjmij zaproszenie” jest na ekranie braku
 dostępu do domu.
 
 ## Co można zrobić
@@ -375,6 +383,20 @@ dostępu do domu.
 | usunąć członka z domu | właściciel domu |
 | opuścić dom | każdy członek (właściciel dopiero, gdy jest drugi) |
 | przyjąć zaproszenie kodem | każdy zalogowany |
+| zmienić nazwę domu (1–80 znaków) | właściciel domu |
+| przenieść urządzenie z bieżącego domu do innego | właściciel obu domów |
+
+## Przeniesienie urządzenia
+
+Przed wysłaniem aplikacja pokazuje potwierdzenie z nazwami obu domów i
+skutkami: urządzenie przestaje być przypisane do pomieszczenia, automatyzacje
+dotychczasowego domu przestają na nie reagować (a automatyzacje nowego domu
+wybierające encje według roli mogą zacząć), harmonogramy zostają przy
+urządzeniu, dostęp do niego, historii i zdarzeń wynika z ról w nowym domu, a
+pogoda i prognoza PV pochodzą z jego ustawień. Po przeniesieniu aplikacja
+zapomina odczytane listy urządzeń i pomieszczeń i czyta je od nowa. Żaden zapis
+nie jest powtarzany; gdy wynik nie jest znany, aplikacja to mówi i odświeża
+dane.
 
 Czynności niedostępne dla roli nie są oferowane, a przy członku, który nie może
 zobaczyć listy, ekran wyjaśnia dlaczego. Ukrycie przycisku nie zastępuje
@@ -400,9 +422,20 @@ potwierdzenia, podobnie nadanie roli właściciela.
 ## Czego aplikacja nie robi
 
 Zapraszanie osób, cofanie zaproszeń, lista i odrzucanie otrzymanych zaproszeń,
-dostęp serwisowy, usuwanie domu, zmiana nazwy domu, przenoszenie urządzeń
-między domami i dziennik zmian domu nie są zaimplementowane. Pierwsze cztery
+dostęp serwisowy, usuwanie domu i dziennik zmian domu nie są
+zaimplementowane. Pierwsze cztery
 czekają na ustalenia po stronie GI Core.
 
-Ekran działa w trybie demo (zaproszenie `DEMO-INVITATION` dołącza do trzeciego
-domu) oraz wobec `tools/mock_core`.
+Ekran działa w trybie demo (zaproszenie `DEMO-INVITATION` dołącza do kolejnego
+domu, a pusty dom „Warsztat” pozwala wypróbować przenoszenie) oraz wobec
+`tools/mock_core`.
+
+# Skrót do GI Boiler na ekranie Dom
+
+Gdy w bieżącym domu jest urządzenie rozpoznane jako GI Boiler, ekran **Dom**
+pokazuje dla każdego takiego urządzenia skrót do ekranu GI Boiler. Skrót
+zawiera tylko nazwę i informację, że to podgląd bez sterowania z aplikacji: bez
+odczytów, bez żadnego sterowania i bez twierdzeń o trybie pracy urządzenia
+(tryb i ewentualne uzbrojenie wyjść pokazuje ekran GI Boiler). Lista urządzeń nie mówi, czym jest
+urządzenie, więc aplikacja raz odczytuje szczegóły każdego urządzenia GI Edge
+(zob. [load-budget.md](load-budget.md)).

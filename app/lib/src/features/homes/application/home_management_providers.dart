@@ -1,5 +1,8 @@
 import 'package:gi_core_api/gi_core_api.dart';
+import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
 import 'package:gi_home/src/features/appliance/application/core_client_providers.dart';
+import 'package:gi_home/src/features/devices/application/device_repositories.dart';
+import 'package:gi_home/src/features/devices/application/device_snapshot.dart';
 import 'package:gi_home/src/features/homes/application/command_guard.dart';
 import 'package:gi_home/src/features/homes/application/data_scope.dart';
 import 'package:gi_home/src/features/homes/application/home_access_doubts.dart';
@@ -39,9 +42,23 @@ Future<List<HomeMember>> homeMembers(Ref ref, String homeId) async {
   }
 }
 
-/// Changes of memberships and joining a home. Every call reports to the
-/// [CommandGuard] while it runs (the home is not switched under it), never
-/// retries, and answers with the failure instead of throwing.
+/// The devices of the home [homeId], which must be the active one: read once
+/// for the screen that moves them, and again after a move.
+@riverpod
+Future<List<DeviceListItem>> homeDevices(Ref ref, String homeId) async {
+  final held = ref.holdForScope<List<DeviceListItem>>();
+  if (held != null) return await held;
+  final devices = await ref.watch(devicesRepositoryProvider).fetchDevices();
+  return [
+    for (final device in devices.value)
+      if (device.homeId == homeId) device,
+  ];
+}
+
+/// Changes of homes: memberships, joining, renaming and moving devices. Every
+/// call reports to the [CommandGuard] while it runs (the home is not switched
+/// under it), never retries, and answers with the failure instead of
+/// throwing.
 @Riverpod(keepAlive: true)
 HomeManagement homeManagement(Ref ref) => HomeManagement._(ref);
 
@@ -92,6 +109,50 @@ final class HomeManagement {
     // Leaving changes the homes of the user.
     if (leaving) await _ref.read(homeContextProvider.notifier).refresh();
     return null;
+  }
+
+  /// Renames [homeId]; `null` when it worked. The homes are read again, also
+  /// when it is not known whether it did.
+  Future<ApiFailure?> rename(String homeId, String name) async {
+    final result = await _write(() => _source.rename(homeId, name));
+    final failure = result.failure;
+    if (failure == null || leavesOutcomeUnknown(failure)) {
+      await _ref.read(homeContextProvider.notifier).refreshAfterWrite();
+    }
+    return failure;
+  }
+
+  /// Moves [deviceId] to [targetHomeId]; `null` when it worked. Unless GI Core
+  /// refused it for the roles or the request, what was read about devices and
+  /// rooms is forgotten.
+  Future<ApiFailure?> moveDevice(String deviceId, String targetHomeId) async {
+    final result = await _write(
+      () => _source.moveDevice(deviceId, targetHomeId),
+    );
+    final failure = result.failure;
+    if (failure == null ||
+        failure is NotFoundFailure ||
+        leavesOutcomeUnknown(failure)) {
+      await _forgetDevices();
+    }
+    return failure;
+  }
+
+  Future<void> _forgetDevices() async {
+    _ref.read(giCoreClientProvider)?.clearResponseCache();
+    _ref
+      ..invalidate(devicesRepositoryProvider)
+      ..invalidate(roomsRepositoryProvider);
+    // The saved device lists of both homes are out of date too.
+    try {
+      final profile = _ref.read(applianceProfileProvider)?.profileId;
+      if (profile != null) {
+        await _ref.read(deviceSnapshotKeeperProvider).wipe(profile);
+      }
+    } on Object {
+      // Without a saved appliance there is no snapshot; the next list
+      // overwrites one that could not be removed.
+    }
   }
 
   Future<({T? value, ApiFailure? failure})> _write<T>(
