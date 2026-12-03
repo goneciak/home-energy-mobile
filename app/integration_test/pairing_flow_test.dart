@@ -74,6 +74,10 @@ void main() {
   testWidgets('demo → add device → confirm → new device → unpair', (
     tester,
   ) async {
+    // On a real target the binding leaves the platform keyboard in place;
+    // `enterText` needs the simulated one.
+    tester.testTextInput.register();
+    addTearDown(tester.testTextInput.unregister);
     await SharedPreferencesAsync().clear();
     await const FlutterSecureStorage().deleteAll();
 
