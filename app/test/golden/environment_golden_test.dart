@@ -158,6 +158,10 @@ final class _DemoEnvironmentSource implements EnvironmentSource {
   );
 
   @override
+  Future<void> refreshWeather() async =>
+      _core.handle('POST', '/api/v1/weather/refresh', null);
+
+  @override
   Future<EnvironmentResult<SolarStatus>> solarCurrent() async =>
       EnvironmentAvailable(SolarStatus.fromJson(_get('/solar/current')));
 

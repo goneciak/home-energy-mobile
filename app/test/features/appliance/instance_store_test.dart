@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gi_home/src/features/appliance/data/appliance_profile_store.dart';
 import 'package:gi_home/src/features/appliance/data/instance_store.dart';
 import 'package:gi_home/src/features/appliance/domain/appliance_profile.dart';
+import 'package:gi_home/src/features/appliance/domain/instance_parts.dart';
 import 'package:gi_home/src/features/appliance/domain/instance_registry.dart';
 import 'package:gi_home/src/features/auth/data/reinstall_marker.dart';
 import 'package:gi_home/src/features/auth/data/vault_read_failures.dart';
@@ -69,6 +70,47 @@ void main() {
       expect(prefs.getString(InstanceStore.key), stored);
     },
   );
+
+  const link = RemoteLink(
+    cloudOrigin: 'https://console.gi.test',
+    applianceId: '3f2b8c1e-9a47-4d52-8e6b-1c0a5f7d2e90',
+  );
+  const remoteOrigin =
+      'https://3f2b8c1e-9a47-4d52-8e6b-1c0a5f7d2e90.remote.gi.test';
+
+  test('a remote instance round-trips next to a home network one', () async {
+    await start();
+    await store.write(
+      InstanceRegistry(
+        instances: [testProfile.movedToRemote(link, remoteOrigin), _second],
+        activeId: testProfile.profileId,
+      ),
+    );
+
+    final registry = store.read();
+
+    expect(registry.active?.remote, link);
+    expect(registry.active?.baseUrl, remoteOrigin);
+    expect(registry.byId(_second.profileId)?.remote, isNull);
+  });
+
+  test('a stored remote path may only name the appliance itself', () {
+    for (final baseUrl in [
+      'https://evil.example',
+      'http://${link.applianceId}.remote.gi.test',
+      'https://${link.applianceId}.remote.evil.test',
+    ]) {
+      expect(
+        () => ConnectionPath.fromJson({
+          'type': 'remote',
+          ...link.toJson(),
+          'baseUrl': baseUrl,
+        }),
+        throwsFormatException,
+        reason: baseUrl,
+      );
+    }
+  });
 
   test('identity and path are stored apart and round-trip', () async {
     await start();

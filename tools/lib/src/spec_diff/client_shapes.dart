@@ -213,6 +213,7 @@ final Set<String> bodylessEndpointIds = {
   GiEndpoints.authSessionRevoke.id,
   GiEndpoints.authLogoutAll.id,
   GiEndpoints.authRecoveryReset.id,
+  GiEndpoints.weatherRefresh.id,
 };
 
 /// Probes [decoder] with recorded [samples]: every field present in a sample

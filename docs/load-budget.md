@@ -31,6 +31,7 @@ obniżają koszt odpowiedzi, ale żądanie dalej się liczy.
 | Szczegóły urządzenia, w użyciu | 5 s | 12 | `PollingBudget.deviceDetail` |
 | Szczegóły urządzenia, bezczynność po 2 min | 15 s | 4 | `PollingBudget.deviceDetailIdle`, `deviceDetailIdleAfter` |
 | Po poleceniu (przełącznik, wstrzymanie grzania) | 2 s, najwyżej 45 s | do 30 (krótka seria) | `PollingBudget.postCommandPoll` |
+| Home: pogoda w wejściu „Pogoda i słońce” | raz, przy otwarciu i po pociągnięciu w dół | 0 (jednorazowo) | `home_screen.dart` |
 | Pogoda i PV, historia, lista „Uwaga” | bez odpytywania | 0 | ładowane przy otwarciu i po pociągnięciu w dół |
 | Aplikacja w tle | brak | 0 | `ForegroundPoller` |
 

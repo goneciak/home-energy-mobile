@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gi_core_api/gi_core_api.dart';
+import 'package:gi_home/src/app/router/route_guard.dart';
 import 'package:gi_home/src/core/config/config_providers.dart';
 import 'package:gi_home/src/core/errors/failure_messages.dart';
 import 'package:gi_home/src/core/l10n/l10n.dart';
@@ -16,6 +17,7 @@ import 'package:gi_home/src/features/appliance/application/connect_controller.da
 import 'package:gi_home/src/features/appliance/domain/appliance_candidate.dart';
 import 'package:gi_home/src/features/demo/application/demo_mode.dart';
 import 'package:gi_home/src/features/settings/presentation/language_selector.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// "Znajdź GI Home" (plan §4.1, §9.2): the connection ladder runs as soon
@@ -108,6 +110,18 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
     ];
   }
 
+  List<Widget> _remoteEntry(BuildContext context, {required bool busy}) => [
+    SizedBox(height: GiTokens.of(context).gap),
+    OutlinedButton.icon(
+      key: const ValueKey('connect-remote'),
+      onPressed: busy
+          ? null
+          : () => unawaited(context.push(AppRoutes.remoteConnect)),
+      icon: const Icon(Icons.cloud_outlined),
+      label: Text(context.l10n.remoteEntry),
+    ),
+  ];
+
   /// "Tak, połącz": the appliance is saved (next to any saved before) and
   /// put in use.
   Future<void> _confirm() async {
@@ -141,6 +155,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
                 const LanguageSelector(),
                 ..._searchSection(context, search, probing: state.isLoading),
                 ..._addressForm(context, state),
+                ..._remoteEntry(context, busy: state.isLoading),
                 ..._demoEntry(context, busy: state.isLoading),
               ],
       ),

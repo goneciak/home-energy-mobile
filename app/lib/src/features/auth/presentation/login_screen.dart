@@ -14,6 +14,7 @@ import 'package:gi_home/src/features/appliance/presentation/instances_button.dar
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/auth/application/login_controller.dart';
 import 'package:gi_home/src/features/demo/application/demo_mode.dart';
+import 'package:gi_home/src/features/remote/presentation/remote_status_bar.dart';
 import 'package:gi_home/src/features/settings/presentation/language_selector.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -126,6 +127,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               textAlign: TextAlign.center,
             ),
           SizedBox(height: tokens.gap * 1.5),
+          if (profile?.remote != null) ...[
+            const RemoteStatusBar(),
+            const SizedBox(height: 8),
+            Text(l10n.remoteSeparateAccountNote, textAlign: TextAlign.center),
+            SizedBox(height: tokens.gap),
+          ],
           if (lostReason != null && error == null) ...[
             MessageBanner(
               message: sessionLostMessage(l10n, lostReason),

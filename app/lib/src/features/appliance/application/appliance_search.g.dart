@@ -68,4 +68,4 @@ final class ApplianceSearchProvider
   }
 }
 
-String _$applianceSearchHash() => r'a1d23475a8716aafa355f9c343f69ab815284db9';
+String _$applianceSearchHash() => r'b38e119c48928abdffcd3c8a084f8ae3ff832e26';

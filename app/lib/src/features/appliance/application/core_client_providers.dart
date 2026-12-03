@@ -8,6 +8,7 @@ import 'package:gi_home/src/core/l10n/request_language.dart';
 import 'package:gi_home/src/core/lifecycle/app_foreground.dart';
 import 'package:gi_home/src/core/platform/platform_providers.dart';
 import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
+import 'package:gi_home/src/features/appliance/domain/appliance_profile.dart';
 import 'package:gi_home/src/features/auth/data/counting_token_vault.dart';
 import 'package:gi_home/src/features/auth/data/instance_vaults.dart';
 import 'package:gi_home/src/features/auth/data/secure_token_vault.dart';
@@ -18,6 +19,7 @@ import 'package:gi_home/src/features/diagnostics/application/diagnostics_provide
 import 'package:gi_home/src/features/diagnostics/application/diagnostics_service.dart';
 import 'package:gi_home/src/features/homes/application/home_access_doubts.dart';
 import 'package:gi_home/src/features/homes/application/home_store_provider.dart';
+import 'package:gi_home/src/features/remote/application/remote_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'core_client_providers.g.dart';
@@ -31,6 +33,22 @@ ApplianceProbe applianceProbe(Ref ref) => ApplianceProbe(
   httpClientAdapter: ref.watch(coreHttpClientAdapterProvider),
   onFailure: ref.watch(diagnosticsServiceProvider).recordFailure,
 );
+
+/// A probe of the saved instance [profile]: [applianceProbeProvider] in the
+/// home network, one through the gateway for a remote instance.
+ApplianceProbe probeFor(Ref ref, ApplianceProfile profile) {
+  final link = profile.remote;
+  if (link == null) return ref.read(applianceProbeProvider);
+  final sessions = ref.read(remoteSessionsProvider);
+  return ApplianceProbe(
+    clientInfo: ref.read(clientInfoProvider),
+    acceptLanguage: ref.read(requestLanguageProvider).call,
+    httpClientAdapter: sessions.adapter(
+      sessions.of(profile.profileId, link, profile.baseUrl),
+    ),
+    onFailure: ref.read(diagnosticsServiceProvider).recordFailure,
+  );
+}
 
 /// Secure storage of the session of the instance in use. Failed reads are
 /// counted across restarts; the third in a row wipes the entry (plan §7.1),
@@ -126,7 +144,17 @@ GiCoreClient? giCoreClient(Ref ref) {
       );
     },
     waitUntilForeground: foreground.untilForeground,
-    httpClientAdapter: ref.watch(coreHttpClientAdapterProvider),
+    httpClientAdapter: switch (connection.remote) {
+      null => ref.watch(coreHttpClientAdapterProvider),
+      final link =>
+        ref
+            .watch(remoteSessionsProvider)
+            .adapter(
+              ref
+                  .watch(remoteSessionsProvider)
+                  .of(profileId, link, connection.baseUrl),
+            ),
+    },
     // Read, not watched: toggling the flag must not rebuild the client
     // mid-session (plan §6.5 pt 4); the cache is per client, so per profile.
     etagCache: ref.read(featureFlagsProvider).conditionalGet
@@ -181,6 +209,9 @@ Future<void> forgetResetAppliance(Ref ref, String profileId) async {
   final vault = instanceVault(ref, profileId);
   final profiles = ref.read(applianceProfileProvider.notifier);
   _wipeScopedData(ref, profileId);
+  if (profiles.isRemote(profileId)) {
+    await ref.read(remoteSessionsProvider).signOut(profileId);
+  }
   try {
     await vault.clear();
   } on Object {

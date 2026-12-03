@@ -565,6 +565,9 @@ final class MockCore {
         return _json({'recoveryCode': _recoveryCode});
       case 'AuthController_recoveryReset':
         return await _recoveryReset(request, requestId);
+      case 'EnvironmentController_refresh':
+        // The app ignores the row; no provider is ever called.
+        return _json({'providerStatus': 'ok'}, status: 201);
       case 'HeatingScheduleController_list':
         await _mutableDevice(request, requestId, params['id']!);
         return _json(_schedulesOf(params['id']!));
@@ -1381,6 +1384,7 @@ final class MockCore {
     GiEndpoints.weatherCurrent,
     GiEndpoints.weatherHourly,
     GiEndpoints.weatherDaily,
+    GiEndpoints.weatherRefresh,
     GiEndpoints.solarCurrent,
     GiEndpoints.pvForecast,
   ];

@@ -66,6 +66,7 @@ void main() {
         GiEndpoints.weatherCurrent,
         GiEndpoints.weatherHourly,
         GiEndpoints.weatherDaily,
+        GiEndpoints.weatherRefresh,
         GiEndpoints.solarCurrent,
         GiEndpoints.pvForecast,
       });

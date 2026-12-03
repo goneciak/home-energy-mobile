@@ -5,7 +5,10 @@ import 'package:gi_home/src/core/theme/gi_tokens.dart';
 import 'package:gi_home/src/core/widgets/freshness_label.dart';
 import 'package:gi_home/src/core/widgets/message_banner.dart';
 import 'package:gi_home/src/features/devices/presentation/device_labels.dart';
+import 'package:gi_home/src/features/environment/domain/environment_rules.dart';
+import 'package:gi_home/src/features/environment/domain/weather_icons.dart';
 import 'package:gi_home/src/features/environment/presentation/environment_labels.dart';
+import 'package:gi_home/src/features/environment/presentation/widgets/attribution_footer.dart';
 import 'package:gi_home/src/features/environment/presentation/widgets/environment_card.dart';
 import 'package:gi_home/src/features/schedules/domain/schedule_clock.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,8 +27,13 @@ class WeatherCard extends StatelessWidget {
     required this.zone,
     required this.now,
     required this.onRetry,
+    this.locationMissing = false,
     super.key,
   });
+
+  /// Whether GI Core said (through the sun) that the house has no location,
+  /// which a weather `503` does not tell.
+  final bool locationMissing;
 
   final AsyncValue<EnvironmentResult<WeatherEnvelope<CurrentWeather>>> current;
   final AsyncValue<EnvironmentResult<WeatherEnvelope<List<HourlyWeather>>>>
@@ -68,9 +76,14 @@ class WeatherCard extends StatelessWidget {
             _Subheader(l10n.weatherDailySection),
             _section(daily, (envelope) => _DailyList(days: envelope.data)),
             _Note(l10n.weatherDaysUtc),
+            AttributionFooter(
+              text: l10n.weatherAttributionMetNo,
+              linkLabel: l10n.weatherAttributionMetNoLink,
+              url: Uri.https('api.met.no', '/doc/License'),
+            ),
           ],
         ),
-        _ => const _WeatherNoData(),
+        _ => _WeatherNoData(locationMissing: locationMissing),
       };
     }
 
@@ -92,20 +105,24 @@ class WeatherCard extends StatelessWidget {
     if (!value.hasValue) return const EnvironmentLoading();
     return switch (value.requireValue) {
       EnvironmentAvailable(:final value) => build(value),
-      _ => const _WeatherNoData(),
+      _ => _WeatherNoData(locationMissing: locationMissing),
     };
   }
 }
 
 class _WeatherNoData extends StatelessWidget {
-  const new();
+  const new({required this.locationMissing});
+
+  final bool locationMissing;
 
   @override
   Widget build(BuildContext context) => EnvironmentNotice(
     key: const ValueKey('weather-no-data'),
-    icon: Icons.wifi_off,
+    icon: locationMissing ? Icons.location_off_outlined : Icons.wifi_off,
     title: context.l10n.weatherNoDataTitle,
-    body: context.l10n.weatherNoDataBody,
+    body: locationMissing
+        ? context.l10n.weatherNoLocationBody
+        : context.l10n.weatherNoDataBody,
   );
 }
 
@@ -170,6 +187,13 @@ class _CurrentWeather extends StatelessWidget {
             tone: MessageTone.warning,
             message: l10n.weatherStaleBanner,
             detail: envelope.lastError,
+          ),
+          SizedBox(height: tokens.gap),
+        ] else if (isWeatherOld(envelope.fetchedAt, now)) ...[
+          MessageBanner(
+            key: const ValueKey('weather-old'),
+            tone: MessageTone.warning,
+            message: l10n.weatherOldBanner,
           ),
           SizedBox(height: tokens.gap),
         ],
@@ -327,6 +351,7 @@ class _DayRow extends StatelessWidget {
     final tokens = GiTokens.of(context);
     final textTheme = Theme.of(context).textTheme;
     final date = formatWallDay(l10n, day.date);
+    final symbol = dailySymbolCode(day.symbolCode);
     final min = weatherTemperatureText(l10n, day.minimumTemperatureC);
     final max = weatherTemperatureText(l10n, day.maximumTemperatureC);
     final precipitation = formatNumber(l10n, day.precipitationMm);
@@ -336,7 +361,7 @@ class _DayRow extends StatelessWidget {
         min,
         max,
         precipitation,
-        weatherConditionLabel(l10n, day.symbolCode),
+        weatherConditionLabel(l10n, symbol),
       ),
       container: true,
       excludeSemantics: true,
@@ -344,7 +369,7 @@ class _DayRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
           children: [
-            WeatherSymbol(day.symbolCode),
+            WeatherSymbol(symbol),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

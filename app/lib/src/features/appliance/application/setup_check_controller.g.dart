@@ -57,7 +57,7 @@ final class SetupCheckControllerProvider
 }
 
 String _$setupCheckControllerHash() =>
-    r'fc32b11280b6e11b7d103efc28af333996f02ba9';
+    r'e0abe08ed3622128c2737c24dfa943fc1f3bda86';
 
 /// "Check again" on the setup-required screen: asks the saved appliance
 /// whether it has been set up and, if so, stores its fingerprint.

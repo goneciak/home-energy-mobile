@@ -46,8 +46,12 @@ const Set<HomeOperation> _membersWrite = {
 };
 const HomeOperation _leave = HomeOperation.leaveHome;
 
+/// Asking GI Core for new weather: not a USER, any role in the home.
+const HomeOperation _refresh = HomeOperation.refreshWeather;
+
 bool _instanceAllows(HomeOperation operation, UserRole? role) {
   final admin = role == UserRole.owner || role == UserRole.admin;
+  if (operation == _refresh) return admin || role == UserRole.service;
   if (_reads.contains(operation) ||
       _members.contains(operation) ||
       operation == _leave) {
@@ -60,7 +64,9 @@ bool _homeAllows(HomeOperation operation, HomeRole role) {
   final read =
       _reads.contains(operation) || operation == HomeOperation.readAutomations;
   if (_members.contains(operation)) return role == HomeRole.owner;
-  if (operation == _leave) return role != HomeRole.unknown;
+  if (operation == _leave || operation == _refresh) {
+    return role != HomeRole.unknown;
+  }
   return switch (role) {
     HomeRole.owner => true,
     HomeRole.member => read || _control.contains(operation),
@@ -81,7 +87,8 @@ PermissionDenial? _expected(
       _control.contains(operation) ||
       _manage.contains(operation) ||
       _membersWrite.contains(operation) ||
-      operation == _leave;
+      operation == _leave ||
+      operation == _refresh;
   if (support == HomeSupport.unknown || homeRole == null) {
     return write ? PermissionDenial.unconfirmed : null;
   }
@@ -96,6 +103,7 @@ void main() {
       ..._manage,
       ..._members,
       _leave,
+      _refresh,
       HomeOperation.readAutomations,
     }, HomeOperation.values.toSet());
     for (final operation in HomeOperation.values) {
@@ -104,7 +112,8 @@ void main() {
         _control.contains(operation) ||
             _manage.contains(operation) ||
             _membersWrite.contains(operation) ||
-            operation == _leave,
+            operation == _leave ||
+            operation == _refresh,
         reason: operation.name,
       );
     }

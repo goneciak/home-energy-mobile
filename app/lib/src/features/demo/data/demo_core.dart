@@ -214,6 +214,8 @@ final class DemoCore {
         path,
         () => DemoSeries.weatherDaily(_now().toUtc()),
       ),
+      // The demo has no provider to ask.
+      ('POST', ['weather', 'refresh']) => _refreshWeather(query, path),
       ('GET', ['solar', 'current']) => _inHome(
         query,
         path,
@@ -615,6 +617,12 @@ final class DemoCore {
       return _error(404, 'HOME_NOT_FOUND', path);
     }
     return _ok(body());
+  }
+
+  /// `POST /weather/refresh`: `201`, the row is not read by the app.
+  DemoReply _refreshWeather(Map<String, String> query, String path) {
+    final home = _inHome(query, path, () => {'providerStatus': 'ok'});
+    return home.status == 200 ? (status: 201, body: home.body) : home;
   }
 
   /// [handler], unless [resource] is in the home the user only looks at.

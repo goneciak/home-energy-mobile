@@ -39,6 +39,7 @@ import 'package:gi_core_api/src/models/system_models.dart';
 import 'package:gi_core_api/src/models/user_models.dart';
 import 'package:gi_core_api/src/probe/appliance_address.dart';
 import 'package:gi_core_api/src/probe/home_support.dart';
+import 'package:gi_core_api/src/remote/remote_gateway_adapter.dart';
 
 /// Delay before automatic retry number [attempt] (0-based).
 typedef RetryBackoff = Duration Function(int attempt);
@@ -126,6 +127,7 @@ final class GiCoreClient {
         requestLimiter ??
         ConcurrencyLimiter(ConcurrencyLimiter.perApplianceRequests);
     Dio build({
+      HttpClientAdapter? adapter,
       AuthInterceptor? auth,
       ConditionalGetInterceptor? conditionalGet,
     }) => createCoreDio(
@@ -135,11 +137,18 @@ final class GiCoreClient {
       auth: auth,
       conditionalGet: conditionalGet,
       log: log,
-      httpClientAdapter: httpClientAdapter,
+      httpClientAdapter: adapter,
       limiter: limiter,
       localNetworkDenied: localNetworkDenied,
     );
-    final sessionDio = build();
+    // Closing a Dio closes its adapter, and the session Dio is closed later
+    // than the other one (see [close]): a gateway adapter is not shared.
+    final sessionDio = build(
+      adapter: switch (httpClientAdapter) {
+        final RemoteGatewayAdapter gateway => gateway.fork(),
+        _ => httpClientAdapter,
+      },
+    );
     final session = AuthSessionManager(
       dio: sessionDio,
       vault: vault,
@@ -166,7 +175,11 @@ final class GiCoreClient {
       });
     }
     return GiCoreClient._(
-      build(auth: AuthInterceptor(session), conditionalGet: conditionalGet),
+      build(
+        adapter: httpClientAdapter,
+        auth: AuthInterceptor(session),
+        conditionalGet: conditionalGet,
+      ),
       sessionDio,
       session,
       limiter,
@@ -766,6 +779,17 @@ final class GiCoreClient {
       ),
     );
   }
+
+  /// `POST /weather/refresh`: sent once; the `201` body is ignored, so the
+  /// caller reads the weather again. 400 = no house location, 500 = the
+  /// provider failed and nothing is cached.
+  Future<void> weatherRefresh({String? homeId}) => _call<void>(
+    GiEndpoints.weatherRefresh,
+    (_) {},
+    (_) => null,
+    query: _homeQuery(homeId),
+    noContent: true,
+  );
 
   /// `GET /solar/current`; 400 (no house coordinates) →
   /// [EnvironmentNotConfigured].

@@ -80,7 +80,14 @@ Decyzje: ADR [0010](decisions/0010-schedule-clock-utc.md)–[0014](decisions/001
   domu za flagą `scheduleClockConversion`.
 - **Pogoda, słońce, PV, plan grzania PV:** 503 pogody i 400 słońca lub
   prognozy PV to „brak danych / nie skonfigurowano”; 500 prognozy PV
-  (awaria Open-Meteo) też. Ikony met.no jak w GI UI.
+  (awaria Open-Meteo) też. Ikony met.no jak w GI UI. Słońce: świt, zmierzch i
+  azymut. PV: suma na dziś i jutro oraz słupki na 24 godziny według czasu domu.
+  Ostrzeżenie o danych starszych niż 2 godziny; 503 pogody przy braku
+  lokalizacji domu odsyła do panelu GI Home. Przycisk odświeżania
+  (`POST /weather/refresh`; OWNER, ADMIN, SERVICE) wysyła żądanie raz, bez
+  ponawiania, i czyta pogodę ponownie; potem minuta przerwy. Wejście „Pogoda i
+  słońce” na Home pokazuje świeżą temperaturę (jeden odczyt, bez odpytywania).
+  Pod danymi źródła z linkami: MET Norway i Open-Meteo (poza trybem demo).
 - **Historia encji:** 1 h, 6 h, 24 h, 7 d; wykres schodkowy z LTTB w
   izolacie; „Pokaż jako tabelę” dla czytników ekranu.
 - **Uwaga** (wyliczana z `GET /devices`), snapshot offline, ETag za flagą

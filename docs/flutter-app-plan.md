@@ -67,7 +67,7 @@ Dodatkowo w Exit M4: odsetek sesji bez awarii ≥ 99,5% przez ≥ 14 dni bety (P
 | **v1.0 sklepy (M3–M4)** | **Harmonogramy** z zegarem harmonogramów. **Pogoda, słońce, PV.** **Plan grzania PV.** **Historia** z tabelą dla czytników ekranu. **Lista „Uwaga”.** **Konto i sesje:** sesje, reset i regeneracja kodu odzyskiwania (z ochroną ekranu), profil i język. **Sieć i kompatybilność:** ETag (jeśli S4 potwierdzi), snapshot offline, sondowanie funkcji. **Wydanie:** dostępność, gotowość do sklepów. |
 | **v1.1+** | **Zarządzanie:** automatyzacje (lista, przełącznik, usuwanie), pomieszczenia (w planie "pokoje"), plakietka aktualizacji; pierwsza partia v1.1 jest w kodzie, zob. backlog. **Bezpieczeństwo i łączność:** biometryczna blokada, przeszukiwanie /24, TOFU HTTPS. **Rozszerzenia:** widgety ekranu głównego, opcjonalne lokalne powiadomienia, wiele urządzeń GI Home (jeśli D1 = A). |
 | **Później / eksperymentalne** | Spike zdalnego dostępu przez GI Cloud (flaga dev), natywny kreator setupu, onboarding ESPHome, edytor automatyzacji, instalacja aktualizacji urządzenia. |
-| **Nigdy w mobile** | `POST /diagnostics/mqtt/publish`, inspektor MQTT, OTA, kreatory okablowania i ról encji, przełącznik dry-run, formularze energii i taryf, `/edge/*`, `POST /weather/refresh`, `/solar/events`, ręczne przełączanie przekaźników kotła i pompy w v1. |
+| **Nigdy w mobile** | `POST /diagnostics/mqtt/publish`, inspektor MQTT, OTA, kreatory okablowania i ról encji, przełącznik dry-run, formularze energii i taryf, `/edge/*`, `/solar/events`, ręczne przełączanie przekaźników kotła i pompy w v1. |
 
 ---
 
@@ -250,7 +250,7 @@ Automatyzacje (`GET /automations`, `PATCH /automations/:id/enabled`, `DELETE`; W
 - `/edge/*`, `/diagnostics/*`
 - zapisy `/settings/energy*`
 - `POST /setup/initialize` (w aplikacji; dopuszczalne tylko narzędzie seed w dev i kontrakcie)
-- `POST /weather/refresh`, `/solar/events`
+- `/solar/events` (`POST /weather/refresh` zdjęte z tej listy: przycisk odświeżania pogody dla OWNER, ADMIN i SERVICE)
 - `/integrations/*` i `/provisioning*` (poza narzędziem seed)
 
 ---

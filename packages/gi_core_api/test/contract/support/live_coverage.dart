@@ -8,9 +8,13 @@ import 'package:gi_core_api/gi_core_api.dart';
 /// all. `tools/gen_backend_contract.dart` prints the reasons in
 /// `docs/backend-contract.md`.
 ///
-/// Every catalog entry has a live test at the moment; add an entry here
-/// (with its reason) only for an endpoint the contract stack cannot reach.
+/// Add an entry here (with its reason) only for an endpoint the contract
+/// stack cannot or must not reach.
 const liveCoverageExemptions = <Endpoint, String>{
+  GiEndpoints.weatherRefresh:
+      'Makes GI Core call the external weather provider, which contract tests '
+      'must not do; covered by unit tests on a hand-written fixture and by '
+      'tools/mock_core.',
   GiEndpoints.boilerConfig:
       'The contract stacks seed no GI Boiler device and the route is absent '
       'on the pinned backend; covered by unit tests on a hand-written fixture '

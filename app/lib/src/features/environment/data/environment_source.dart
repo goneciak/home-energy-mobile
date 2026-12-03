@@ -14,6 +14,10 @@ abstract interface class EnvironmentSource {
 
   Future<EnvironmentResult<WeatherEnvelope<List<DailyWeather>>>> weatherDaily();
 
+  /// `POST /weather/refresh`: asks GI Core to fetch the weather again; the
+  /// caller reads it afterwards. Sent once, never retried.
+  Future<void> refreshWeather();
+
   Future<EnvironmentResult<SolarStatus>> solarCurrent();
 
   Future<EnvironmentResult<PvForecast>> pvForecast();
@@ -48,6 +52,10 @@ final class GiCoreEnvironmentSource implements EnvironmentSource {
   Future<EnvironmentResult<WeatherEnvelope<List<DailyWeather>>>>
   weatherDaily() =>
       _client.weatherDaily(homeId: homeId, cancelToken: cancelToken);
+
+  // A write: not cancelled when the home is left.
+  @override
+  Future<void> refreshWeather() => _client.weatherRefresh(homeId: homeId);
 
   @override
   Future<EnvironmentResult<SolarStatus>> solarCurrent() =>

@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gi_core_api/gi_core_api.dart';
+import 'package:gi_home/src/core/data/scope_key.dart';
 import 'package:gi_home/src/features/appliance/application/core_client_providers.dart';
 import 'package:gi_home/src/features/environment/data/environment_source.dart';
 import 'package:gi_home/src/features/homes/application/data_scope.dart';
@@ -32,13 +35,25 @@ ScheduleZone houseZone(Ref ref) =>
     ref.watch(scheduleClockProvider.select((clock) => clock.zone)) ??
     const PhoneScheduleZone();
 
-/// `GET /weather/current`, loaded when the weather screen opens and again
-/// on pull-to-refresh.
+/// `GET /weather/current` for the data of [scope] (`DataScope.key`): read for
+/// the Home tile, again each time the weather screen opens and on refresh.
+///
+/// Keyed by [scope] because Home keeps it alive across a change of home, and
+/// a provider rebuilt in place would go on showing the previous home's value
+/// while the new read runs or after it failed.
 @riverpod
 Future<EnvironmentResult<WeatherEnvelope<CurrentWeather>>> weatherCurrent(
   Ref ref,
-) =>
-    ref.holdForScope() ?? ref.watch(environmentSourceProvider).weatherCurrent();
+  ScopeKey? scope,
+) {
+  // A home that was just left may be rebuilt once more before its listeners
+  // move on: it must not read for the new home.
+  if (!ref.watch(dataScopeProvider.select((data) => data.key == scope))) {
+    return Completer<Never>().future;
+  }
+  return ref.holdForScope() ??
+      ref.watch(environmentSourceProvider).weatherCurrent();
+}
 
 /// `GET /weather/hourly` (at most 72 hours, UTC).
 @riverpod

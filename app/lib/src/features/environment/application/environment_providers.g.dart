@@ -112,14 +112,22 @@ final class HouseZoneProvider
 
 String _$houseZoneHash() => r'531fdf83b897fc7fee6c802a2080500e99145156';
 
-/// `GET /weather/current`, loaded when the weather screen opens and again
-/// on pull-to-refresh.
+/// `GET /weather/current` for the data of [scope] (`DataScope.key`): read for
+/// the Home tile, again each time the weather screen opens and on refresh.
+///
+/// Keyed by [scope] because Home keeps it alive across a change of home, and
+/// a provider rebuilt in place would go on showing the previous home's value
+/// while the new read runs or after it failed.
 
 @ProviderFor(weatherCurrent)
-final weatherCurrentProvider = WeatherCurrentProvider._();
+final weatherCurrentProvider = WeatherCurrentFamily._();
 
-/// `GET /weather/current`, loaded when the weather screen opens and again
-/// on pull-to-refresh.
+/// `GET /weather/current` for the data of [scope] (`DataScope.key`): read for
+/// the Home tile, again each time the weather screen opens and on refresh.
+///
+/// Keyed by [scope] because Home keeps it alive across a change of home, and
+/// a provider rebuilt in place would go on showing the previous home's value
+/// while the new read runs or after it failed.
 
 final class WeatherCurrentProvider
     extends
@@ -131,21 +139,32 @@ final class WeatherCurrentProvider
     with
         $FutureModifier<EnvironmentResult<WeatherEnvelope<CurrentWeather>>>,
         $FutureProvider<EnvironmentResult<WeatherEnvelope<CurrentWeather>>> {
-  /// `GET /weather/current`, loaded when the weather screen opens and again
-  /// on pull-to-refresh.
-  WeatherCurrentProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'weatherCurrentProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
+  /// `GET /weather/current` for the data of [scope] (`DataScope.key`): read for
+  /// the Home tile, again each time the weather screen opens and on refresh.
+  ///
+  /// Keyed by [scope] because Home keeps it alive across a change of home, and
+  /// a provider rebuilt in place would go on showing the previous home's value
+  /// while the new read runs or after it failed.
+  WeatherCurrentProvider._({
+    required WeatherCurrentFamily super.from,
+    required ScopeKey? super.argument,
+  }) : super(
+         retry: null,
+         name: r'weatherCurrentProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
   String debugGetCreateSourceHash() => _$weatherCurrentHash();
+
+  @override
+  String toString() {
+    return r'weatherCurrentProvider'
+        ''
+        '($argument)';
+  }
 
   @$internal
   @override
@@ -154,11 +173,58 @@ final class WeatherCurrentProvider
 
   @override
   FutureOr<EnvironmentResult<WeatherEnvelope<CurrentWeather>>> create(Ref ref) {
-    return weatherCurrent(ref);
+    final argument = this.argument as ScopeKey?;
+    return weatherCurrent(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is WeatherCurrentProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
   }
 }
 
-String _$weatherCurrentHash() => r'4d6b6b767b4aecacc1a6fa96a9051244c7d374f7';
+String _$weatherCurrentHash() => r'68b0458c729e9801cc9893da391e6cddb2f31599';
+
+/// `GET /weather/current` for the data of [scope] (`DataScope.key`): read for
+/// the Home tile, again each time the weather screen opens and on refresh.
+///
+/// Keyed by [scope] because Home keeps it alive across a change of home, and
+/// a provider rebuilt in place would go on showing the previous home's value
+/// while the new read runs or after it failed.
+
+final class WeatherCurrentFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<EnvironmentResult<WeatherEnvelope<CurrentWeather>>>,
+          ScopeKey?
+        > {
+  WeatherCurrentFamily._()
+    : super(
+        retry: null,
+        name: r'weatherCurrentProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// `GET /weather/current` for the data of [scope] (`DataScope.key`): read for
+  /// the Home tile, again each time the weather screen opens and on refresh.
+  ///
+  /// Keyed by [scope] because Home keeps it alive across a change of home, and
+  /// a provider rebuilt in place would go on showing the previous home's value
+  /// while the new read runs or after it failed.
+
+  WeatherCurrentProvider call(ScopeKey? scope) =>
+      WeatherCurrentProvider._(argument: scope, from: this);
+
+  @override
+  String toString() => r'weatherCurrentProvider';
+}
 
 /// `GET /weather/hourly` (at most 72 hours, UTC).
 

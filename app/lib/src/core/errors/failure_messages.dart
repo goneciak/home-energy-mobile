@@ -47,6 +47,12 @@ String? deviceCommandFailureMessage(
 
 String _genericFailureMessage(AppLocalizations l10n, Object error) =>
     switch (error) {
+      UnreachableFailure(reason: RemoteFailureReasons.signInRequired) =>
+        l10n.remoteErrorSignInRequired,
+      UnreachableFailure(reason: RemoteFailureReasons.accessDenied) =>
+        l10n.remoteStateAccessDenied,
+      UnreachableFailure(reason: RemoteFailureReasons.unavailable) =>
+        l10n.remoteErrorUnavailable,
       UnreachableFailure() => l10n.errorUnreachable,
       TimeoutFailure() => l10n.errorTimeout,
       LocalNetworkDeniedFailure() => l10n.errorLocalNetworkDenied,

@@ -4,6 +4,7 @@ import 'package:gi_home/src/features/account/presentation/account_prompt_host.da
 import 'package:gi_home/src/features/attention/application/attention_feed_notifier.dart';
 import 'package:gi_home/src/features/homes/presentation/home_bound.dart';
 import 'package:gi_home/src/features/pairing/presentation/pairing_host.dart';
+import 'package:gi_home/src/features/remote/presentation/remote_status_bar.dart';
 import 'package:gi_home/src/features/settings/application/settings_providers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,27 +25,33 @@ class AppShell extends StatelessWidget {
       body: AbandonedCommandNotice(
         child: PairingHost(child: AccountPromptHost(child: navigationShell)),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) => navigationShell.goBranch(
-          index,
-          initialLocation: index == navigationShell.currentIndex,
-        ),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home),
-            label: l10n.navHome,
-          ),
-          NavigationDestination(
-            icon: const AttentionTabIcon(selected: false),
-            selectedIcon: const AttentionTabIcon(selected: true),
-            label: l10n.navAttention,
-          ),
-          NavigationDestination(
-            icon: const SettingsTabIcon(selected: false),
-            selectedIcon: const SettingsTabIcon(selected: true),
-            label: l10n.navSettings,
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const RemoteStatusBar(),
+          NavigationBar(
+            selectedIndex: navigationShell.currentIndex,
+            onDestinationSelected: (index) => navigationShell.goBranch(
+              index,
+              initialLocation: index == navigationShell.currentIndex,
+            ),
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(Icons.home_outlined),
+                selectedIcon: const Icon(Icons.home),
+                label: l10n.navHome,
+              ),
+              NavigationDestination(
+                icon: const AttentionTabIcon(selected: false),
+                selectedIcon: const AttentionTabIcon(selected: true),
+                label: l10n.navAttention,
+              ),
+              NavigationDestination(
+                icon: const SettingsTabIcon(selected: false),
+                selectedIcon: const SettingsTabIcon(selected: true),
+                label: l10n.navSettings,
+              ),
+            ],
           ),
         ],
       ),

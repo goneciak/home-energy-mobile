@@ -4000,4 +4000,167 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get unpairUnknown =>
       'Nie wiadomo, czy urządzenie zostało rozparowane. Sprawdź jego stan, zanim spróbujesz ponownie.';
+
+  @override
+  String get remoteEntry => 'Połącz zdalnie (GI Cloud)';
+
+  @override
+  String get remoteTitle => 'Dostęp zdalny (GI Cloud)';
+
+  @override
+  String get remoteIntro =>
+      'Zaloguj się do konta GI Cloud, tego samego co w konsoli w przeglądarce. Hasło nie jest zapisywane.';
+
+  @override
+  String get remoteAddressLabel => 'Adres konsoli GI Cloud';
+
+  @override
+  String get remoteAddressHint => 'np. console.example.com';
+
+  @override
+  String get remoteEmailLabel => 'E-mail konta GI Cloud';
+
+  @override
+  String get remotePasswordLabel => 'Hasło do GI Cloud';
+
+  @override
+  String get remoteSubmit => 'Zaloguj do GI Cloud';
+
+  @override
+  String get remoteChooseTitle => 'Wybierz urządzenie';
+
+  @override
+  String get remoteRoleOwner => 'Właściciel';
+
+  @override
+  String get remoteRoleService => 'Dostęp serwisowy';
+
+  @override
+  String get remoteSeparateAccountNote =>
+      'Konto GI Home (to z urządzenia) jest osobne od konta GI Cloud. Logujesz się na nie osobno.';
+
+  @override
+  String get remoteBadge => 'Połączenie zdalne (GI Cloud)';
+
+  @override
+  String get remoteSignInTitle => 'Logowanie do GI Cloud wygasło';
+
+  @override
+  String remoteSignInBody(String appliance, String console) {
+    return 'Zaloguj się ponownie, aby połączyć się z „$appliance” przez $console. Sesja GI Home zostaje.';
+  }
+
+  @override
+  String get remoteUseHomeNetwork => 'Połącz w sieci domowej';
+
+  @override
+  String get remoteSignOut => 'Wyloguj z GI Cloud';
+
+  @override
+  String get remoteSignOutSubtitle => 'Sesja GI Home zostaje na tym telefonie.';
+
+  @override
+  String get remoteStateOffline =>
+      'GI Home nie odpowiada przez GI Cloud. Sprawdź, czy urządzenie ma prąd, internet i włączony dostęp zdalny.';
+
+  @override
+  String get remoteStateAccessDenied =>
+      'To konto GI Cloud nie ma dostępu do tego urządzenia.';
+
+  @override
+  String get remoteErrorAddress => 'Wpisz adres konsoli GI Cloud (https).';
+
+  @override
+  String get remoteErrorCredentials =>
+      'Nieprawidłowy e-mail lub hasło do GI Cloud.';
+
+  @override
+  String get remoteErrorNoAppliances =>
+      'Na tym koncie GI Cloud nie ma aktywnego urządzenia.';
+
+  @override
+  String get remoteErrorNotSetUp =>
+      'To urządzenie nie jest jeszcze skonfigurowane. Dokończ konfigurację w domu.';
+
+  @override
+  String get remoteErrorSignInRequired => 'Zaloguj się ponownie do GI Cloud.';
+
+  @override
+  String get remoteErrorCloudUnreachable =>
+      'Nie można połączyć się z GI Cloud. Sprawdź internet w telefonie i adres konsoli.';
+
+  @override
+  String get remoteErrorUnavailable =>
+      'Nie udało się połączyć zdalnie. Sprawdź internet w telefonie i spróbuj ponownie.';
+
+  @override
+  String get remoteErrorUnexpected =>
+      'Nieoczekiwana odpowiedź GI Cloud. Sprawdź adres konsoli.';
+
+  @override
+  String get weatherOldBanner => 'Dane pogodowe mają ponad 2 godziny.';
+
+  @override
+  String get weatherNoLocationBody =>
+      'Dom nie ma ustawionej lokalizacji. Ustaw ją w panelu GI Home.';
+
+  @override
+  String get weatherRefresh => 'Odśwież pogodę';
+
+  @override
+  String weatherRefreshFailed(String reason) {
+    return 'Nie udało się odświeżyć pogody. $reason';
+  }
+
+  @override
+  String get weatherRefreshNoLocation =>
+      'Nie można odświeżyć pogody: ustaw lokalizację domu w panelu GI Home.';
+
+  @override
+  String get weatherAttributionMetNo =>
+      'Dane pogodowe: MET Norway (CC BY 4.0). Zestawienia dzienne liczy GI Home.';
+
+  @override
+  String get weatherAttributionMetNoLink => 'Licencja danych MET Norway';
+
+  @override
+  String get pvAttributionOpenMeteo =>
+      'Dane o nasłonecznieniu: Open-Meteo.com (CC BY 4.0). Produkcję szacuje GI Home.';
+
+  @override
+  String get pvAttributionOpenMeteoLink => 'Strona Open-Meteo.com';
+
+  @override
+  String get solarDawn => 'Świt';
+
+  @override
+  String get solarDusk => 'Zmierzch';
+
+  @override
+  String solarAzimuth(String degrees) {
+    return 'Azymut słońca: $degrees°';
+  }
+
+  @override
+  String pvToday(String energy) {
+    return 'Dziś $energy kWh';
+  }
+
+  @override
+  String pvTomorrow(String energy) {
+    return 'Jutro $energy kWh';
+  }
+
+  @override
+  String get pvNextHoursTitle => 'Najbliższe 24 godziny';
+
+  @override
+  String pvNextHoursSemantics(String power, String time) {
+    return 'Prognoza na najbliższe 24 godziny: najwięcej $power kW o $time';
+  }
+
+  @override
+  String weatherHomeSummary(String temperature, String condition) {
+    return '$temperature · $condition';
+  }
 }

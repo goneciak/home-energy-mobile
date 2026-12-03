@@ -370,6 +370,20 @@ abstract final class GiEndpoints {
     homeScope: HomeScope.query,
   );
 
+  /// `POST /weather/refresh`: GI Core asks the weather provider again. The
+  /// answer (`201`, its raw cache row) is ignored; the weather is read
+  /// again instead. Never retried or replayed.
+  static const weatherRefresh = Endpoint(
+    id: 'EnvironmentController_refresh',
+    method: HttpMethod.post,
+    path: '/weather/refresh',
+    roles: {UserRole.owner, UserRole.admin, UserRole.service},
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m3,
+    feature: 'weather',
+    homeScope: HomeScope.query,
+  );
+
   /// `GET /pv/forecast`. 400 = no coordinates or no PV; 500 = Open-Meteo
   /// failed (no data). Not retried: a 5xx here is an upstream failure.
   static const pvForecast = Endpoint(
@@ -673,6 +687,7 @@ abstract final class GiEndpoints {
     weatherCurrent,
     weatherHourly,
     weatherDaily,
+    weatherRefresh,
     solarCurrent,
     pvForecast,
     pvHeatingPlan,

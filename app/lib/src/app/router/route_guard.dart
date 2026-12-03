@@ -30,6 +30,12 @@ abstract final class AppRoutes {
   /// candidate the user confirms keeps or replaces the profile.
   static const findAppliance = '/find-appliance';
 
+  /// "Connect remotely (GI Cloud)"; open with or without a saved appliance.
+  static const remoteConnect = '/remote-connect';
+
+  /// "GI Cloud sign-in expired", before everything of a remote instance.
+  static const cloudSignIn = '/cloud-sign-in';
+
   /// "Moje GI Home": the saved appliances. Open in every session phase while
   /// one is saved.
   static const instances = '/instances';
@@ -123,6 +129,7 @@ abstract final class AppRoutes {
     recover,
     selectHome,
     noHome,
+    cloudSignIn,
   };
 }
 
@@ -172,6 +179,7 @@ final class RouteGuardState {
     required this.session,
     required this.mustChangePassword,
     this.homes = HomeGate.none,
+    this.cloudSignInRequired = false,
   });
 
   final bool hasProfile;
@@ -180,6 +188,9 @@ final class RouteGuardState {
   final bool mustChangePassword;
   final HomeGate homes;
 
+  /// The instance in use is remote and GI Cloud has to be signed in to.
+  final bool cloudSignInRequired;
+
   @override
   bool operator ==(Object other) =>
       other is RouteGuardState &&
@@ -187,7 +198,8 @@ final class RouteGuardState {
       other.applianceInitialized == applianceInitialized &&
       other.session == session &&
       other.mustChangePassword == mustChangePassword &&
-      other.homes == homes;
+      other.homes == homes &&
+      other.cloudSignInRequired == cloudSignInRequired;
 
   @override
   int get hashCode => Object.hash(
@@ -196,21 +208,25 @@ final class RouteGuardState {
     session,
     mustChangePassword,
     homes,
+    cloudSignInRequired,
   );
 
   @override
   String toString() =>
       'RouteGuardState(profile: $hasProfile, initialized: '
       '$applianceInitialized, session: ${session.name}, '
+      'cloudSignIn: $cloudSignInRequired, '
       'mustChangePassword: $mustChangePassword, homes: ${homes.name})';
 }
 
 /// The redirect for [location] (path and query) under [state], or `null` to
 /// stay.
 ///
-/// Guards apply in order: no profile → connect; "Znajdź GI Home" and the
-/// saved appliances stay open while a profile exists; appliance not set up →
-/// setup required; session restoring or failed → restore; signed out →
+/// Guards apply in order: the remote connect screen is always open; no
+/// profile → connect; "Znajdź GI Home" and the saved appliances stay open
+/// while a profile exists; an expired GI Cloud sign-in → its screen;
+/// appliance not set up → setup required; session restoring or failed →
+/// restore; signed out →
 /// login (password recovery stays open); password change required →
 /// change password; a home to choose or none to access → the home gates;
 /// otherwise the shell.
@@ -239,9 +255,13 @@ String? resolveRedirect(RouteGuardState state, String location) {
     ).toString();
   }
 
+  if (uri.path == AppRoutes.remoteConnect) return null;
   if (!state.hasProfile) return goTo(AppRoutes.connect);
   if (uri.path == AppRoutes.findAppliance || uri.path == AppRoutes.instances) {
     return null;
+  }
+  if (state.cloudSignInRequired) {
+    return goTo(AppRoutes.cloudSignIn, keepFrom: true);
   }
   if (!state.applianceInitialized) return goTo(AppRoutes.setupRequired);
   switch (state.session) {

@@ -62,3 +62,7 @@ export 'src/probe/appliance_address.dart';
 export 'src/probe/appliance_probe.dart';
 export 'src/probe/capability_probe.dart';
 export 'src/probe/home_support.dart';
+export 'src/remote/cloud_models.dart';
+export 'src/remote/gi_cloud_client.dart';
+export 'src/remote/remote_gateway_adapter.dart';
+export 'src/remote/remote_session.dart';

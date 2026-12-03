@@ -244,4 +244,4 @@ final class GiCoreClientProvider
   }
 }
 
-String _$giCoreClientHash() => r'f101c5022da4ab6ea0c5224847cc1518cd81d8f2';
+String _$giCoreClientHash() => r'1edf52475492f84e25e4f1aed91b2b76ef461be0';

@@ -20,9 +20,7 @@ class SetupCheckController extends _$SetupCheckController {
     if (profile == null) return;
     state = const AsyncLoading();
     final result = await AsyncValue.guard(() async {
-      final probe = await ref
-          .read(applianceProbeProvider)
-          .probe(profile.baseUrl);
+      final probe = await probeFor(ref, profile).probe(profile.baseUrl);
       if (probe.setup.initialized) {
         if (!ref.mounted) return false;
         final applied = await ref

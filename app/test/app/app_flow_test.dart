@@ -289,6 +289,8 @@ void main() {
       'GET /api/v1/appliance/updates/status',
       'GET /api/v1/devices',
       'GET /api/v1/rooms',
+      // The weather entry, once (never polled).
+      'GET /api/v1/weather/current',
     });
     expect(vault.credential!.generation, 1);
   });

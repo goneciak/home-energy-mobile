@@ -40,6 +40,7 @@ Wpisy katalogu `GiEndpoints.all` (`packages/gi_core_api/lib/src/catalog/endpoint
 | `EnvironmentController_current` | GET | `/weather/current` | Bearer, każda rola | query | M3 | `weather` | `read` | `error_no_data`, `error_no_data_handwritten`, `ok_handwritten`, `stale_nulls_handwritten` | `environment_history_contract_test.dart`, `homes_contract_test.dart` |
 | `EnvironmentController_hourly` | GET | `/weather/hourly` | Bearer, każda rola | query | M3 | `weather` | `read` | `error_no_data`, `ok_handwritten` | `environment_history_contract_test.dart` |
 | `EnvironmentController_daily` | GET | `/weather/daily` | Bearer, każda rola | query | M3 | `weather` | `read` | `error_no_data`, `ok_handwritten` | `environment_history_contract_test.dart` |
+| `EnvironmentController_refresh` | POST | `/weather/refresh` | Bearer: OWNER, ADMIN, SERVICE | query | M3 | `weather` | `write` | `ok_handwritten` | zwolniony (niżej) |
 | `EnvironmentController_solarCurrent` | GET | `/solar/current` | Bearer, każda rola | query | M3 | `weather` | `read`, 2 ponowienia | `error_no_location`, `error_no_location_handwritten`, `ok_handwritten`, `polar_night_handwritten` | `environment_history_contract_test.dart` |
 | `EnvironmentController_pvForecast` | GET | `/pv/forecast` | Bearer, każda rola | query | M3 | `weather` | `read` | `error_not_configured`, `error_not_configured_handwritten`, `error_provider_handwritten`, `ok_handwritten` | `environment_history_contract_test.dart` |
 | `PvHeatingController_getPlan` | GET | `/devices/{id}/pv-heating-plan` | Bearer, każda rola | — | M3 | `device` | `read`, 2 ponowienia | `disabled`, `disabled_handwritten`, `hybrid_handwritten` | `schedules_contract_test.dart` |
@@ -83,6 +84,7 @@ Starsze wersje odpowiadają `HTTP_404`; aplikacja traktuje to jako brak funkcji.
 
 ## Zwolnienia z testu na żywo
 
+- `EnvironmentController_refresh`: Makes GI Core call the external weather provider, which contract tests must not do; covered by unit tests on a hand-written fixture and by tools/mock_core.
 - `BoilerConfigController_get`: The contract stacks seed no GI Boiler device and the route is absent on the pinned backend; covered by unit tests on a hand-written fixture and by tools/mock_core.
 - `DeviceEventsController_list`: The contract stacks record no device events and the route is absent on the pinned backend; covered by unit tests on a hand-written fixture and by tools/mock_core.
 - `HomesController_members`: Needs a home with members on the newer backend; covered by unit tests on a hand-written fixture and by tools/mock_core.

@@ -6694,6 +6694,276 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Nie wiadomo, czy urządzenie zostało rozparowane. Sprawdź jego stan, zanim spróbujesz ponownie.'**
   String get unpairUnknown;
+
+  /// No description provided for @remoteEntry.
+  ///
+  /// In pl, this message translates to:
+  /// **'Połącz zdalnie (GI Cloud)'**
+  String get remoteEntry;
+
+  /// No description provided for @remoteTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dostęp zdalny (GI Cloud)'**
+  String get remoteTitle;
+
+  /// No description provided for @remoteIntro.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zaloguj się do konta GI Cloud, tego samego co w konsoli w przeglądarce. Hasło nie jest zapisywane.'**
+  String get remoteIntro;
+
+  /// No description provided for @remoteAddressLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Adres konsoli GI Cloud'**
+  String get remoteAddressLabel;
+
+  /// No description provided for @remoteAddressHint.
+  ///
+  /// In pl, this message translates to:
+  /// **'np. console.example.com'**
+  String get remoteAddressHint;
+
+  /// No description provided for @remoteEmailLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'E-mail konta GI Cloud'**
+  String get remoteEmailLabel;
+
+  /// No description provided for @remotePasswordLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Hasło do GI Cloud'**
+  String get remotePasswordLabel;
+
+  /// No description provided for @remoteSubmit.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zaloguj do GI Cloud'**
+  String get remoteSubmit;
+
+  /// No description provided for @remoteChooseTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wybierz urządzenie'**
+  String get remoteChooseTitle;
+
+  /// No description provided for @remoteRoleOwner.
+  ///
+  /// In pl, this message translates to:
+  /// **'Właściciel'**
+  String get remoteRoleOwner;
+
+  /// No description provided for @remoteRoleService.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dostęp serwisowy'**
+  String get remoteRoleService;
+
+  /// No description provided for @remoteSeparateAccountNote.
+  ///
+  /// In pl, this message translates to:
+  /// **'Konto GI Home (to z urządzenia) jest osobne od konta GI Cloud. Logujesz się na nie osobno.'**
+  String get remoteSeparateAccountNote;
+
+  /// No description provided for @remoteBadge.
+  ///
+  /// In pl, this message translates to:
+  /// **'Połączenie zdalne (GI Cloud)'**
+  String get remoteBadge;
+
+  /// No description provided for @remoteSignInTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Logowanie do GI Cloud wygasło'**
+  String get remoteSignInTitle;
+
+  /// No description provided for @remoteSignInBody.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zaloguj się ponownie, aby połączyć się z „{appliance}” przez {console}. Sesja GI Home zostaje.'**
+  String remoteSignInBody(String appliance, String console);
+
+  /// No description provided for @remoteUseHomeNetwork.
+  ///
+  /// In pl, this message translates to:
+  /// **'Połącz w sieci domowej'**
+  String get remoteUseHomeNetwork;
+
+  /// No description provided for @remoteSignOut.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wyloguj z GI Cloud'**
+  String get remoteSignOut;
+
+  /// No description provided for @remoteSignOutSubtitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Sesja GI Home zostaje na tym telefonie.'**
+  String get remoteSignOutSubtitle;
+
+  /// No description provided for @remoteStateOffline.
+  ///
+  /// In pl, this message translates to:
+  /// **'GI Home nie odpowiada przez GI Cloud. Sprawdź, czy urządzenie ma prąd, internet i włączony dostęp zdalny.'**
+  String get remoteStateOffline;
+
+  /// No description provided for @remoteStateAccessDenied.
+  ///
+  /// In pl, this message translates to:
+  /// **'To konto GI Cloud nie ma dostępu do tego urządzenia.'**
+  String get remoteStateAccessDenied;
+
+  /// No description provided for @remoteErrorAddress.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wpisz adres konsoli GI Cloud (https).'**
+  String get remoteErrorAddress;
+
+  /// No description provided for @remoteErrorCredentials.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nieprawidłowy e-mail lub hasło do GI Cloud.'**
+  String get remoteErrorCredentials;
+
+  /// No description provided for @remoteErrorNoAppliances.
+  ///
+  /// In pl, this message translates to:
+  /// **'Na tym koncie GI Cloud nie ma aktywnego urządzenia.'**
+  String get remoteErrorNoAppliances;
+
+  /// No description provided for @remoteErrorNotSetUp.
+  ///
+  /// In pl, this message translates to:
+  /// **'To urządzenie nie jest jeszcze skonfigurowane. Dokończ konfigurację w domu.'**
+  String get remoteErrorNotSetUp;
+
+  /// No description provided for @remoteErrorSignInRequired.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zaloguj się ponownie do GI Cloud.'**
+  String get remoteErrorSignInRequired;
+
+  /// No description provided for @remoteErrorCloudUnreachable.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie można połączyć się z GI Cloud. Sprawdź internet w telefonie i adres konsoli.'**
+  String get remoteErrorCloudUnreachable;
+
+  /// No description provided for @remoteErrorUnavailable.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się połączyć zdalnie. Sprawdź internet w telefonie i spróbuj ponownie.'**
+  String get remoteErrorUnavailable;
+
+  /// No description provided for @remoteErrorUnexpected.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nieoczekiwana odpowiedź GI Cloud. Sprawdź adres konsoli.'**
+  String get remoteErrorUnexpected;
+
+  /// Warning above weather older than two hours.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dane pogodowe mają ponad 2 godziny.'**
+  String get weatherOldBanner;
+
+  /// Weather unavailable because the house location is missing.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dom nie ma ustawionej lokalizacji. Ustaw ją w panelu GI Home.'**
+  String get weatherNoLocationBody;
+
+  /// Button asking GI Home to fetch the weather again.
+  ///
+  /// In pl, this message translates to:
+  /// **'Odśwież pogodę'**
+  String get weatherRefresh;
+
+  /// Weather refresh failed; reason is a full sentence.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się odświeżyć pogody. {reason}'**
+  String weatherRefreshFailed(String reason);
+
+  /// Weather refresh refused without a location.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie można odświeżyć pogody: ustaw lokalizację domu w panelu GI Home.'**
+  String get weatherRefreshNoLocation;
+
+  /// Credit of the weather provider.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dane pogodowe: MET Norway (CC BY 4.0). Zestawienia dzienne liczy GI Home.'**
+  String get weatherAttributionMetNo;
+
+  /// Link to the licence of the weather data.
+  ///
+  /// In pl, this message translates to:
+  /// **'Licencja danych MET Norway'**
+  String get weatherAttributionMetNoLink;
+
+  /// Credit of the PV radiation data.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dane o nasłonecznieniu: Open-Meteo.com (CC BY 4.0). Produkcję szacuje GI Home.'**
+  String get pvAttributionOpenMeteo;
+
+  /// Link to the radiation data provider.
+  ///
+  /// In pl, this message translates to:
+  /// **'Strona Open-Meteo.com'**
+  String get pvAttributionOpenMeteoLink;
+
+  /// Civil dawn.
+  ///
+  /// In pl, this message translates to:
+  /// **'Świt'**
+  String get solarDawn;
+
+  /// Civil dusk.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zmierzch'**
+  String get solarDusk;
+
+  /// Compass bearing of the sun, from north.
+  ///
+  /// In pl, this message translates to:
+  /// **'Azymut słońca: {degrees}°'**
+  String solarAzimuth(String degrees);
+
+  /// PV estimate for today.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dziś {energy} kWh'**
+  String pvToday(String energy);
+
+  /// PV estimate for tomorrow.
+  ///
+  /// In pl, this message translates to:
+  /// **'Jutro {energy} kWh'**
+  String pvTomorrow(String energy);
+
+  /// Title of the hourly PV bars.
+  ///
+  /// In pl, this message translates to:
+  /// **'Najbliższe 24 godziny'**
+  String get pvNextHoursTitle;
+
+  /// Screen reader text of the PV bars.
+  ///
+  /// In pl, this message translates to:
+  /// **'Prognoza na najbliższe 24 godziny: najwięcej {power} kW o {time}'**
+  String pvNextHoursSemantics(String power, String time);
+
+  /// Current weather on the Home weather entry.
+  ///
+  /// In pl, this message translates to:
+  /// **'{temperature} · {condition}'**
+  String weatherHomeSummary(String temperature, String condition);
 }
 
 class _AppLocalizationsDelegate

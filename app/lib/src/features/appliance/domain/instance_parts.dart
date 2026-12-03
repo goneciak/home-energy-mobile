@@ -59,14 +59,15 @@ final class InstanceIdentity {
   };
 }
 
-/// How the phone reaches an instance. The only kind of path is the home
-/// network ([LanPath]).
+/// How the phone reaches an instance: directly in the home network
+/// ([LanPath]) or through GI Cloud ([RemotePath]).
 sealed class ConnectionPath {
   const new();
 
   /// Throws on anything that is not a stored path of a known kind.
   factory fromJson(Map<String, Object?> json) => switch (json['type']) {
     LanPath.type => LanPath.fromJson(json),
+    RemotePath.type => RemotePath.fromJson(json),
     final other => throw FormatException('unknown path type $other'),
   };
 
@@ -113,5 +114,76 @@ final class LanPath extends ConnectionPath {
     'baseUrl': baseUrl,
     'hosts': hosts,
     'cleartextNoticeShown': cleartextNoticeShown,
+  };
+}
+
+/// Which appliance of which GI Cloud console a remote instance is. Holds no
+/// secrets; the cloud token lives in secure storage.
+@immutable
+final class RemoteLink {
+  const new({required this.cloudOrigin, required this.applianceId});
+
+  /// Throws on anything that is not a stored link.
+  factory fromJson(Map<String, Object?> json) {
+    final cloudOrigin = json['cloudOrigin']! as String;
+    final applianceId = json['applianceId']! as String;
+    parseCloudOrigin(cloudOrigin);
+    if (!applianceIdPattern.hasMatch(applianceId)) {
+      throw const FormatException('not an appliance id');
+    }
+    return RemoteLink(cloudOrigin: cloudOrigin, applianceId: applianceId);
+  }
+
+  /// The console address, `https`.
+  final String cloudOrigin;
+  final String applianceId;
+
+  Map<String, Object?> toJson() => {
+    'cloudOrigin': cloudOrigin,
+    'applianceId': applianceId,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is RemoteLink &&
+      other.cloudOrigin == cloudOrigin &&
+      other.applianceId == applianceId;
+
+  @override
+  int get hashCode => Object.hash(cloudOrigin, applianceId);
+}
+
+/// A connection through the GI Cloud gateway.
+@immutable
+final class RemotePath extends ConnectionPath {
+  const new({required this.link, required this.baseUrl});
+
+  /// Rejects an address that is not the linked appliance's own: the gateway
+  /// cookie goes to [baseUrl].
+  factory fromJson(Map<String, Object?> json) {
+    final link = RemoteLink.fromJson(json);
+    final baseUrl = json['baseUrl']! as String;
+    if (!isRemoteOrigin(
+      Uri.parse(baseUrl),
+      Uri.parse(link.cloudOrigin),
+      link.applianceId,
+    )) {
+      throw const FormatException('not a remote address of this appliance');
+    }
+    return RemotePath(link: link, baseUrl: baseUrl);
+  }
+
+  static const type = 'remote';
+
+  final RemoteLink link;
+
+  /// `https://<applianceId>.<remote domain>`.
+  final String baseUrl;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'type': type,
+    ...link.toJson(),
+    'baseUrl': baseUrl,
   };
 }

@@ -13,6 +13,7 @@ typedef ApplianceConnection = ({
   String profileId,
   String baseUrl,
   DateTime? initializedAt,
+  RemoteLink? remote,
 });
 
 /// One GI Home saved on this phone: its [identity] and the [path] to it, in
@@ -58,6 +59,10 @@ abstract class ApplianceProfile with _$ApplianceProfile {
     /// when an `http://` address of this profile was confirmed. A new
     /// profile (a replaced appliance) starts without it.
     @Default(false) bool cleartextNoticeShown,
+
+    /// Set for an instance reached through GI Cloud; [baseUrl] is then its
+    /// remote address.
+    RemoteLink? remote,
   }) = _ApplianceProfile;
 
   const new _();
@@ -82,6 +87,18 @@ abstract class ApplianceProfile with _$ApplianceProfile {
           hosts: path.hosts,
           cleartextNoticeShown: path.cleartextNoticeShown,
         )._withActiveFirst(),
+        RemotePath() => ApplianceProfile(
+          profileId: identity.profileId,
+          label: identity.label,
+          customLabel: identity.customLabel,
+          deviceName: identity.deviceName,
+          initializedAt: identity.initializedAt,
+          lastUserEmail: identity.lastUserEmail,
+          lastUserId: identity.lastUserId,
+          baseUrl: path.baseUrl,
+          hosts: [path.baseUrl],
+          remote: path.link,
+        ),
       };
 
   /// A new profile for an appliance confirmed on the connect screen.
@@ -117,11 +134,14 @@ abstract class ApplianceProfile with _$ApplianceProfile {
     lastUserId: lastUserId,
   );
 
-  LanPath get path => LanPath(
-    baseUrl: baseUrl,
-    hosts: knownHosts,
-    cleartextNoticeShown: cleartextNoticeShown,
-  );
+  ConnectionPath get path => switch (remote) {
+    final link? => RemotePath(link: link, baseUrl: baseUrl),
+    null => LanPath(
+      baseUrl: baseUrl,
+      hosts: knownHosts,
+      cleartextNoticeShown: cleartextNoticeShown,
+    ),
+  };
 
   /// The name shown to the user.
   String get displayName {
@@ -160,8 +180,14 @@ abstract class ApplianceProfile with _$ApplianceProfile {
   /// stored session is kept.
   ApplianceProfile movedTo(String origin) => copyWith(
     baseUrl: origin,
-    hosts: [origin, ...knownHosts],
+    // A remote address is never an address in the home network.
+    hosts: [origin, if (remote == null) ...knownHosts],
+    remote: null,
   )._withActiveFirst();
+
+  /// The appliance is reached through GI Cloud from now on, at [origin].
+  ApplianceProfile movedToRemote(RemoteLink link, String origin) =>
+      copyWith(baseUrl: origin, hosts: [origin], remote: link);
 
   /// [hosts] with [baseUrl] first, de-duplicated and capped at [maxHosts].
   ApplianceProfile _withActiveFirst() {
@@ -169,8 +195,12 @@ abstract class ApplianceProfile with _$ApplianceProfile {
     return copyWith(hosts: known);
   }
 
-  ApplianceConnection get connection =>
-      (profileId: profileId, baseUrl: baseUrl, initializedAt: initializedAt);
+  ApplianceConnection get connection => (
+    profileId: profileId,
+    baseUrl: baseUrl,
+    initializedAt: initializedAt,
+    remote: remote,
+  );
 
   /// Records the fingerprint once the appliance reports it is set up.
   ApplianceProfile withSetup(SetupStatus setup) => copyWith(

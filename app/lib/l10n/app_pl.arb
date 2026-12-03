@@ -2998,5 +2998,147 @@
   "unpairDoneCloudPending": "Urządzenie rozparowano w domu, ale GI Cloud nie potwierdził unieważnienia jego tożsamości. Rozparuj je na jego ekranie.",
   "@unpairDoneCloudPending": {"description": "Pairing a device by code and unpairing it."},
   "unpairUnknown": "Nie wiadomo, czy urządzenie zostało rozparowane. Sprawdź jego stan, zanim spróbujesz ponownie.",
-  "@unpairUnknown": {"description": "Pairing a device by code and unpairing it."}
+  "@unpairUnknown": {"description": "Pairing a device by code and unpairing it."},
+  "remoteEntry": "Połącz zdalnie (GI Cloud)",
+  "remoteTitle": "Dostęp zdalny (GI Cloud)",
+  "remoteIntro": "Zaloguj się do konta GI Cloud, tego samego co w konsoli w przeglądarce. Hasło nie jest zapisywane.",
+  "remoteAddressLabel": "Adres konsoli GI Cloud",
+  "remoteAddressHint": "np. console.example.com",
+  "remoteEmailLabel": "E-mail konta GI Cloud",
+  "remotePasswordLabel": "Hasło do GI Cloud",
+  "remoteSubmit": "Zaloguj do GI Cloud",
+  "remoteChooseTitle": "Wybierz urządzenie",
+  "remoteRoleOwner": "Właściciel",
+  "remoteRoleService": "Dostęp serwisowy",
+  "remoteSeparateAccountNote": "Konto GI Home (to z urządzenia) jest osobne od konta GI Cloud. Logujesz się na nie osobno.",
+  "remoteBadge": "Połączenie zdalne (GI Cloud)",
+  "remoteSignInTitle": "Logowanie do GI Cloud wygasło",
+  "remoteSignInBody": "Zaloguj się ponownie, aby połączyć się z „{appliance}” przez {console}. Sesja GI Home zostaje.",
+  "@remoteSignInBody": {
+    "placeholders": {
+      "appliance": {
+        "type": "String"
+      },
+      "console": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteUseHomeNetwork": "Połącz w sieci domowej",
+  "remoteSignOut": "Wyloguj z GI Cloud",
+  "remoteSignOutSubtitle": "Sesja GI Home zostaje na tym telefonie.",
+  "remoteStateOffline": "GI Home nie odpowiada przez GI Cloud. Sprawdź, czy urządzenie ma prąd, internet i włączony dostęp zdalny.",
+  "remoteStateAccessDenied": "To konto GI Cloud nie ma dostępu do tego urządzenia.",
+  "remoteErrorAddress": "Wpisz adres konsoli GI Cloud (https).",
+  "remoteErrorCredentials": "Nieprawidłowy e-mail lub hasło do GI Cloud.",
+  "remoteErrorNoAppliances": "Na tym koncie GI Cloud nie ma aktywnego urządzenia.",
+  "remoteErrorNotSetUp": "To urządzenie nie jest jeszcze skonfigurowane. Dokończ konfigurację w domu.",
+  "remoteErrorSignInRequired": "Zaloguj się ponownie do GI Cloud.",
+  "remoteErrorCloudUnreachable": "Nie można połączyć się z GI Cloud. Sprawdź internet w telefonie i adres konsoli.",
+  "remoteErrorUnavailable": "Nie udało się połączyć zdalnie. Sprawdź internet w telefonie i spróbuj ponownie.",
+  "remoteErrorUnexpected": "Nieoczekiwana odpowiedź GI Cloud. Sprawdź adres konsoli.",
+  "weatherOldBanner": "Dane pogodowe mają ponad 2 godziny.",
+  "@weatherOldBanner": {
+    "description": "Warning above weather older than two hours."
+  },
+  "weatherNoLocationBody": "Dom nie ma ustawionej lokalizacji. Ustaw ją w panelu GI Home.",
+  "@weatherNoLocationBody": {
+    "description": "Weather unavailable because the house location is missing."
+  },
+  "weatherRefresh": "Odśwież pogodę",
+  "@weatherRefresh": {
+    "description": "Button asking GI Home to fetch the weather again."
+  },
+  "weatherRefreshFailed": "Nie udało się odświeżyć pogody. {reason}",
+  "@weatherRefreshFailed": {
+    "description": "Weather refresh failed; reason is a full sentence.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherRefreshNoLocation": "Nie można odświeżyć pogody: ustaw lokalizację domu w panelu GI Home.",
+  "@weatherRefreshNoLocation": {
+    "description": "Weather refresh refused without a location."
+  },
+  "weatherAttributionMetNo": "Dane pogodowe: MET Norway (CC BY 4.0). Zestawienia dzienne liczy GI Home.",
+  "@weatherAttributionMetNo": {
+    "description": "Credit of the weather provider."
+  },
+  "weatherAttributionMetNoLink": "Licencja danych MET Norway",
+  "@weatherAttributionMetNoLink": {
+    "description": "Link to the licence of the weather data."
+  },
+  "pvAttributionOpenMeteo": "Dane o nasłonecznieniu: Open-Meteo.com (CC BY 4.0). Produkcję szacuje GI Home.",
+  "@pvAttributionOpenMeteo": {
+    "description": "Credit of the PV radiation data."
+  },
+  "pvAttributionOpenMeteoLink": "Strona Open-Meteo.com",
+  "@pvAttributionOpenMeteoLink": {
+    "description": "Link to the radiation data provider."
+  },
+  "solarDawn": "Świt",
+  "@solarDawn": {
+    "description": "Civil dawn."
+  },
+  "solarDusk": "Zmierzch",
+  "@solarDusk": {
+    "description": "Civil dusk."
+  },
+  "solarAzimuth": "Azymut słońca: {degrees}°",
+  "@solarAzimuth": {
+    "description": "Compass bearing of the sun, from north.",
+    "placeholders": {
+      "degrees": {
+        "type": "String"
+      }
+    }
+  },
+  "pvToday": "Dziś {energy} kWh",
+  "@pvToday": {
+    "description": "PV estimate for today.",
+    "placeholders": {
+      "energy": {
+        "type": "String"
+      }
+    }
+  },
+  "pvTomorrow": "Jutro {energy} kWh",
+  "@pvTomorrow": {
+    "description": "PV estimate for tomorrow.",
+    "placeholders": {
+      "energy": {
+        "type": "String"
+      }
+    }
+  },
+  "pvNextHoursTitle": "Najbliższe 24 godziny",
+  "@pvNextHoursTitle": {
+    "description": "Title of the hourly PV bars."
+  },
+  "pvNextHoursSemantics": "Prognoza na najbliższe 24 godziny: najwięcej {power} kW o {time}",
+  "@pvNextHoursSemantics": {
+    "description": "Screen reader text of the PV bars.",
+    "placeholders": {
+      "power": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherHomeSummary": "{temperature} · {condition}",
+  "@weatherHomeSummary": {
+    "description": "Current weather on the Home weather entry.",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      },
+      "condition": {
+        "type": "String"
+      }
+    }
+  }
 }

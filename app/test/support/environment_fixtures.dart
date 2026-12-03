@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/features/environment/data/environment_source.dart';
 
@@ -17,6 +19,7 @@ class FakeEnvironmentSource implements EnvironmentSource {
     PvHeatingPlan? plan,
     this.weatherError,
     this.planError,
+    this.refreshError,
   }) : plan = plan ?? disabledPlan();
 
   /// Everything the appliance can show.
@@ -42,7 +45,20 @@ class FakeEnvironmentSource implements EnvironmentSource {
   /// Thrown by the plan read when set.
   final ApiFailure? planError;
 
+  /// Thrown by the refresh when set.
+  final ApiFailure? refreshError;
+
+  /// Holds the refresh back until completed, when set.
+  Completer<void>? refreshGate;
+
   final List<String> calls = [];
+
+  @override
+  Future<void> refreshWeather() async {
+    calls.add('refreshWeather');
+    await refreshGate?.future;
+    if (refreshError case final error?) throw error;
+  }
 
   Future<T> _answer<T>(String name, T value, [ApiFailure? error]) async {
     calls.add(name);
@@ -149,7 +165,9 @@ SolarStatus solarStatusFixture() => SolarStatus(
   currentElevationDegrees: 16.4,
   currentAzimuthDegrees: 182,
   aboveHorizon: true,
+  dawn: DateTime.utc(2026, 11, 22, 5, 36),
   sunrise: DateTime.utc(2026, 11, 22, 6, 13),
+  dusk: DateTime.utc(2026, 11, 22, 15, 11),
   sunset: DateTime.utc(2026, 11, 22, 14, 33),
   dayLengthSeconds: 8 * 3600 + 20 * 60,
 );
