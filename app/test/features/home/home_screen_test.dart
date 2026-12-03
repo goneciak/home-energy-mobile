@@ -9,10 +9,12 @@ import 'package:gi_home/src/core/widgets/permission_state.dart';
 import 'package:gi_home/src/core/widgets/skeleton.dart';
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/devices/application/device_repositories.dart';
+import 'package:gi_home/src/features/environment/application/environment_providers.dart';
 import 'package:gi_home/src/features/home/presentation/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/accessibility.dart';
+import '../../support/environment_fixtures.dart';
 import '../../support/fake_device_source.dart';
 import '../../support/fixtures.dart';
 import '../../support/test_app.dart';
@@ -51,6 +53,57 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  group('weather tile', () {
+    Future<void> pumpWith(
+      WidgetTester tester,
+      FakeEnvironmentSource environment,
+    ) async {
+      clock = environmentNow;
+      tester.view
+        ..physicalSize = const Size(1200, 6000)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        testScreen(
+          const HomeScreen(),
+          overrides: [
+            deviceReadSourceProvider.overrideWithValue(source),
+            environmentSourceProvider.overrideWithValue(environment),
+            currentUserProvider.overrideWithValue(null),
+            appForegroundProvider.overrideWithValue(AppForeground()),
+            clockProvider.overrideWithValue(() => clock),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('temperature and condition, read once without polling', (
+      tester,
+    ) async {
+      final environment = FakeEnvironmentSource.available();
+      await pumpWith(tester, environment);
+      expect(find.text('3,4 °C · Częściowe zachmurzenie'), findsOneWidget);
+      await tester.pump(const Duration(minutes: 5));
+      expect(environment.calls, ['weatherCurrent']);
+    });
+
+    testWidgets('without data: the plain entry, no error', (tester) async {
+      await pumpWith(
+        tester,
+        FakeEnvironmentSource(weatherError: const ApiFailure.unreachable()),
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('home-weather')),
+          matching: find.textContaining('°C'),
+        ),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('home-weather')), findsOneWidget);
+    });
+  });
 
   testWidgets('recorded devices are grouped by the recorded rooms', (
     tester,

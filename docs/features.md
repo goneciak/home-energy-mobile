@@ -80,7 +80,14 @@ Decyzje: ADR [0010](decisions/0010-schedule-clock-utc.md)–[0014](decisions/001
   domu za flagą `scheduleClockConversion`.
 - **Pogoda, słońce, PV, plan grzania PV:** 503 pogody i 400 słońca lub
   prognozy PV to „brak danych / nie skonfigurowano”; 500 prognozy PV
-  (awaria Open-Meteo) też. Ikony met.no jak w GI UI.
+  (awaria Open-Meteo) też. Ikony met.no jak w GI UI. Słońce: świt, zmierzch i
+  azymut. PV: suma na dziś i jutro oraz słupki na 24 godziny według czasu domu.
+  Ostrzeżenie o danych starszych niż 2 godziny; 503 pogody przy braku
+  lokalizacji domu odsyła do panelu GI Home. Przycisk odświeżania
+  (`POST /weather/refresh`; OWNER, ADMIN, SERVICE) wysyła żądanie raz, bez
+  ponawiania, i czyta pogodę ponownie; potem minuta przerwy. Wejście „Pogoda i
+  słońce” na Home pokazuje świeżą temperaturę (jeden odczyt, bez odpytywania).
+  Pod danymi źródła z linkami: MET Norway i Open-Meteo (poza trybem demo).
 - **Historia encji:** 1 h, 6 h, 24 h, 7 d; wykres schodkowy z LTTB w
   izolacie; „Pokaż jako tabelę” dla czytników ekranu.
 - **Uwaga** (wyliczana z `GET /devices`), snapshot offline, ETag za flagą
@@ -429,6 +436,47 @@ czekają na ustalenia po stronie GI Core.
 Ekran działa w trybie demo (zaproszenie `DEMO-INVITATION` dołącza do kolejnego
 domu, a pusty dom „Warsztat” pozwala wypróbować przenoszenie) oraz wobec
 `tools/mock_core`.
+
+# Dodawanie urządzenia kodem i rozparowanie
+
+Na GI Core z domami i trasami parowania właściciel dodaje urządzenie GI Home
+kodem z jego ekranu. Wejście **Dodaj urządzenie** jest w **Ustawieniach** i na
+ekranie **Dom**. Widzi je tylko konto z rolą OWNER lub ADMIN w instancji, które
+jest zarazem właścicielem bieżącego domu.
+
+## Przebieg
+
+1. Na urządzeniu: Menu, System, Sparuj z GI Home. Urządzenie pokazuje kod.
+2. W aplikacji: kod (wielkość liter i myślnik nie mają znaczenia; O, I, L są
+   czytane jako 0, 1, 1), nazwa (1–80 znaków), bieżący dom i opcjonalnie jego
+   pomieszczenie.
+3. Na urządzeniu: przytrzymanie przycisku Potwierdź. Aplikacja sprawdza stan co
+   około 2 s, tylko na pierwszym planie i tylko przy wybranym domu parowania.
+   GI Home kończy swoją część parowania właśnie przy tych odczytach.
+4. Po sukcesie można otworzyć nowe urządzenie. Dopóki nie prześle pierwszych
+   danych, ekran szczegółów mówi, że na nie czeka.
+
+Kod jest ważny 10 minut. Parowanie można anulować. Żadne wysłanie nie jest
+powtarzane samoczynnie; po niepewnym wyniku ten sam kod można wysłać ponownie,
+a GI Home zwróci to samo parowanie (z nazwą i pomieszczeniem z pierwszego
+wysłania). Aplikacja zapamiętuje identyfikator otwartego parowania (nie kod),
+osobno dla konta i domu, przez godzinę.
+
+## Rozparowanie
+
+Na ekranie szczegółów urządzenia GI Edge właściciel może je rozparować po
+potwierdzeniu: dane dostępu urządzenia są unieważniane, wpis i historia
+zostają, urządzenie jest widoczne jako offline, a ponowne parowanie tworzy nowy
+wpis. Urządzenie trzeba rozparować także na jego ekranie. Gdy GI Cloud nie
+potwierdzi unieważnienia tożsamości, aplikacja to mówi.
+
+## Czego aplikacja nie robi
+
+Nie skanuje kodów QR, nie potwierdza parowania za urządzenie i nie ma
+przełącznika dostępu urządzeń przez Relay. W trybie demo działa dowolny pełny
+kod poza `0000-0000`, a potwierdzenie jest symulowane. `tools/mock_core`
+obsługuje te same trasy. Parowania nie sprawdzono z prawdziwym GI Core,
+urządzeniem ani GI Cloud.
 
 # Skrót do GI Boiler na ekranie Dom
 

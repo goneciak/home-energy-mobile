@@ -10,10 +10,13 @@ import 'package:gi_home/src/core/theme/gi_tokens.dart';
 import 'package:gi_home/src/core/widgets/centered_form.dart';
 import 'package:gi_home/src/core/widgets/message_banner.dart';
 import 'package:gi_home/src/core/widgets/open_app_settings_button.dart';
+import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
 import 'package:gi_home/src/features/appliance/presentation/instances_button.dart';
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/devices/application/device_snapshot.dart';
 import 'package:gi_home/src/features/devices/presentation/offline_snapshot_view.dart';
+import 'package:gi_home/src/features/remote/application/remote_providers.dart';
+import 'package:gi_home/src/features/remote/presentation/remote_status_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,7 +39,13 @@ class SessionRestoreScreen extends ConsumerWidget {
         error is UnreachableFailure ||
         error is TimeoutFailure ||
         error is LocalNetworkDeniedFailure;
-    final snapshot = unreachable
+    final remote = ref.watch(applianceProfileProvider)?.remote != null;
+    // The gateway answers 503 for an appliance that does not answer it.
+    final offline =
+        remote &&
+        ref.watch(activeRemoteStateProvider) ==
+            RemoteAccessState.applianceOffline;
+    final snapshot = unreachable || offline
         ? ref.watch(offlineSnapshotProvider).value
         : null;
 
@@ -64,7 +73,9 @@ class SessionRestoreScreen extends ConsumerWidget {
                 ),
                 SizedBox(height: tokens.gap),
                 MessageBanner(
-                  message: failureMessage(l10n, error),
+                  message: offline
+                      ? l10n.remoteStateOffline
+                      : failureMessage(l10n, error),
                   detail: vaultUnavailable
                       ? l10n.restoreVaultUnavailableHint
                       : failureRequestIdLine(l10n, error),
@@ -81,7 +92,7 @@ class SessionRestoreScreen extends ConsumerWidget {
                 ),
                 // The appliance may answer elsewhere, or another one may
                 // stand in its place (plan §9.2).
-                if (!vaultUnavailable) ...[
+                if (!vaultUnavailable && !remote) ...[
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
                     onPressed: () =>
@@ -92,6 +103,7 @@ class SessionRestoreScreen extends ConsumerWidget {
                 ],
                 const SizedBox(height: 8),
                 const InstancesButton(),
+                if (remote) const RemoteStatusBar(),
                 if (snapshot != null) ...[
                   SizedBox(height: tokens.gap * 1.5),
                   OfflineSnapshotView(

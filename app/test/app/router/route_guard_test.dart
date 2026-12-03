@@ -8,7 +8,9 @@ RouteGuardState guard({
   bool initialized = true,
   SessionPhase session = SessionPhase.signedIn,
   bool mustChangePassword = false,
+  bool cloudSignInRequired = false,
 }) => RouteGuardState(
+  cloudSignInRequired: cloudSignInRequired,
   hasProfile: hasProfile,
   applianceInitialized: initialized,
   session: session,
@@ -41,6 +43,19 @@ String settle(RouteGuardState state, String location) {
 }
 
 void main() {
+  test('an expired GI Cloud sign-in gates the app, not the ways out', () {
+    final expired = guard(cloudSignInRequired: true);
+    expect(settle(expired, AppRoutes.home), AppRoutes.cloudSignIn);
+    expect(settle(expired, AppRoutes.login), AppRoutes.cloudSignIn);
+    for (final open in [AppRoutes.remoteConnect, AppRoutes.instances]) {
+      expect(resolveRedirect(expired, open), isNull, reason: open);
+    }
+    expect(
+      settle(guard(), AppRoutes.cloudSignIn),
+      isNot(AppRoutes.cloudSignIn),
+    );
+  });
+
   group('resolveRedirect', () {
     test('no profile → connect, whatever else is true', () {
       final state = guard(hasProfile: false, initialized: false);

@@ -38,6 +38,7 @@ powodu podanego w komórce. Nie ma komórek z nierozwiązaną luką.
 | Przywracanie sesji | tak | nie dotyczy | nie dotyczy | tak | tak | nie dotyczy | tak | tak | nie dotyczy | nie dotyczy | nie dotyczy |
 | Znajdź GI Home | tak | tak | nie dotyczy | tak | nie dotyczy | nie dotyczy | tak | tak | nie dotyczy | nie dotyczy | nie dotyczy |
 | Dokończ konfigurację | nie dotyczy: ekran sprawdza stan na żądanie | nie dotyczy | tak | tak | nie dotyczy | nie dotyczy | tak | tak | tak | nie dotyczy | nie dotyczy |
+| Dodaj urządzenie | tak | nie dotyczy: formularz | tak | tak | nie dotyczy: stan parowania jest odpytywany, nie przechowywany | tak | tak | tak | tak | nie dotyczy | nie dotyczy |
 | Zmiana hasła | tak | nie dotyczy | nie dotyczy | tak | nie dotyczy | nie dotyczy | tak | tak | tak | nie dotyczy | nie dotyczy |
 
 Ekran „Funkcje eksperymentalne" (tylko dev i beta) nie ma żadnego z tych

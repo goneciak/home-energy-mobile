@@ -76,6 +76,13 @@ class _SolarDetails extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Without a sunrise (polar day or night) GI Core's dawn and dusk
+        // are placeholders.
+        _Row(
+          icon: Icons.brightness_4_outlined,
+          label: l10n.solarDawn,
+          value: clock(solar.sunrise == null ? null : solar.dawn),
+        ),
         _Row(
           icon: Icons.wb_twilight,
           label: l10n.solarSunrise,
@@ -85,6 +92,11 @@ class _SolarDetails extends StatelessWidget {
           icon: Icons.nights_stay_outlined,
           label: l10n.solarSunset,
           value: clock(solar.sunset ?? solar.nextSunset),
+        ),
+        _Row(
+          icon: Icons.brightness_3_outlined,
+          label: l10n.solarDusk,
+          value: clock(solar.sunrise == null ? null : solar.dusk),
         ),
         _Row(
           icon: Icons.timelapse,
@@ -100,6 +112,12 @@ class _SolarDetails extends StatelessWidget {
                   formatNumber(l10n, solar.currentElevationDegrees.round()),
                 )
               : l10n.solarBelowHorizon,
+          style: textTheme.bodyMedium?.copyWith(color: tokens.textMuted),
+        ),
+        Text(
+          l10n.solarAzimuth(
+            formatNumber(l10n, solar.currentAzimuthDegrees.round()),
+          ),
           style: textTheme.bodyMedium?.copyWith(color: tokens.textMuted),
         ),
         Text(

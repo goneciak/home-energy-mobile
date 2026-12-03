@@ -66,12 +66,14 @@ void main() {
         GiEndpoints.weatherCurrent,
         GiEndpoints.weatherHourly,
         GiEndpoints.weatherDaily,
+        GiEndpoints.weatherRefresh,
         GiEndpoints.solarCurrent,
         GiEndpoints.pvForecast,
       });
       expect(declaring(HomeScope.body), {
         GiEndpoints.roomsCreate,
         GiEndpoints.deviceHomeAssign,
+        GiEndpoints.devicePairingClaim,
       });
       expect(GiEndpoints.homesList.allows(UserRole.user), isTrue);
       expect(GiEndpoints.homesList.allows(UserRole.service), isTrue);

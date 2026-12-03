@@ -37,6 +37,9 @@ String readBackendRef(File lock) {
 /// pinned ones: the responses whose shape differs there.
 const homesBackendRef = '0690b4f';
 
+/// The Core that added pairing a device by code.
+const pairingBackendRef = '8644a96';
+
 /// Raw text of the fixture at `<endpointId>/<case>.<ext>`, recorded against
 /// [ref] (default: the pinned [backendRef]).
 String fixtureText(String path, {String? ref}) =>

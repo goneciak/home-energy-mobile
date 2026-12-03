@@ -22,15 +22,20 @@ import 'package:gi_home/src/features/devices/domain/heating_permission.dart';
 import 'package:gi_home/src/features/devices/presentation/device_tile.dart';
 import 'package:gi_home/src/features/devices/presentation/widgets/heating_control_panel.dart';
 import 'package:gi_home/src/features/diagnostics/application/diagnostics_providers.dart';
+import 'package:gi_home/src/features/environment/application/environment_providers.dart';
+import 'package:gi_home/src/features/environment/domain/environment_rules.dart';
+import 'package:gi_home/src/features/environment/presentation/environment_labels.dart';
 import 'package:gi_home/src/features/home/application/heating_card_notifier.dart';
 import 'package:gi_home/src/features/home/application/home_dashboard.dart';
 import 'package:gi_home/src/features/home/domain/device_groups.dart';
 import 'package:gi_home/src/features/home/presentation/widgets/attention_list.dart';
 import 'package:gi_home/src/features/home/presentation/widgets/condition_card.dart';
 import 'package:gi_home/src/features/home/presentation/widgets/heating_card.dart';
+import 'package:gi_home/src/features/homes/application/data_scope.dart';
 import 'package:gi_home/src/features/homes/application/home_context_notifier.dart';
 import 'package:gi_home/src/features/homes/application/permission_providers.dart';
 import 'package:gi_home/src/features/homes/presentation/home_picker.dart';
+import 'package:gi_home/src/features/pairing/presentation/add_device_entry.dart';
 import 'package:gi_home/src/features/rooms/application/room_actions.dart';
 import 'package:gi_home/src/features/rooms/presentation/room_form_dialog.dart';
 import 'package:go_router/go_router.dart';
@@ -57,6 +62,8 @@ class HomeScreen extends ConsumerWidget {
       ref.read(homeContextProvider.notifier).refresh(),
       ref.read(deviceListProvider.notifier).refresh(),
       ref.read(roomsProvider.notifier).refresh(),
+      // Not awaited: a slow weather provider must not hold the spinner.
+      Future.sync(() => ref.invalidate(weatherCurrentProvider)),
       // Only cards on screen exist; the others are fetched once in view.
       for (final device
           in dashboard.devices.data?.value ?? const <DeviceListItem>[])
@@ -134,16 +141,23 @@ class _HomeSkeleton extends StatelessWidget {
   }
 }
 
-class _Dashboard extends StatelessWidget {
+class _Dashboard extends ConsumerWidget {
   const new({required this.dashboard});
 
   final HomeDashboard dashboard;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final tokens = GiTokens.of(context);
     final data = dashboard.devices.data!;
+    // Watched here, not in the lazy list, so it is read once and not again
+    // on every scroll; Home never polls the weather.
+    final scope = ref.watch(dataScopeProvider.select((scope) => scope.key));
+    final weather = homeWeather(
+      ref.watch(weatherCurrentProvider(scope)).value,
+      dashboard.now,
+    );
     final condition = dashboard.condition!;
     final now = dashboard.now;
     void openDevice(String id) => context.go(AppRoutes.device(id));
@@ -188,12 +202,21 @@ class _Dashboard extends StatelessWidget {
             ),
           ),
         ],
+        const AddDeviceEntry(
+          key: ValueKey('home-pairing-open'),
+          shown: AddDeviceEntryShown.onlyOpen,
+        ),
         const HomeBoilerTiles(),
         if (data.value.isEmpty)
           EmptyState(
             icon: Icons.devices_other,
             title: l10n.homeEmptyTitle,
             body: l10n.homeEmptyBody,
+          ),
+        if (data.value.isEmpty)
+          const AddDeviceEntry(
+            key: ValueKey('home-add-device-empty'),
+            shown: AddDeviceEntryShown.onlyIdle,
           ),
         if (roomsFailed && data.value.isNotEmpty) ...[
           gap,
@@ -233,11 +256,25 @@ class _Dashboard extends StatelessWidget {
             ),
         ],
         gap,
+        if (data.value.isNotEmpty)
+          const AddDeviceEntry(
+            key: ValueKey('home-add-device'),
+            shown: AddDeviceEntryShown.onlyIdle,
+          ),
         ListTile(
           key: const ValueKey('home-weather'),
-          leading: const Icon(Icons.wb_cloudy_outlined),
+          leading: weather?.symbolCode == null
+              ? const Icon(Icons.wb_cloudy_outlined)
+              : WeatherSymbol(weather!.symbolCode),
           title: Text(l10n.weatherEntryTitle),
-          subtitle: Text(l10n.weatherEntrySubtitle),
+          subtitle: Text(
+            weather == null
+                ? l10n.weatherEntrySubtitle
+                : l10n.weatherHomeSummary(
+                    weatherTemperatureText(l10n, weather.temperatureC),
+                    weatherConditionLabel(l10n, weather.symbolCode),
+                  ),
+          ),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.go(AppRoutes.weather),
         ),

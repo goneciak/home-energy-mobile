@@ -109,13 +109,17 @@ List<DeviceListItem> homeBoilers(Ref ref) {
       if (!ref.mounted) return;
       unawaited(
         ref.read(giBoilerRegistryProvider.notifier).recognise([
-          for (final device in candidates) device.id,
+          for (final device in candidates)
+            if (!isPairedGiBoiler(device.model, device.communicationMode))
+              device.id,
         ]),
       );
     });
   }
   return [
     for (final device in candidates)
-      if (verdicts[device.id] ?? false) device,
+      if (isPairedGiBoiler(device.model, device.communicationMode) ||
+          (verdicts[device.id] ?? false))
+        device,
   ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 }

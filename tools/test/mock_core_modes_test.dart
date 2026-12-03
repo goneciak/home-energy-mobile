@@ -228,6 +228,11 @@ void main() {
       expect((await call('GET', '/pv/forecast?homeId=$second')).$1, 200);
     });
 
+    test('weather refresh: 201 for a home the account reads', () async {
+      expect((await call('POST', '/weather/refresh?homeId=$second')).$1, 201);
+      expect(await call('POST', '/weather/refresh'), (422, 'HOME_REQUIRED'));
+    });
+
     test('a viewer reads, a member controls, only an owner manages', () async {
       final device = (await client.devices(homeId: second)).items.single.id;
       final room = (await client.rooms(homeId: second)).single.id;

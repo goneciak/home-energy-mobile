@@ -8,6 +8,7 @@ import 'package:gi_home/src/features/account/application/account_providers.dart'
 import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
 import 'package:gi_home/src/features/appliance/application/core_client_providers.dart';
 import 'package:gi_home/src/features/appliance/domain/appliance_profile.dart';
+import 'package:gi_home/src/features/appliance/domain/instance_parts.dart';
 import 'package:gi_home/src/features/demo/application/demo_mode.dart';
 import 'package:gi_home/src/features/devices/application/device_snapshot.dart';
 import 'package:gi_home/src/features/diagnostics/application/diagnostic_report_sharer.dart';
@@ -15,6 +16,7 @@ import 'package:gi_home/src/features/diagnostics/application/diagnostics_provide
 import 'package:gi_home/src/features/homes/application/command_guard.dart';
 import 'package:gi_home/src/features/homes/application/home_access_doubts.dart';
 import 'package:gi_home/src/features/homes/application/home_store_provider.dart';
+import 'package:gi_home/src/features/remote/application/remote_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'instance_connection_manager.g.dart';
@@ -59,8 +61,42 @@ final class InstanceConnectionManager {
     final changes = active != null && matching(probe)?.profileId != active;
     if (changes && isBusy) return false;
     final profiles = _ref.read(applianceProfileProvider.notifier);
+    final known = matching(probe);
+    final remote = _ref.read(remoteSessionsProvider);
     if (changes) _leaveActive();
     await profiles.connect(probe, cleartextNoticeShown: cleartextNoticeShown);
+    // Reached in the home network again: the cloud sign-in has no use.
+    if (known != null && known.remote != null) {
+      await remote.forget(known.profileId);
+    }
+    return true;
+  }
+
+  /// Like [connect], for an appliance confirmed through GI Cloud. A saved
+  /// instance with its fingerprint keeps its id, so its GI Home session, and
+  /// is reached remotely from now on. [token] is stored before anything uses
+  /// the new path.
+  Future<bool> connectRemote(
+    ProbeResult probe,
+    RemoteLink link,
+    CloudToken token,
+  ) async {
+    if (_ref.read(demoModeProvider) != null) {
+      _ref.read(demoModeProvider.notifier).exit();
+    }
+    final saved = _ref.read(savedInstancesProvider);
+    final known = saved.match(probe);
+    final origin = probe.address.origin.toString();
+    final next = known == null
+        ? ApplianceProfile.fromProbe(probe).movedToRemote(link, origin)
+        : known.movedToRemote(link, origin).withSetup(probe.setup);
+    final changes = saved.activeId != null && saved.activeId != next.profileId;
+    if (changes && isBusy) return false;
+    final instances = _ref.read(savedInstancesProvider.notifier);
+    final sessions = _ref.read(remoteSessionsProvider);
+    await sessions.signIn(next.profileId, link, next.baseUrl, token);
+    if (changes) _leaveActive();
+    await instances.put(next, activate: true);
     return true;
   }
 
@@ -117,6 +153,7 @@ final class InstanceConnectionManager {
     final locales = _ref.read(sessionLocaleStoreProvider);
     final diagnostics = _ref.read(diagnosticsServiceProvider);
     final reports = _ref.read(reportDirectoryProvider);
+    final remote = _ref.read(remoteSessionsProvider);
     if (wasActive) {
       final client = _ref.read(giCoreClientProvider);
       if (client != null && client.session.state is AuthAuthenticated) {
@@ -125,6 +162,7 @@ final class InstanceConnectionManager {
     } else {
       await _signOutInactive(profile, vaults.bind(profileId, vault));
     }
+    if (profile.remote != null) await remote.forget(profileId);
     // From here on a late refresh cannot store a session again.
     vaults.remove(profileId);
     try {
@@ -161,7 +199,17 @@ final class InstanceConnectionManager {
         clientInfo: _ref.read(clientInfoProvider),
         acceptLanguage: _ref.read(requestLanguageProvider).call,
         expectedInitializedAt: profile.initializedAt,
-        httpClientAdapter: _ref.read(coreHttpClientAdapterProvider),
+        httpClientAdapter: switch (profile.remote) {
+          null => _ref.read(coreHttpClientAdapterProvider),
+          final link =>
+            _ref
+                .read(remoteSessionsProvider)
+                .adapter(
+                  _ref
+                      .read(remoteSessionsProvider)
+                      .of(profile.profileId, link, profile.baseUrl),
+                ),
+        },
       );
       await client.logout().timeout(logoutTimeout);
     } on Object {

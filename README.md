@@ -4,7 +4,7 @@
 
 Aplikacja mobilna (Android i iOS) do zarządzania domowym systemem ogrzewania
 i energii GI Home. Łączy się z lokalnym serwerem GI Core przez jego REST API
-(`/api/v1`) w sieci domowej.
+(`/api/v1`) w sieci domowej albo zdalnie przez GI Cloud.
 
 ## Funkcje
 
@@ -20,6 +20,8 @@ i energii GI Home. Łączy się z lokalnym serwerem GI Core przez jego REST API
   dla czytników ekranu.
 - **Domy i wiele urządzeń** – wybór domu z uprawnieniami według roli oraz
   przełączanie między zapisanymi urządzeniami GI Home.
+- **Dostęp zdalny** – połączenie przez GI Cloud: logowanie do konta w
+  chmurze (ważne 24 godziny), potem zwykłe logowanie do GI Home.
 - **Konto** – profil, język, zmiana hasła, zarządzanie sesjami, reset hasła
   kodem odzyskiwania.
 - **Tryb demo** – pełna aplikacja na danych przykładowych, bez serwera.

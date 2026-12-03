@@ -3,6 +3,8 @@
 - **Status:** Przyjęta jako kierunek; w aplikacji działa tylko część lokalna,
   przejście na Relay **nie jest zaimplementowane**. Uzupełnia
   [0004](0004-lan-transport-policy.md) i [0021](0021-saved-instances.md).
+- **Zmiana:** dostęp zdalny wybierany ręcznie opisuje
+  [0025](0025-remote-access-gi-cloud-gateway.md).
 - **Data:** 2026-12-02
 - **Plan:** §0 (Zdalny dostęp), §9, D6
 

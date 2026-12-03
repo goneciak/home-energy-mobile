@@ -18,6 +18,8 @@ import 'package:gi_home/src/features/demo/application/demo_mode.dart';
 import 'package:gi_home/src/features/diagnostics/presentation/diagnostic_report_tile.dart';
 import 'package:gi_home/src/features/experimental/presentation/experimental_features_screen.dart';
 import 'package:gi_home/src/features/homes/presentation/home_picker.dart';
+import 'package:gi_home/src/features/pairing/presentation/add_device_entry.dart';
+import 'package:gi_home/src/features/remote/application/remote_providers.dart';
 import 'package:gi_home/src/features/settings/application/settings_providers.dart';
 import 'package:gi_home/src/features/settings/presentation/language_tile.dart';
 import 'package:gi_home/src/features/settings/presentation/switch_user_dialog.dart';
@@ -115,8 +117,21 @@ class SettingsScreen extends ConsumerWidget {
                     ? l10n.settingsCleartext
                     : l10n.settingsEncrypted,
               ),
-              subtitle: Text(l10n.settingsLanOnly),
+              subtitle: Text(
+                profile.remote == null
+                    ? l10n.settingsLanOnly
+                    : l10n.remoteBadge,
+              ),
             ),
+            if (profile.remote != null)
+              ListTile(
+                key: const ValueKey('settings-cloud-sign-out'),
+                leading: const Icon(Icons.cloud_off_outlined),
+                title: Text(l10n.remoteSignOut),
+                subtitle: Text(l10n.remoteSignOutSubtitle),
+                onTap: () =>
+                    unawaited(ref.read(activeRemoteSessionProvider)?.signOut()),
+              ),
             if (coreVersion != null)
               ListTile(
                 key: const ValueKey('settings-core-version'),
@@ -198,6 +213,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ],
           const UpdatesCard(),
+          const AddDeviceEntry(key: ValueKey('settings-add-device')),
           ListTile(
             key: const ValueKey('settings-rooms'),
             leading: const Icon(Icons.meeting_room_outlined),

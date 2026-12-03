@@ -54,6 +54,49 @@ void main() {
 
   tearDown(() => client.close());
 
+  group('POST /weather/refresh', () {
+    test('is OWNER, ADMIN and SERVICE only, a write, never retried', () {
+      const endpoint = GiEndpoints.weatherRefresh;
+      expect(endpoint.method, HttpMethod.post);
+      expect(endpoint.path, '/weather/refresh');
+      expect(endpoint.roles, {
+        UserRole.owner,
+        UserRole.admin,
+        UserRole.service,
+      });
+      expect(endpoint.maxRetries, 0);
+      expect(endpoint.homeScope, HomeScope.query);
+      expect(GiEndpoints.all, contains(endpoint));
+    });
+
+    test('posts without a body and ignores the 201 row', () async {
+      final row = fixtureJson(
+        'EnvironmentController_refresh/ok_handwritten.json',
+      );
+      core.on('POST', '/weather/refresh', (_) => _fixture(row, status: 201));
+      await client.weatherRefresh();
+      final sent = core.requests.last;
+      expect(sent.route, 'POST /api/v1/weather/refresh');
+      expect(sent.body ?? '', isEmpty);
+    });
+
+    for (final (status, matcher) in [
+      (400, isA<DomainFailure>()),
+      (403, isA<ForbiddenFailure>()),
+      (500, isA<ServerFailure>()),
+    ]) {
+      test('$status is thrown, and sent once', () async {
+        var sent = 0;
+        core.on('POST', '/weather/refresh', (_) {
+          sent++;
+          return FakeResponse.error(status, 'HTTP_$status');
+        });
+        await expectLater(client.weatherRefresh(), throwsA(matcher));
+        expect(sent, 1);
+      });
+    }
+  });
+
   group('catalog', () {
     test('schedule list is any role, writes are OWNER/ADMIN only', () {
       for (final role in [
@@ -96,7 +139,6 @@ void main() {
 
     test('forbidden endpoints (plan §4.4) are not in the catalog', () {
       final paths = GiEndpoints.all.map((e) => e.path).toSet();
-      expect(paths, isNot(contains('/weather/refresh')));
       expect(paths, isNot(contains('/solar/events')));
       expect(paths, isNot(contains('/settings/location/search')));
     });

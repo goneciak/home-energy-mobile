@@ -70,6 +70,10 @@ class ApplianceProfileNotifier extends _$ApplianceProfileNotifier {
 
   SavedInstances get _saved => ref.read(savedInstancesProvider.notifier);
 
+  /// Whether the saved instance [profileId] is reached through GI Cloud.
+  bool isRemote(String profileId) =>
+      ref.read(savedInstancesProvider).byId(profileId)?.remote != null;
+
   /// Saves the appliance confirmed on the connect screen and puts it in use.
   /// [cleartextNoticeShown]: the confirmation showed the one-time
   /// "not encrypted" notice (plan §9.4).

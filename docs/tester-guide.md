@@ -1,7 +1,7 @@
 # GI Home Beta – przewodnik testera
 
-Android 8+, telefon w tej samej sieci Wi-Fi co urządzenie GI Home. Aplikacja
-jest z założenia tylko dla sieci domowej (LAN): poza nią się nie połączy.
+Android 8+. W domu telefon łączy się przez tę samą sieć Wi-Fi co urządzenie
+GI Home; spoza domu przez GI Cloud (patrz „Dostęp zdalny”).
 
 ## Instalacja
 
@@ -31,6 +31,18 @@ Język aplikacji możesz zmienić jeszcze przed logowaniem: przycisk „Język�
 ekranach połączenia i logowania (Automatycznie / Polski / English) działa tak samo
 jak Ustawienia → Język. Po zalogowaniu aplikacja używa języka z profilu, chyba
 że wybrano język ręcznie.
+
+## Dostęp zdalny (GI Cloud)
+
+Najpierw sprawdź w przeglądarce telefonu, że dostęp zdalny z konsoli GI Cloud
+działa. Potem w aplikacji: „Połącz zdalnie (GI Cloud)”, adres konsoli, e-mail
+i hasło do GI Cloud, wybór urządzenia (jeśli jest ich kilka), „Tak, połącz” i
+logowanie kontem GI Home (to osobne konto). Logowanie do GI Cloud wygasa po
+24 godzinach i trzeba je powtórzyć.
+
+Pierwsza próba, przez dane komórkowe: logowanie do chmury i do GI Home, lista
+urządzeń, zamknięcie i ponowne otwarcie aplikacji, odczekanie ponad 30 minut i
+ponowne odświeżenie, jedno bezpieczne polecenie (nie na obwodzie grzewczym).
 
 ## Domy i kilka urządzeń
 

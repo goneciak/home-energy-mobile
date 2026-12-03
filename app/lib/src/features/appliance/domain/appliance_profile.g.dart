@@ -30,6 +30,11 @@ _ApplianceProfile _$ApplianceProfileFromJson(Map<String, dynamic> json) =>
           'cleartextNoticeShown',
           (v) => v as bool? ?? false,
         ),
+        remote: $checkedConvert(
+          'remote',
+          (v) =>
+              v == null ? null : RemoteLink.fromJson(v as Map<String, dynamic>),
+        ),
       );
       return val;
     });
@@ -46,4 +51,5 @@ Map<String, dynamic> _$ApplianceProfileToJson(_ApplianceProfile instance) =>
       'lastUserEmail': instance.lastUserEmail,
       'lastUserId': instance.lastUserId,
       'cleartextNoticeShown': instance.cleartextNoticeShown,
+      'remote': instance.remote?.toJson(),
     };

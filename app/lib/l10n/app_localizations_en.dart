@@ -3768,4 +3768,369 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homesHomeGone => 'You no longer have access to this home.';
+
+  @override
+  String get pairingTitle => 'Add device';
+
+  @override
+  String get pairingSubtitle =>
+      'Pair a GI Home device with the code on its screen';
+
+  @override
+  String get pairingOpenTitle => 'Pairing in progress';
+
+  @override
+  String get pairingOpenSubtitle => 'Open to see where it stands';
+
+  @override
+  String get pairingDoneTitle => 'Device paired';
+
+  @override
+  String get pairingDoneSubtitle => 'Open to see the new device';
+
+  @override
+  String get pairingEndedTitle => 'Pairing ended';
+
+  @override
+  String get pairingEndedSubtitle => 'Open to see why';
+
+  @override
+  String get pairingIntro =>
+      'On the device choose Menu → System → Pair with GI Home and type the code from its screen.';
+
+  @override
+  String get pairingDemoHint =>
+      'Demo mode: any complete code works except 0000-0000. The confirmation on the device is simulated after a few seconds.';
+
+  @override
+  String pairingHomeLabel(String home) {
+    return 'Home: $home';
+  }
+
+  @override
+  String get pairingHomeHint =>
+      'The device joins the home selected now. Choose another home on the Home screen.';
+
+  @override
+  String get pairingCodeLabel => 'Pairing code';
+
+  @override
+  String get pairingCodeHint =>
+      '8 characters, like XXXX-XXXX. The letters O, I, L are read as 0, 1, 1.';
+
+  @override
+  String get pairingNameLabel => 'Device name';
+
+  @override
+  String get pairingRoomLabel => 'Room (optional)';
+
+  @override
+  String get pairingNoRoom => 'No room';
+
+  @override
+  String get pairingSubmit => 'Pair device';
+
+  @override
+  String get pairingSubmitting => 'Sending…';
+
+  @override
+  String get pairingConfirmTitle => 'Confirm on the device';
+
+  @override
+  String pairingConfirmBody(String home) {
+    return 'Check that the device shows the home “$home” and hold its Confirm button for about 2 seconds. This cannot be done from the phone.';
+  }
+
+  @override
+  String get pairingFinishingTitle => 'Confirmed, finishing';
+
+  @override
+  String get pairingFinishingBody =>
+      'GI Home is saving the device and handing it its credentials. Keep the device powered.';
+
+  @override
+  String get pairingExpiryNote =>
+      'The code on the device is valid for 10 minutes. After that, get a new one.';
+
+  @override
+  String get pairingKeepOpenNote =>
+      'You may open another screen. Pairing only progresses while GI Home is open and this home is selected.';
+
+  @override
+  String get pairingPollFailed =>
+      'The state could not be checked. Still trying.';
+
+  @override
+  String get pairingCancel => 'Cancel pairing';
+
+  @override
+  String get pairingCancelFailed =>
+      'Cancelling failed. The pairing may still be open.';
+
+  @override
+  String get pairingAgain => 'Start again';
+
+  @override
+  String get pairingErrorCode => 'The code is wrong, expired or already used.';
+
+  @override
+  String get pairingErrorTooMany =>
+      'Too many attempts. Try again in about 15 minutes.';
+
+  @override
+  String get pairingErrorNotLinked =>
+      'This GI Home installation is not linked to GI Cloud, so it cannot pair devices.';
+
+  @override
+  String get pairingErrorCloud =>
+      'GI Home cannot reach GI Cloud right now. Check the internet connection at home and send the code again.';
+
+  @override
+  String get pairingErrorElsewhere =>
+      'This device is paired with another home. Unpair it there first.';
+
+  @override
+  String get pairingErrorType =>
+      'This version of GI Home does not support this type of device.';
+
+  @override
+  String get pairingErrorRoom =>
+      'The room is not part of this home. Choose another and get a new code on the device.';
+
+  @override
+  String get pairingErrorName =>
+      'Give the device a name (up to 80 characters).';
+
+  @override
+  String get pairingErrorForbidden =>
+      'You are not allowed to add devices in this home.';
+
+  @override
+  String get pairingErrorCoreTooOld =>
+      'This GI Home does not support pairing by code. Update it.';
+
+  @override
+  String get pairingErrorUnreachable =>
+      'GI Home cannot be reached. The code was not sent.';
+
+  @override
+  String get pairingErrorUnknown =>
+      'No answer arrived, so it is not known whether the code was accepted. You may send the same code again: it does not create a second pairing.';
+
+  @override
+  String get pairingErrorOtherHome =>
+      'This code is already being paired with another of your homes. Switch to that home to finish or cancel.';
+
+  @override
+  String get pairingErrorGeneric =>
+      'Pairing failed. Try again with a new code.';
+
+  @override
+  String get pairingEndExpired =>
+      'The code expired or the pairing session is gone. Get a new code on the device.';
+
+  @override
+  String get pairingEndRefused =>
+      'Pairing was refused or stopped on the device.';
+
+  @override
+  String get pairingEndCancelled => 'Pairing was cancelled.';
+
+  @override
+  String get pairingEndGone =>
+      'This pairing can no longer be followed. Check the device list.';
+
+  @override
+  String get deviceAwaitingFirstReport =>
+      'The device is added and its first data is awaited. Readings appear once it connects.';
+
+  @override
+  String get unpairAction => 'Unpair device';
+
+  @override
+  String get unpairSubtitle => 'Removes the device’s access to this home';
+
+  @override
+  String unpairConfirmTitle(String device) {
+    return 'Unpair $device?';
+  }
+
+  @override
+  String get unpairConfirmBody =>
+      '• The device’s credentials are revoked at once and it stops connecting to this home.\n• Its entry and history stay; the device shows as offline.\n• The same hardware can be paired again later, also with another home. That creates a new entry.\n• Unpair it on the device itself too, on its screen.\n\nThis cannot be undone from the app.';
+
+  @override
+  String get unpairDone => 'Device unpaired. Unpair it on its screen too.';
+
+  @override
+  String get unpairDoneCloudPending =>
+      'The device was unpaired at home, but GI Cloud did not confirm revoking its identity. Unpair it on its screen.';
+
+  @override
+  String get unpairUnknown =>
+      'It is not known whether the device was unpaired. Check its state before trying again.';
+
+  @override
+  String get remoteEntry => 'Connect remotely (GI Cloud)';
+
+  @override
+  String get remoteTitle => 'Remote access (GI Cloud)';
+
+  @override
+  String get remoteIntro =>
+      'Sign in to your GI Cloud account, the same one as in the web console. The password is not stored.';
+
+  @override
+  String get remoteAddressLabel => 'GI Cloud console address';
+
+  @override
+  String get remoteAddressHint => 'e.g. console.example.com';
+
+  @override
+  String get remoteEmailLabel => 'GI Cloud account e-mail';
+
+  @override
+  String get remotePasswordLabel => 'GI Cloud password';
+
+  @override
+  String get remoteSubmit => 'Sign in to GI Cloud';
+
+  @override
+  String get remoteChooseTitle => 'Choose an appliance';
+
+  @override
+  String get remoteRoleOwner => 'Owner';
+
+  @override
+  String get remoteRoleService => 'Service access';
+
+  @override
+  String get remoteSeparateAccountNote =>
+      'Your GI Home account (the one on the appliance) is separate from your GI Cloud account. You sign in to it separately.';
+
+  @override
+  String get remoteBadge => 'Remote connection (GI Cloud)';
+
+  @override
+  String get remoteSignInTitle => 'GI Cloud sign-in expired';
+
+  @override
+  String remoteSignInBody(String appliance, String console) {
+    return 'Sign in again to reach \"$appliance\" through $console. Your GI Home session is kept.';
+  }
+
+  @override
+  String get remoteUseHomeNetwork => 'Connect in the home network';
+
+  @override
+  String get remoteSignOut => 'Sign out of GI Cloud';
+
+  @override
+  String get remoteSignOutSubtitle =>
+      'Your GI Home session stays on this phone.';
+
+  @override
+  String get remoteStateOffline =>
+      'GI Home does not answer through GI Cloud. Check that the appliance has power, internet and remote access turned on.';
+
+  @override
+  String get remoteStateAccessDenied =>
+      'This GI Cloud account has no access to this appliance.';
+
+  @override
+  String get remoteErrorAddress =>
+      'Enter the GI Cloud console address (https).';
+
+  @override
+  String get remoteErrorCredentials => 'Wrong GI Cloud e-mail or password.';
+
+  @override
+  String get remoteErrorNoAppliances =>
+      'This GI Cloud account has no active appliance.';
+
+  @override
+  String get remoteErrorNotSetUp =>
+      'This appliance is not set up yet. Finish the setup at home.';
+
+  @override
+  String get remoteErrorSignInRequired => 'Sign in to GI Cloud again.';
+
+  @override
+  String get remoteErrorCloudUnreachable =>
+      'Cannot reach GI Cloud. Check the phone\'s internet connection and the console address.';
+
+  @override
+  String get remoteErrorUnavailable =>
+      'The remote connection failed. Check the phone\'s internet connection and try again.';
+
+  @override
+  String get remoteErrorUnexpected =>
+      'Unexpected answer from GI Cloud. Check the console address.';
+
+  @override
+  String get weatherOldBanner => 'Weather data is more than 2 hours old.';
+
+  @override
+  String get weatherNoLocationBody =>
+      'The house has no location set. Set it in the GI Home web panel.';
+
+  @override
+  String get weatherRefresh => 'Refresh weather';
+
+  @override
+  String weatherRefreshFailed(String reason) {
+    return 'Could not refresh the weather. $reason';
+  }
+
+  @override
+  String get weatherRefreshNoLocation =>
+      'Cannot refresh the weather: set the house location in the GI Home web panel.';
+
+  @override
+  String get weatherAttributionMetNo =>
+      'Weather data: MET Norway (CC BY 4.0). Daily summaries are calculated by GI Home.';
+
+  @override
+  String get weatherAttributionMetNoLink => 'MET Norway data licence';
+
+  @override
+  String get pvAttributionOpenMeteo =>
+      'Solar radiation data: Open-Meteo.com (CC BY 4.0). Production is estimated by GI Home.';
+
+  @override
+  String get pvAttributionOpenMeteoLink => 'Open-Meteo.com website';
+
+  @override
+  String get solarDawn => 'Dawn';
+
+  @override
+  String get solarDusk => 'Dusk';
+
+  @override
+  String solarAzimuth(String degrees) {
+    return 'Sun azimuth: $degrees°';
+  }
+
+  @override
+  String pvToday(String energy) {
+    return 'Today $energy kWh';
+  }
+
+  @override
+  String pvTomorrow(String energy) {
+    return 'Tomorrow $energy kWh';
+  }
+
+  @override
+  String get pvNextHoursTitle => 'Next 24 hours';
+
+  @override
+  String pvNextHoursSemantics(String power, String time) {
+    return 'Forecast for the next 24 hours: highest $power kW at $time';
+  }
+
+  @override
+  String weatherHomeSummary(String temperature, String condition) {
+    return '$temperature · $condition';
+  }
 }

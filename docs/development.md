@@ -246,6 +246,15 @@ zarejestrowany w teście pokrycia. Wpis bez testu na żywo wymaga pozycji z
 powodem w `liveCoverageExemptions`
 (`test/contract/support/live_coverage.dart`); dziś lista jest pusta.
 
+## Dostęp zdalny w testach
+
+`MockCloud` (`tools/lib/src/mock_core/mock_cloud.dart`) stawia przed
+`MockCore` konsolę GI Cloud i bramkę, rozróżniane nagłówkiem `Host`, z
+ciasteczkiem `gi_remote` na 30 minut. Test przez prawdziwe połączenia TLS na
+pętli zwrotnej (certyfikat testowy): `tools/test/mock_cloud_test.dart`; testy
+całej aplikacji: `app/test/app/remote_flow_test.dart`. Testy ani narzędzia nie
+łączą się z publicznymi usługami GI.
+
 ## `tools/mock_core`: udawany GI Core z fixture'ów (tylko dev, plan §17.1)
 
 Serwer shelf, który odpowiada na endpointy katalogu nagranymi fixture'ami

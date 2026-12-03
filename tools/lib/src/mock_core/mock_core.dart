@@ -205,6 +205,11 @@ final class _Access {
 ///   PV forecast need one home (`422 HOME_REQUIRED` when ambiguous,
 ///   `404 HOME_NOT_FOUND` for a foreign one).
 ///
+/// Pairing (current mode): any complete code but `0000-0000` claims a
+/// simulated GI Boiler. It confirms by itself [pairingConfirmAfter] after the
+/// claim (never when `null`), or as `POST /__test/pairing {action}` says
+/// (`confirm`, `refuse`, `expire`). Unpairing releases the device.
+///
 /// An account without an entry in [setMembership] owns every home.
 final class MockCore {
   new({
@@ -219,6 +224,7 @@ final class MockCore {
     this.sessionTtl = const Duration(days: 30),
     this.setupOverrides = const {},
     this.shadowBoiler = false,
+    this.pairingConfirmAfter = const Duration(seconds: 6),
   }) : _now = now ?? DateTime.now,
        _random = random ?? Random.secure();
 
@@ -238,6 +244,37 @@ final class MockCore {
   /// Adds a synthetic GI Boiler in SHADOW mode ([ShadowBoiler]) to the
   /// devices of a current-mode GI Core, with `GET .../boiler/config`.
   final bool shadowBoiler;
+
+  /// When the simulated device of a pairing confirms by itself.
+  final Duration? pairingConfirmAfter;
+
+  /// Pairings by id, oldest first.
+  final Map<String, _Pairing> _pairings = {};
+
+  /// List items of the devices pairing added, by id.
+  final Map<String, Map<String, Object?>> _pairedDevices = {};
+
+  /// What the device does with every open pairing: `confirm`, `refuse` or
+  /// `expire`.
+  void actOnPairings(String action) {
+    for (final pairing in _pairings.values) {
+      if (pairing.state != 'AWAITING_CONFIRM') continue;
+      switch (action) {
+        case 'confirm':
+          pairing.state = 'COMPLETING';
+        case 'refuse':
+          pairing
+            ..state = 'CANCELLED'
+            ..failureCode = 'DEVICE_REFUSED';
+        case 'expire':
+          pairing
+            ..state = 'FAILED'
+            ..failureCode = 'EXPIRED';
+        default:
+          throw ArgumentError.value(action, 'action');
+      }
+    }
+  }
 
   static const defaultHomeId = 'd1000000-0000-4000-8000-000000000001';
   static const secondHomeId = 'd2000000-0000-4000-8000-000000000002';
@@ -385,6 +422,8 @@ final class MockCore {
           body['homeId']! as String,
           role == null ? null : HomeRole.values.byName(role),
         );
+      case 'pairing':
+        actOnPairings(body['action']! as String);
       case 'revoke-sessions':
         revokeSessions(body['email'] as String?);
       default:
@@ -419,7 +458,9 @@ final class MockCore {
     }
     final (endpoint, params) = match;
     final legacy = mode == MockCoreMode.legacy;
-    if (legacy && endpoint.id == GiEndpoints.homesList.id) {
+    if (legacy &&
+        (endpoint.id == GiEndpoints.homesList.id ||
+            endpoint.feature == 'pairing')) {
       return _error(
         request,
         requestId,
@@ -467,6 +508,19 @@ final class MockCore {
     }
 
     switch (endpoint.id) {
+      case 'DevicePairingController_claim':
+        return await _claimPairing(request, requestId, access!.session);
+      case 'DevicePairingController_status':
+        return _pairing(request, requestId, access!.session, params);
+      case 'DevicePairingController_cancel':
+        return _pairing(request, requestId, access!.session, params);
+      case 'DevicePairingController_unpair':
+        return await _unpair(
+          request,
+          requestId,
+          access!.session,
+          params['deviceId']!,
+        );
       case 'HomesController_list':
         return _json(_homesOf(access!.session));
       case 'AuthController_login':
@@ -511,6 +565,9 @@ final class MockCore {
         return _json({'recoveryCode': _recoveryCode});
       case 'AuthController_recoveryReset':
         return await _recoveryReset(request, requestId);
+      case 'EnvironmentController_refresh':
+        // The app ignores the row; no provider is ever called.
+        return _json({'providerStatus': 'ok'}, status: 201);
       case 'HeatingScheduleController_list':
         await _mutableDevice(request, requestId, params['id']!);
         return _json(_schedulesOf(params['id']!));
@@ -565,7 +622,9 @@ final class MockCore {
       case 'HomesController_remove':
         return _removeMember(request, requestId, access!.session, params);
       case 'DevicesController_list':
-        final list = _withBoiler(_withRoomIds(fixtures.success(endpoint.id)));
+        final list = _withPaired(
+          _withBoiler(_withRoomIds(fixtures.success(endpoint.id))),
+        );
         return _json(
           _freshen(
             legacy ? list : _scopedDevices(list, access!.session, homeId),
@@ -660,6 +719,202 @@ final class MockCore {
       );
     }
     return null;
+  }
+
+  // --- Pairing -------------------------------------------------------------
+
+  Future<Response> _claimPairing(
+    Request request,
+    String requestId,
+    _Session session,
+  ) async {
+    Object? body;
+    try {
+      body = jsonDecode(await request.readAsString());
+    } on FormatException {
+      body = null;
+    }
+    if (body
+        case {
+          'code': final String code,
+          'name': final String name,
+          'homeId': final String homeId,
+        }
+        when name.trim().isNotEmpty && name.trim().length <= 80) {
+      _assertHome(
+        request,
+        requestId,
+        session,
+        homeId,
+        _HomeAction.manageDevices,
+      );
+      final normal = normalizePairingCode(code);
+      final known = _pairings.values.where((p) => p.code == normal);
+      if (!isPairingCodeComplete(normal) ||
+          normal == '0000-0000' ||
+          known.any((p) => !p.isOpen)) {
+        throw _refusal(request, requestId, 404, 'PAIRING_CODE_INVALID');
+      }
+      if (known.firstOrNull case final existing?) {
+        return _json(existing.view(), status: 201);
+      }
+      final pairing = _Pairing(
+        _uuid(),
+        normal,
+        homeId,
+        name.trim(),
+        body['roomId'] as String?,
+        _now(),
+      );
+      _pairings[pairing.id] = pairing;
+      return _json(pairing.view(), status: 201);
+    }
+    return _error(
+      request,
+      requestId,
+      400,
+      'VALIDATION_FAILED',
+      'Validation failed.',
+    );
+  }
+
+  /// `GET` (which moves the pairing on) and `DELETE /device-pairing/{id}`.
+  Response _pairing(
+    Request request,
+    String requestId,
+    _Session session,
+    Map<String, String> params,
+  ) {
+    final pairing = _pairings[params['pairingId']];
+    if (pairing == null ||
+        !_can(_roleIn(session, pairing.homeId), _HomeAction.manageDevices)) {
+      throw _refusal(request, requestId, 404, 'PAIRING_NOT_FOUND');
+    }
+    if (request.method == 'DELETE') {
+      if (pairing.isOpen) {
+        pairing
+          ..state = 'CANCELLED'
+          ..failureCode = 'CANCELLED_BY_OWNER';
+      }
+      return _json(pairing.view());
+    }
+    final after = pairingConfirmAfter;
+    if (pairing.state == 'COMPLETING') {
+      pairing
+        ..deviceId = _addPaired(pairing)
+        ..state = 'COMPLETED';
+    } else if (pairing.state == 'AWAITING_CONFIRM' &&
+        after != null &&
+        !_now().isBefore(pairing.claimedAt.add(after))) {
+      pairing.state = 'COMPLETING';
+    }
+    return _json(pairing.view());
+  }
+
+  String _addPaired(_Pairing pairing) {
+    final id = _uuid();
+    final now = _now().toUtc().toIso8601String();
+    final recorded = fixtures.success('DevicesController_list');
+    final template =
+        ((recorded! as Map<String, Object?>)['items']! as List<Object?>).first!
+            as Map<String, Object?>;
+    _pairedDevices[id] = {
+      ...template,
+      'id': id,
+      'name': pairing.name,
+      'description': null,
+      'serialNumber': 'MOCK-$id',
+      'manufacturer': 'GI Home',
+      'model': 'GI Boiler',
+      'firmwareVersion': null,
+      'status': 'UNKNOWN',
+      'type': 'GENERIC',
+      'roomId': pairing.roomId,
+      'createdAt': now,
+      'updatedAt': now,
+      'lastSeenAt': null,
+      'enabled': true,
+      'communicationMode': 'GI_EDGE_V1',
+      'heatingRelayEntityId': null,
+      'controlTemperatureEntityId': null,
+      'pumpRelayEntityId': null,
+      'pumpComparisonEntityId': null,
+      'heatingSuspended': false,
+      'dryRun': false,
+      'activeFaultCount': 0,
+      'currentState': null,
+    };
+    _movedDevices[id] = pairing.homeId;
+    return id;
+  }
+
+  /// The list-only keys of a device, absent from its details.
+  static const _listOnlyKeys = {
+    'serialNumber',
+    'type',
+    'createdAt',
+    'updatedAt',
+    'activeFaultCount',
+    'currentState',
+    'capabilities',
+  };
+
+  Map<String, Object?> _pairedDetail(Map<String, Object?> item) => {
+    ...?fixtures.success('DevicesController_get') as Map<String, Object?>?,
+    for (final MapEntry(:key, :value) in item.entries)
+      if (!_listOnlyKeys.contains(key)) key: value,
+    'status': '${item['status']}'.toLowerCase(),
+    'connectivityState': 'UNKNOWN',
+    'diagnostics': null,
+    'controlStrategy': null,
+    'baseControlStrategy': null,
+    'pvHeatingConfig': null,
+    'pvProductionEntityId': null,
+    'pvConsumptionEntityId': null,
+    'pvBoostActive': false,
+    'configurationVersion': 1,
+    'entities': <Object?>[],
+    'homeId': _homeOfDevice(item['id']! as String),
+  };
+
+  Object? _withPaired(Object? list) {
+    if (_pairedDevices.isEmpty || list is! Map<String, Object?>) return list;
+    final items = list['items'];
+    if (items is! List) return list;
+    return {
+      ...list,
+      'items': [...items, ..._pairedDevices.values],
+    };
+  }
+
+  Future<Response> _unpair(
+    Request request,
+    String requestId,
+    _Session session,
+    String deviceId,
+  ) async {
+    final paired = _pairedDevices[deviceId];
+    final device = paired ?? await _mutableDevice(request, requestId, deviceId);
+    _assertHome(
+      request,
+      requestId,
+      session,
+      _homeOfDevice(deviceId),
+      _HomeAction.manageDevices,
+    );
+    device['communicationMode'] = 'LEGACY_ESPHOME';
+    if (paired != null) {
+      paired
+        ..['serialNumber'] = null
+        ..['status'] = 'OFFLINE';
+    } else {
+      device['status'] = 'offline';
+    }
+    return _json({
+      'deviceId': deviceId,
+      'unpaired': true,
+      'cloudIdentityRevoked': true,
+    });
   }
 
   // --- Homes ---------------------------------------------------------------
@@ -1129,6 +1384,7 @@ final class MockCore {
     GiEndpoints.weatherCurrent,
     GiEndpoints.weatherHourly,
     GiEndpoints.weatherDaily,
+    GiEndpoints.weatherRefresh,
     GiEndpoints.solarCurrent,
     GiEndpoints.pvForecast,
   ];
@@ -1463,6 +1719,9 @@ final class MockCore {
   }
 
   Response _device(Request request, String requestId, String id) {
+    if (_pairedDevices[id] case final item?) {
+      return _json(_pairedDetail(item));
+    }
     Response reply(Object? body) => _json(_withHome(_freshen(body), id));
     if (_changed[id] case final changed?) return reply(changed);
     const detailId = 'DevicesController_get';
@@ -2427,6 +2686,33 @@ final class MockCore {
       ...headers,
     },
   );
+}
+
+final class _Pairing {
+  new(this.id, this.code, this.homeId, this.name, this.roomId, this.claimedAt);
+
+  final String id;
+  final String code;
+  final String homeId;
+  final String name;
+  final String? roomId;
+  final DateTime claimedAt;
+  String state = 'AWAITING_CONFIRM';
+  String? failureCode;
+  String? deviceId;
+
+  bool get isOpen => state == 'AWAITING_CONFIRM' || state == 'COMPLETING';
+
+  Map<String, Object?> view() => {
+    'pairingId': id,
+    'state': state,
+    'deviceId': deviceId,
+    'failureCode': failureCode,
+    'deviceType': 'gi.boiler',
+    'deviceLabel': 'GI Boiler',
+    'name': name,
+    'homeId': homeId,
+  };
 }
 
 /// An early reply thrown out of a helper.

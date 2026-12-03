@@ -20,6 +20,9 @@ enum HomeOperation {
   readEvents(GiEndpoints.deviceEvents, HomePermission.read),
   readSchedules(GiEndpoints.schedulesList, HomePermission.read),
   readWeather(GiEndpoints.weatherCurrent, HomePermission.read),
+
+  /// Asking GI Core for new weather: it only needs to read the home.
+  refreshWeather(GiEndpoints.weatherRefresh, HomePermission.read, write: true),
   switchEntity(GiEndpoints.setSwitchState, HomePermission.control),
   createSchedule(GiEndpoints.scheduleCreate, HomePermission.control),
   updateSchedule(GiEndpoints.scheduleUpdate, HomePermission.control),
@@ -37,6 +40,8 @@ enum HomeOperation {
   deleteAutomation(GiEndpoints.automationsDelete, HomePermission.manageDevices),
 
   renameHome(GiEndpoints.homeRename, HomePermission.adminHome),
+  pairDevice(GiEndpoints.devicePairingClaim, HomePermission.manageDevices),
+  unpairDevice(GiEndpoints.deviceUnpair, HomePermission.manageDevices),
 
   /// Moving a device to another home: asked once for the home of the device
   /// and once for the target.

@@ -2888,5 +2888,257 @@
   "homesDeviceGone": "Nie znaleziono urządzenia.",
   "@homesDeviceGone": {"description": "Home management: rename and device move."},
   "homesHomeGone": "Nie masz już dostępu do tego domu.",
-  "@homesHomeGone": {"description": "Home management: rename and device move."}
+  "@homesHomeGone": {"description": "Home management: rename and device move."},
+  "pairingTitle": "Dodaj urządzenie",
+  "@pairingTitle": {"description": "Pairing a device by code and unpairing it."},
+  "pairingSubtitle": "Sparuj urządzenie GI Home kodem z jego ekranu",
+  "@pairingSubtitle": {"description": "Pairing a device by code and unpairing it."},
+  "pairingOpenTitle": "Parowanie w toku",
+  "@pairingOpenTitle": {"description": "Pairing a device by code and unpairing it."},
+  "pairingOpenSubtitle": "Otwórz, aby zobaczyć, na czym stoi",
+  "@pairingOpenSubtitle": {"description": "Pairing a device by code and unpairing it."},
+  "pairingDoneTitle": "Urządzenie sparowane",
+  "@pairingDoneTitle": {"description": "Pairing a device by code and unpairing it."},
+  "pairingDoneSubtitle": "Otwórz, aby zobaczyć nowe urządzenie",
+  "@pairingDoneSubtitle": {"description": "Pairing a device by code and unpairing it."},
+  "pairingEndedTitle": "Parowanie zakończone",
+  "@pairingEndedTitle": {"description": "Pairing a device by code and unpairing it."},
+  "pairingEndedSubtitle": "Otwórz, aby zobaczyć powód",
+  "@pairingEndedSubtitle": {"description": "Pairing a device by code and unpairing it."},
+  "pairingIntro": "Na urządzeniu wybierz Menu → System → Sparuj z GI Home i przepisz kod z jego ekranu.",
+  "@pairingIntro": {"description": "Pairing a device by code and unpairing it."},
+  "pairingDemoHint": "Tryb demo: działa dowolny pełny kod poza 0000-0000. Potwierdzenie na urządzeniu jest symulowane po kilku sekundach.",
+  "@pairingDemoHint": {"description": "Pairing a device by code and unpairing it."},
+  "pairingHomeLabel": "Dom: {home}",
+  "@pairingHomeLabel": {"description": "Pairing a device by code and unpairing it.", "placeholders": {"home": {"type": "String"}}},
+  "pairingHomeHint": "Urządzenie trafi do wybranego teraz domu. Inny dom wybierzesz na ekranie Dom.",
+  "@pairingHomeHint": {"description": "Pairing a device by code and unpairing it."},
+  "pairingCodeLabel": "Kod parowania",
+  "@pairingCodeLabel": {"description": "Pairing a device by code and unpairing it."},
+  "pairingCodeHint": "8 znaków, np. XXXX-XXXX. Litery O, I, L są czytane jako 0, 1, 1.",
+  "@pairingCodeHint": {"description": "Pairing a device by code and unpairing it."},
+  "pairingNameLabel": "Nazwa urządzenia",
+  "@pairingNameLabel": {"description": "Pairing a device by code and unpairing it."},
+  "pairingRoomLabel": "Pomieszczenie (opcjonalnie)",
+  "@pairingRoomLabel": {"description": "Pairing a device by code and unpairing it."},
+  "pairingNoRoom": "Bez pomieszczenia",
+  "@pairingNoRoom": {"description": "Pairing a device by code and unpairing it."},
+  "pairingSubmit": "Sparuj urządzenie",
+  "@pairingSubmit": {"description": "Pairing a device by code and unpairing it."},
+  "pairingSubmitting": "Wysyłanie…",
+  "@pairingSubmitting": {"description": "Pairing a device by code and unpairing it."},
+  "pairingConfirmTitle": "Potwierdź na urządzeniu",
+  "@pairingConfirmTitle": {"description": "Pairing a device by code and unpairing it."},
+  "pairingConfirmBody": "Sprawdź, czy urządzenie pokazuje dom „{home}”, i przytrzymaj na nim przycisk Potwierdź przez około 2 sekundy. Tego nie da się zrobić z telefonu.",
+  "@pairingConfirmBody": {"description": "Pairing a device by code and unpairing it.", "placeholders": {"home": {"type": "String"}}},
+  "pairingFinishingTitle": "Potwierdzono, kończymy",
+  "@pairingFinishingTitle": {"description": "Pairing a device by code and unpairing it."},
+  "pairingFinishingBody": "GI Home zapisuje urządzenie i przekazuje mu dane dostępu. Zostaw urządzenie włączone.",
+  "@pairingFinishingBody": {"description": "Pairing a device by code and unpairing it."},
+  "pairingExpiryNote": "Kod z urządzenia jest ważny 10 minut. Po tym czasie wygeneruj nowy.",
+  "@pairingExpiryNote": {"description": "Pairing a device by code and unpairing it."},
+  "pairingKeepOpenNote": "Możesz przejść na inny ekran. Parowanie postępuje tylko wtedy, gdy GI Home jest otwarta i wybrany jest ten dom.",
+  "@pairingKeepOpenNote": {"description": "Pairing a device by code and unpairing it."},
+  "pairingPollFailed": "Nie udało się sprawdzić stanu. Próbujemy dalej.",
+  "@pairingPollFailed": {"description": "Pairing a device by code and unpairing it."},
+  "pairingCancel": "Anuluj parowanie",
+  "@pairingCancel": {"description": "Pairing a device by code and unpairing it."},
+  "pairingCancelFailed": "Nie udało się anulować. Parowanie może nadal trwać.",
+  "@pairingCancelFailed": {"description": "Pairing a device by code and unpairing it."},
+  "pairingAgain": "Zacznij od nowa",
+  "@pairingAgain": {"description": "Pairing a device by code and unpairing it."},
+  "pairingErrorCode": "Kod jest błędny, wygasł lub został już użyty.",
+  "@pairingErrorCode": {"description": "Pairing a device by code and unpairing it."},
+  "pairingErrorTooMany": "Zbyt wiele prób. Spróbuj ponownie za kilkanaście minut.",
+  "@pairingErrorTooMany": {"description": "Pairing a device by code and unpairing it."},
+  "pairingErrorNotLinked": "Ta instalacja GI Home nie jest połączona z GI Cloud, więc nie może parować urządzeń.",
+  "@pairingErrorNotLinked": {"description": "Pairing a device by code and unpairing it."},
+  "pairingErrorCloud": "GI Home nie może teraz połączyć się z GI Cloud. Sprawdź internet w domu i wyślij kod ponownie.",
+  "@pairingErrorCloud": {"description": "Pairing a device by code and unpairing it."},
+  "pairingErrorElsewhere": "To urządzenie jest sparowane z innym domem. Najpierw je tam rozparuj.",
+  "@pairingErrorElsewhere": {"description": "Pairing a device by code and unpairing it."},
+  "pairingErrorType": "Ta wersja GI Home nie obsługuje tego typu urządzenia.",
+  "@pairingErrorType": {"description": "Pairing a device by code and unpairing it."},
+  "pairingErrorRoom": "Pomieszczenie nie należy do tego domu. Wybierz inne i pobierz nowy kod na urządzeniu.",
+  "@pairingErrorRoom": {"description": "Pairing a device by code and unpairing it."},
+  "pairingErrorName": "Podaj nazwę urządzenia (do 80 znaków).",
+  "@pairingErrorName": {"description": "Pairing a device by code and unpairing it."},
+  "pairingErrorForbidden": "Nie masz uprawnień do dodawania urządzeń w tym domu.",
+  "@pairingErrorForbidden": {"description": "Pairing a device by code and unpairing it."},
+  "pairingErrorCoreTooOld": "Ten GI Home nie obsługuje parowania kodem. Zaktualizuj go.",
+  "@pairingErrorCoreTooOld": {"description": "Pairing a device by code and unpairing it."},
+  "pairingErrorUnreachable": "Nie można połączyć się z GI Home. Kod nie został wysłany.",
+  "@pairingErrorUnreachable": {"description": "Pairing a device by code and unpairing it."},
+  "pairingErrorUnknown": "Nie przyszła odpowiedź i nie wiadomo, czy kod został przyjęty. Możesz wysłać ten sam kod ponownie: nie utworzy to drugiego parowania.",
+  "@pairingErrorUnknown": {"description": "Pairing a device by code and unpairing it."},
+  "pairingErrorOtherHome": "Ten kod jest już parowany z innym Twoim domem. Przełącz się na tamten dom, aby dokończyć lub anulować.",
+  "@pairingErrorOtherHome": {"description": "Pairing a device by code and unpairing it."},
+  "pairingErrorGeneric": "Parowanie nie powiodło się. Spróbuj ponownie z nowym kodem.",
+  "@pairingErrorGeneric": {"description": "Pairing a device by code and unpairing it."},
+  "pairingEndExpired": "Kod wygasł lub sesja parowania już nie istnieje. Pobierz nowy kod na urządzeniu.",
+  "@pairingEndExpired": {"description": "Pairing a device by code and unpairing it."},
+  "pairingEndRefused": "Parowanie odrzucono lub przerwano na urządzeniu.",
+  "@pairingEndRefused": {"description": "Pairing a device by code and unpairing it."},
+  "pairingEndCancelled": "Parowanie anulowano.",
+  "@pairingEndCancelled": {"description": "Pairing a device by code and unpairing it."},
+  "pairingEndGone": "Nie można już śledzić tego parowania. Sprawdź listę urządzeń.",
+  "@pairingEndGone": {"description": "Pairing a device by code and unpairing it."},
+  "deviceAwaitingFirstReport": "Urządzenie jest dodane i czekamy na jego pierwsze dane. Odczyty pojawią się, gdy się połączy.",
+  "@deviceAwaitingFirstReport": {"description": "Pairing a device by code and unpairing it."},
+  "unpairAction": "Rozparuj urządzenie",
+  "@unpairAction": {"description": "Pairing a device by code and unpairing it."},
+  "unpairSubtitle": "Odbiera urządzeniu dostęp do tego domu",
+  "@unpairSubtitle": {"description": "Pairing a device by code and unpairing it."},
+  "unpairConfirmTitle": "Rozparować urządzenie {device}?",
+  "@unpairConfirmTitle": {"description": "Pairing a device by code and unpairing it.", "placeholders": {"device": {"type": "String"}}},
+  "unpairConfirmBody": "• Dane dostępu urządzenia zostaną unieważnione od razu i przestanie ono łączyć się z tym domem.\n• Wpis urządzenia i jego historia zostają; urządzenie będzie widoczne jako offline.\n• Ten sam sprzęt można potem sparować ponownie, także z innym domem. Powstanie wtedy nowy wpis.\n• Na samym urządzeniu trzeba je rozparować osobno, na jego ekranie.\n\nTej operacji nie można cofnąć z aplikacji.",
+  "@unpairConfirmBody": {"description": "Pairing a device by code and unpairing it."},
+  "unpairDone": "Urządzenie rozparowane. Rozparuj je też na jego ekranie.",
+  "@unpairDone": {"description": "Pairing a device by code and unpairing it."},
+  "unpairDoneCloudPending": "Urządzenie rozparowano w domu, ale GI Cloud nie potwierdził unieważnienia jego tożsamości. Rozparuj je na jego ekranie.",
+  "@unpairDoneCloudPending": {"description": "Pairing a device by code and unpairing it."},
+  "unpairUnknown": "Nie wiadomo, czy urządzenie zostało rozparowane. Sprawdź jego stan, zanim spróbujesz ponownie.",
+  "@unpairUnknown": {"description": "Pairing a device by code and unpairing it."},
+  "remoteEntry": "Połącz zdalnie (GI Cloud)",
+  "remoteTitle": "Dostęp zdalny (GI Cloud)",
+  "remoteIntro": "Zaloguj się do konta GI Cloud, tego samego co w konsoli w przeglądarce. Hasło nie jest zapisywane.",
+  "remoteAddressLabel": "Adres konsoli GI Cloud",
+  "remoteAddressHint": "np. console.example.com",
+  "remoteEmailLabel": "E-mail konta GI Cloud",
+  "remotePasswordLabel": "Hasło do GI Cloud",
+  "remoteSubmit": "Zaloguj do GI Cloud",
+  "remoteChooseTitle": "Wybierz urządzenie",
+  "remoteRoleOwner": "Właściciel",
+  "remoteRoleService": "Dostęp serwisowy",
+  "remoteSeparateAccountNote": "Konto GI Home (to z urządzenia) jest osobne od konta GI Cloud. Logujesz się na nie osobno.",
+  "remoteBadge": "Połączenie zdalne (GI Cloud)",
+  "remoteSignInTitle": "Logowanie do GI Cloud wygasło",
+  "remoteSignInBody": "Zaloguj się ponownie, aby połączyć się z „{appliance}” przez {console}. Sesja GI Home zostaje.",
+  "@remoteSignInBody": {
+    "placeholders": {
+      "appliance": {
+        "type": "String"
+      },
+      "console": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteUseHomeNetwork": "Połącz w sieci domowej",
+  "remoteSignOut": "Wyloguj z GI Cloud",
+  "remoteSignOutSubtitle": "Sesja GI Home zostaje na tym telefonie.",
+  "remoteStateOffline": "GI Home nie odpowiada przez GI Cloud. Sprawdź, czy urządzenie ma prąd, internet i włączony dostęp zdalny.",
+  "remoteStateAccessDenied": "To konto GI Cloud nie ma dostępu do tego urządzenia.",
+  "remoteErrorAddress": "Wpisz adres konsoli GI Cloud (https).",
+  "remoteErrorCredentials": "Nieprawidłowy e-mail lub hasło do GI Cloud.",
+  "remoteErrorNoAppliances": "Na tym koncie GI Cloud nie ma aktywnego urządzenia.",
+  "remoteErrorNotSetUp": "To urządzenie nie jest jeszcze skonfigurowane. Dokończ konfigurację w domu.",
+  "remoteErrorSignInRequired": "Zaloguj się ponownie do GI Cloud.",
+  "remoteErrorCloudUnreachable": "Nie można połączyć się z GI Cloud. Sprawdź internet w telefonie i adres konsoli.",
+  "remoteErrorUnavailable": "Nie udało się połączyć zdalnie. Sprawdź internet w telefonie i spróbuj ponownie.",
+  "remoteErrorUnexpected": "Nieoczekiwana odpowiedź GI Cloud. Sprawdź adres konsoli.",
+  "weatherOldBanner": "Dane pogodowe mają ponad 2 godziny.",
+  "@weatherOldBanner": {
+    "description": "Warning above weather older than two hours."
+  },
+  "weatherNoLocationBody": "Dom nie ma ustawionej lokalizacji. Ustaw ją w panelu GI Home.",
+  "@weatherNoLocationBody": {
+    "description": "Weather unavailable because the house location is missing."
+  },
+  "weatherRefresh": "Odśwież pogodę",
+  "@weatherRefresh": {
+    "description": "Button asking GI Home to fetch the weather again."
+  },
+  "weatherRefreshFailed": "Nie udało się odświeżyć pogody. {reason}",
+  "@weatherRefreshFailed": {
+    "description": "Weather refresh failed; reason is a full sentence.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherRefreshNoLocation": "Nie można odświeżyć pogody: ustaw lokalizację domu w panelu GI Home.",
+  "@weatherRefreshNoLocation": {
+    "description": "Weather refresh refused without a location."
+  },
+  "weatherAttributionMetNo": "Dane pogodowe: MET Norway (CC BY 4.0). Zestawienia dzienne liczy GI Home.",
+  "@weatherAttributionMetNo": {
+    "description": "Credit of the weather provider."
+  },
+  "weatherAttributionMetNoLink": "Licencja danych MET Norway",
+  "@weatherAttributionMetNoLink": {
+    "description": "Link to the licence of the weather data."
+  },
+  "pvAttributionOpenMeteo": "Dane o nasłonecznieniu: Open-Meteo.com (CC BY 4.0). Produkcję szacuje GI Home.",
+  "@pvAttributionOpenMeteo": {
+    "description": "Credit of the PV radiation data."
+  },
+  "pvAttributionOpenMeteoLink": "Strona Open-Meteo.com",
+  "@pvAttributionOpenMeteoLink": {
+    "description": "Link to the radiation data provider."
+  },
+  "solarDawn": "Świt",
+  "@solarDawn": {
+    "description": "Civil dawn."
+  },
+  "solarDusk": "Zmierzch",
+  "@solarDusk": {
+    "description": "Civil dusk."
+  },
+  "solarAzimuth": "Azymut słońca: {degrees}°",
+  "@solarAzimuth": {
+    "description": "Compass bearing of the sun, from north.",
+    "placeholders": {
+      "degrees": {
+        "type": "String"
+      }
+    }
+  },
+  "pvToday": "Dziś {energy} kWh",
+  "@pvToday": {
+    "description": "PV estimate for today.",
+    "placeholders": {
+      "energy": {
+        "type": "String"
+      }
+    }
+  },
+  "pvTomorrow": "Jutro {energy} kWh",
+  "@pvTomorrow": {
+    "description": "PV estimate for tomorrow.",
+    "placeholders": {
+      "energy": {
+        "type": "String"
+      }
+    }
+  },
+  "pvNextHoursTitle": "Najbliższe 24 godziny",
+  "@pvNextHoursTitle": {
+    "description": "Title of the hourly PV bars."
+  },
+  "pvNextHoursSemantics": "Prognoza na najbliższe 24 godziny: najwięcej {power} kW o {time}",
+  "@pvNextHoursSemantics": {
+    "description": "Screen reader text of the PV bars.",
+    "placeholders": {
+      "power": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherHomeSummary": "{temperature} · {condition}",
+  "@weatherHomeSummary": {
+    "description": "Current weather on the Home weather entry.",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      },
+      "condition": {
+        "type": "String"
+      }
+    }
+  }
 }

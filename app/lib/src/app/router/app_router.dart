@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:gi_core_api/gi_core_api.dart' show HomeSupport;
+import 'package:gi_core_api/gi_core_api.dart'
+    show HomeSupport, RemoteAccessState;
 import 'package:gi_home/src/app/router/app_shell.dart';
 import 'package:gi_home/src/app/router/route_guard.dart';
 import 'package:gi_home/src/core/config/config_providers.dart';
@@ -33,6 +34,10 @@ import 'package:gi_home/src/features/homes/domain/home_context.dart';
 import 'package:gi_home/src/features/homes/presentation/home_bound.dart';
 import 'package:gi_home/src/features/homes/presentation/home_gate_screens.dart';
 import 'package:gi_home/src/features/homes/presentation/homes_manage_screen.dart';
+import 'package:gi_home/src/features/pairing/presentation/add_device_screen.dart';
+import 'package:gi_home/src/features/remote/application/remote_providers.dart';
+import 'package:gi_home/src/features/remote/presentation/cloud_sign_in_screen.dart';
+import 'package:gi_home/src/features/remote/presentation/remote_connect_screen.dart';
 import 'package:gi_home/src/features/rooms/presentation/rooms_screen.dart';
 import 'package:gi_home/src/features/schedules/presentation/schedule_editor_screen.dart';
 import 'package:gi_home/src/features/schedules/presentation/schedules_screen.dart';
@@ -53,6 +58,9 @@ RouteGuardState routeGuardState(Ref ref) {
     session: SessionPhase.of(auth),
     mustChangePassword:
         ref.watch(currentUserProvider)?.mustChangePassword ?? false,
+    cloudSignInRequired:
+        ref.watch(activeRemoteStateProvider) ==
+        RemoteAccessState.signInRequired,
     homes: ref.watch(
       homeContextProvider.select(
         (homes) => switch (homes) {
@@ -90,6 +98,14 @@ GoRouter goRouter(Ref ref) {
         // Confirming leaves for Home; the guards then pick the gate.
         builder: (context, state) =>
             ConnectScreen(onConnected: (context) => context.go(AppRoutes.home)),
+      ),
+      GoRoute(
+        path: AppRoutes.remoteConnect,
+        builder: (context, state) => const RemoteConnectScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.cloudSignIn,
+        builder: (context, state) => const CloudSignInScreen(),
       ),
       GoRoute(
         path: AppRoutes.instances,
@@ -139,6 +155,19 @@ GoRouter goRouter(Ref ref) {
                 path: AppRoutes.home,
                 builder: (context, state) => const HomeScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'add-device',
+                    // Without homes there is no pairing, not even by link.
+                    redirect: (context, state) =>
+                        ref.read(homeContextProvider).support ==
+                            HomeSupport.unsupported
+                        ? AppRoutes.home
+                        : null,
+                    builder: (context, state) => const HomeBound(
+                      leaveTo: AppRoutes.home,
+                      child: AddDeviceScreen(),
+                    ),
+                  ),
                   GoRoute(
                     path: 'weather',
                     builder: (context, state) => const HomeBound(

@@ -1,0 +1,10 @@
+{
+  "pairingId": "5a1f0000-0000-4000-8000-0000000000a1",
+  "state": "COMPLETED",
+  "deviceId": "00000000-0000-4000-8000-0000000000b1",
+  "failureCode": null,
+  "deviceType": "gi.boiler",
+  "deviceLabel": "GI Boiler",
+  "name": "Kocioł",
+  "homeId": "0a93048f-1c17-495f-9d0e-19b200f5651a"
+}

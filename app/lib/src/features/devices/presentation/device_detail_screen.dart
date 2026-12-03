@@ -32,6 +32,8 @@ import 'package:gi_home/src/features/environment/presentation/widgets/pv_plan_ca
 import 'package:gi_home/src/features/history/domain/history_window.dart';
 import 'package:gi_home/src/features/homes/application/permission_providers.dart';
 import 'package:gi_home/src/features/homes/domain/permission_resolver.dart';
+import 'package:gi_home/src/features/pairing/application/pairing_providers.dart';
+import 'package:gi_home/src/features/pairing/presentation/unpair_section.dart';
 import 'package:gi_home/src/features/rooms/application/room_actions.dart';
 import 'package:gi_home/src/features/rooms/presentation/device_room_sheet.dart';
 import 'package:go_router/go_router.dart';
@@ -153,6 +155,12 @@ class DeviceDetailScreen extends ConsumerWidget {
     );
   }
 }
+
+/// A GI Edge device that was paired but has not reported anything yet.
+bool awaitsFirstReport(DeviceDetail device) =>
+    device.communicationMode == CommunicationMode.giEdgeV1 &&
+    device.entities.isEmpty &&
+    device.lastSeenAt == null;
 
 /// The first load: the header card, then rows of the sections.
 class _DeviceDetailSkeleton extends StatelessWidget {
@@ -336,7 +344,11 @@ class _DeviceDetailView extends ConsumerWidget {
         _FlagRow(l10n.deviceFlagPvBoost, active: device.pvBoostActive),
         SectionHeader(l10n.deviceEntitiesSection),
         if (device.entities.isEmpty)
-          _MutedNote(l10n.deviceEntitiesEmpty)
+          _MutedNote(
+            awaitsFirstReport(device)
+                ? l10n.deviceAwaitingFirstReport
+                : l10n.deviceEntitiesEmpty,
+          )
         else ...[
           for (final entity in device.entities.where(
             (e) => !isTechnicalEntity(e),
@@ -361,6 +373,10 @@ class _DeviceDetailView extends ConsumerWidget {
         ],
         SectionHeader(l10n.deviceDiagnosticsSection),
         ..._diagnosticsRows(l10n, device.diagnostics),
+        // Only when offered: even an empty row would shift the lazy list.
+        if (device.communicationMode == CommunicationMode.giEdgeV1 &&
+            ref.watch(unpairAllowedProvider(device.homeId)))
+          UnpairSection(key: ValueKey('unpair-${device.id}'), device: device),
       ],
     );
   }

@@ -95,6 +95,11 @@ Iterable<String> get weatherBaseSymbols => _baseGlyphs.keys;
 
 final _suffix = RegExp(r'_(day|night|polartwilight)$');
 
+/// The symbol of a daily row: GI Core takes it from the first hour of the
+/// UTC day, usually at night, so a `_night` one is read as `_day`.
+String? dailySymbolCode(String? symbolCode) =>
+    symbolCode?.replaceFirst(RegExp(r'_night$'), '_day');
+
 /// The glyph of met.no [symbolCode] (e.g. `partlycloudy_night`), or `null`
 /// when there is no code, which the screens show as "—". An unknown code
 /// gets [WeatherGlyph.unknown].

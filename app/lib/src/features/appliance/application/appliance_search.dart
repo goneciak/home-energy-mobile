@@ -35,6 +35,10 @@ Stream<ApplianceSearch> applianceSearch(Ref ref) async* {
     }
   }
   if (!ref.mounted) return;
-  final hosts = ref.read(applianceProfileProvider)?.knownHosts ?? const [];
+  // A remote address is not looked for in the home network.
+  final profile = ref.read(applianceProfileProvider);
+  final hosts = profile == null || profile.remote != null
+      ? const <String>[]
+      : profile.knownHosts;
   yield* ladder.search(rememberedHosts: hosts);
 }
