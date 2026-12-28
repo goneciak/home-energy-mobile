@@ -365,6 +365,7 @@ final class DemoCore {
       ('GET', ['notifications', 'unread-count']) => _ok(
         _demoNotifications.unreadCount(homeId: query['homeId']),
       ),
+      ('GET', ['notifications', 'stream']) => _ok({'kind': 'keepalive'}),
       ('POST', ['notifications', 'read-all']) => _ok(
         _demoNotifications.markAllRead(homeId: query['homeId'], now: _now()),
       ),

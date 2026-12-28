@@ -102,12 +102,17 @@ class PushLifecycleNotifier extends Notifier<PushRegistrationState> {
     return const PushRegistrationState();
   }
 
+  static const _demoInstallId = '00000000-0000-4000-8000-00000000de00';
+
   Future<void> ensureInitialized() async {
     if (_initialized) return;
     _initialized = true;
     final bridge = ref.read(pushMessagingBridgeProvider);
+    final isDemo = ref.read(demoModeProvider) != null;
     final store = ref.read(pushInstallStoreProvider);
-    final installId = await store.getOrCreateInstallId();
+    final installId = isDemo
+        ? _demoInstallId
+        : await store.getOrCreateInstallId();
     final bridgeStatus = await bridge.initialize();
     final permission = await bridge.getPermissionStatus();
     _lastPermission = permission;
@@ -185,7 +190,9 @@ class PushLifecycleNotifier extends Notifier<PushRegistrationState> {
       final isDemo = ref.read(demoModeProvider) != null;
       final store = ref.read(pushInstallStoreProvider);
       final bridge = ref.read(pushMessagingBridgeProvider);
-      final installId = await store.getOrCreateInstallId();
+      final installId = isDemo
+          ? _demoInstallId
+          : await store.getOrCreateInstallId();
 
       if (client == null || user == null) return;
 
@@ -410,6 +417,20 @@ class PushLifecycleNotifier extends Notifier<PushRegistrationState> {
         } else {
           rethrow;
         }
+      }
+      final store = ref.read(pushInstallStoreProvider);
+      final isDemo = ref.read(demoModeProvider) != null;
+      if (isDemo) {
+        if (ref.mounted) {
+          state = state.copyWith(
+            syncStatus: registered.invalidated
+                ? PushSyncStatus.invalidated
+                : PushSyncStatus.registered,
+            lastSyncedAt: registered.lastSeenAt,
+            clearError: true,
+          );
+        }
+        return;
       }
       await store.setPendingSync(false);
       if (ref.mounted) {

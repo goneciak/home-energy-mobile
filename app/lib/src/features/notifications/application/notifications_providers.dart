@@ -99,11 +99,26 @@ class UnreadNotificationsCountNotifier
       _sseCancel = null;
     });
 
+    final initial = await _fetch(client);
+    if (!ref.mounted || (initial == null && _sseFailed)) {
+      return initial;
+    }
+
     if (!isRemote && !isDemo && !_sseFailed) {
       _startSse(client);
     }
 
-    ref.pollWhileWatched(interval: const Duration(seconds: 30), task: refresh);
+    var firstPollTick = true;
+    ref.pollWhileWatched(
+      interval: const Duration(seconds: 30),
+      task: () async {
+        if (firstPollTick) {
+          firstPollTick = false;
+          return;
+        }
+        await refresh();
+      },
+    );
 
     final foreground = ref.watch(appForegroundProvider);
     void onForeground() {
@@ -113,7 +128,7 @@ class UnreadNotificationsCountNotifier
     foreground.addListener(onForeground);
     ref.onDispose(() => foreground.removeListener(onForeground));
 
-    return await _fetch(client);
+    return initial;
   }
 
   Future<UnreadNotificationsCount?> _fetch(GiCoreClient client) async {

@@ -122,6 +122,7 @@ void main() {
         'android.permission.CHANGE_WIFI_MULTICAST_STATE',
         'android.permission.INTERNET',
         'android.permission.NEARBY_WIFI_DEVICES',
+        'android.permission.POST_NOTIFICATIONS',
       ]);
     });
 
@@ -172,6 +173,7 @@ void main() {
         'ACCESS_NETWORK_STATE',
         'NEARBY_WIFI_DEVICES',
         'CHANGE_WIFI_MULTICAST_STATE',
+        'POST_NOTIFICATIONS',
       ]) {
         expect(sheet, contains(permission), reason: permission);
       }

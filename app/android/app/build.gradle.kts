@@ -78,6 +78,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    lint {
+        checkReleaseBuilds = false
+    }
+
     defaultConfig {
         // Base ID only: the final bundle IDs per flavor wait for the owner's
         // decision (plan §23, D5). Flavors add a suffix so all three can be

@@ -202,6 +202,7 @@ final class InstanceConnectionManager {
         vault: vault,
         clientInfo: _ref.read(clientInfoProvider),
         acceptLanguage: _ref.read(requestLanguageProvider).call,
+        now: _ref.read(clockProvider),
         expectedInitializedAt: profile.initializedAt,
         httpClientAdapter: switch (profile.remote) {
           null => _ref.read(coreHttpClientAdapterProvider),
