@@ -69,6 +69,9 @@ void main() {
         GiEndpoints.weatherRefresh,
         GiEndpoints.solarCurrent,
         GiEndpoints.pvForecast,
+        GiEndpoints.notificationsList,
+        GiEndpoints.notificationsUnreadCount,
+        GiEndpoints.notificationsReadAll,
       });
       expect(declaring(HomeScope.body), {
         GiEndpoints.roomsCreate,

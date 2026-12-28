@@ -134,6 +134,18 @@ abstract final class GiErrorCodes {
 
   /// 404: no such pairing, or no access to its home.
   static const pairingNotFound = 'PAIRING_NOT_FOUND';
+
+  /// 400: unknown category or missing `scopeId` for HOME/DEVICE override.
+  static const notificationOverrideInvalid = 'NOTIFICATION_OVERRIDE_INVALID';
+
+  /// 404: the notification does not exist or belongs to another user.
+  static const notificationNotFound = 'NOTIFICATION_NOT_FOUND';
+
+  /// 404: the push installation does not exist.
+  static const pushInstallationNotFound = 'PUSH_INSTALLATION_NOT_FOUND';
+
+  /// 429: test push sent too frequently (1 per 10 s per phone).
+  static const pushTestTooFrequent = 'PUSH_TEST_TOO_FREQUENT';
 }
 
 /// Home-access classification of an [ApiFailure].

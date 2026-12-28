@@ -32,6 +32,7 @@ jest zmieniany (ADR-y backendu, np. „ADR 006”, to osobna numeracja).
 | [0023](0023-data-scoping.md) | Zakres danych: instancja, konto i dom | Przyjęta | §8.3, §11, §12 |
 | [0024](0024-local-first-lan-relay-fallback.md) | Dostęp lokalny najpierw, Relay jako zapas (zapas niezaimplementowany) | Przyjęta | §0, §9, D6 |
 | [0025](0025-remote-access-gi-cloud-gateway.md) | Dostęp zdalny przez bramkę HTTP GI Cloud | Przyjęta | §0, §9, D6 |
+| [0026](0026-push-notifications-fcm.md) | Powiadomienia push przez FCM (Android i iOS) | Przyjęta | — |
 
 ## Odstępstwa od planu zapisane w ADR-ach
 

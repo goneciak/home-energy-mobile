@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -7,6 +8,7 @@ import UIKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    UNUserNotificationCenter.current().delegate = self
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
@@ -17,6 +19,55 @@ import UIKit
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "GiHomeSecureDisplay") {
       SecureDisplayChannel.shared.register(with: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "GiHomeNotifications") {
+      NotificationsChannel.register(with: registrar.messenger())
+    }
+  }
+}
+
+/// `gi_home/notifications`: native iOS app icon badge synchronization and
+/// opening notification settings. Unverified until built on macOS.
+enum NotificationsChannel {
+  static func register(with messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "gi_home/notifications", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      switch call.method {
+      case "setBadgeCount":
+        let count = max(0, (call.arguments as? [String: Any])?["count"] as? Int ?? 0)
+        if #available(iOS 16.0, *) {
+          UNUserNotificationCenter.current().setBadgeCount(count) { error in
+            if let error = error {
+              result(FlutterError(code: "badge_failed", message: error.localizedDescription, details: nil))
+            } else {
+              result(nil)
+            }
+          }
+        } else {
+          DispatchQueue.main.async {
+            UIApplication.shared.applicationIconBadgeNumber = count
+            result(nil)
+          }
+        }
+      case "openNotificationSettings":
+        DispatchQueue.main.async {
+          let target: String
+          if #available(iOS 16.0, *) {
+            target = UIApplication.openNotificationSettingsURLString
+          } else {
+            target = UIApplication.openSettingsURLString
+          }
+          guard let url = URL(string: target) else {
+            result(false)
+            return
+          }
+          UIApplication.shared.open(url, options: [:]) { opened in
+            result(opened)
+          }
+        }
+      default:
+        result(FlutterMethodNotImplemented)
+      }
     }
   }
 }

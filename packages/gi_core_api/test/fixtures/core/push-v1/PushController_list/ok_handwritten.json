@@ -1,0 +1,20 @@
+[
+  {
+    "id": "cm5x100000000000000000001",
+    "appInstallId": "3f6c2b8e-5a1d-4e9b-9c70-2d1f0a7b6c11",
+    "platform": "ANDROID",
+    "provider": "FCM",
+    "appVersion": "1.0.3",
+    "lastSeenAt": "2026-12-21T20:00:00.000Z",
+    "invalidated": false
+  },
+  {
+    "id": "cm5x100000000000000000002",
+    "appInstallId": "9a1c4b2e-7d3f-4a8b-8c20-5e6f7a8b9c00",
+    "platform": "IOS",
+    "provider": "FCM",
+    "appVersion": "1.0.3",
+    "lastSeenAt": "2026-12-20T18:10:00.000Z",
+    "invalidated": true
+  }
+]

@@ -3,6 +3,8 @@ import 'package:gi_home/src/core/l10n/l10n.dart';
 import 'package:gi_home/src/features/account/presentation/account_prompt_host.dart';
 import 'package:gi_home/src/features/attention/application/attention_feed_notifier.dart';
 import 'package:gi_home/src/features/homes/presentation/home_bound.dart';
+import 'package:gi_home/src/features/notifications/application/notifications_providers.dart';
+import 'package:gi_home/src/features/notifications/presentation/notifications_host.dart';
 import 'package:gi_home/src/features/pairing/presentation/pairing_host.dart';
 import 'package:gi_home/src/features/remote/presentation/remote_status_bar.dart';
 import 'package:gi_home/src/features/settings/application/settings_providers.dart';
@@ -23,7 +25,11 @@ class AppShell extends StatelessWidget {
     final l10n = context.l10n;
     return Scaffold(
       body: AbandonedCommandNotice(
-        child: PairingHost(child: AccountPromptHost(child: navigationShell)),
+        child: PairingHost(
+          child: AccountPromptHost(
+            child: NotificationsHost(child: navigationShell),
+          ),
+        ),
       ),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
@@ -68,7 +74,8 @@ class AttentionTabIcon extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final count = ref.watch(attentionBadgeCountProvider);
+    final unread = ref.watch(unreadNotificationsCountProvider).value?.unread;
+    final count = unread ?? ref.watch(attentionBadgeCountProvider) ?? 0;
     final icon = Icon(
       selected ? Icons.notifications : Icons.notifications_outlined,
     );

@@ -1,0 +1,8 @@
+﻿{
+  "statusCode": 404,
+  "code": "HTTP_404",
+  "message": "Cannot GET /api/v1/push/installations",
+  "path": "/api/v1/push/installations",
+  "requestId": "e82b45e2-3338-47a7-8113-bf1b81112bc2",
+  "timestamp": "2026-12-28T10:00:00.000Z"
+}

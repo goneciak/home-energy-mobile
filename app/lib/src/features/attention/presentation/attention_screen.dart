@@ -72,7 +72,23 @@ class AttentionScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.attentionTitle)),
+      appBar: AppBar(
+        title: Text(l10n.attentionTitle),
+        actions: [
+          IconButton(
+            key: const ValueKey('attention-open-history'),
+            icon: const Icon(Icons.history),
+            tooltip: l10n.notifCenterTitle,
+            onPressed: () => context.go(AppRoutes.notifications),
+          ),
+          IconButton(
+            key: const ValueKey('attention-open-notif-settings'),
+            icon: const Icon(Icons.tune),
+            tooltip: l10n.notifSettingsTitle,
+            onPressed: () => context.push(AppRoutes.notificationSettings),
+          ),
+        ],
+      ),
       body: Padding(
         padding: EdgeInsets.only(top: tokens.gap / 2),
         child: body,
