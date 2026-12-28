@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gi_core_api/gi_core_api.dart' show UnreadNotificationsCount;
 import 'package:gi_home/src/core/l10n/l10n.dart';
 import 'package:gi_home/src/features/account/presentation/account_prompt_host.dart';
 import 'package:gi_home/src/features/attention/application/attention_feed_notifier.dart';
@@ -74,8 +75,11 @@ class AttentionTabIcon extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final unread = ref.watch(unreadNotificationsCountProvider).value?.unread;
-    final count = unread ?? ref.watch(attentionBadgeCountProvider) ?? 0;
+    final fallback = ref.watch(attentionBadgeCountProvider);
+    final count = switch (ref.watch(unreadNotificationsCountProvider)) {
+      AsyncData(value: UnreadNotificationsCount(:final unread)) => unread,
+      _ => fallback,
+    };
     final icon = Icon(
       selected ? Icons.notifications : Icons.notifications_outlined,
     );
