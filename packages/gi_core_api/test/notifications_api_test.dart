@@ -321,6 +321,90 @@ void main() {
       expect(events, isA<List<NotificationStreamEvent>>());
     });
   });
+
+  group('enum helpers and wire values', () {
+    test('PushPlatform and PushProvider wireValue', () {
+      expect(PushPlatform.ios.wireValue, 'IOS');
+      expect(PushPlatform.android.wireValue, 'ANDROID');
+      expect(PushPlatform.unknown.wireValue, 'UNKNOWN');
+
+      expect(PushProvider.fcm.wireValue, 'FCM');
+      expect(PushProvider.apns.wireValue, 'APNS');
+      expect(PushProvider.test.wireValue, 'TEST');
+      expect(PushProvider.unknown.wireValue, 'UNKNOWN');
+    });
+
+    test('PushTestResult failureKind and needsTokenRefresh', () {
+      expect(
+        const PushTestResult(
+          accepted: false,
+          kind: 'INVALID_TOKEN',
+        ).needsTokenRefresh,
+        isTrue,
+      );
+      expect(
+        const PushTestResult(
+          accepted: false,
+          error: 'TOKEN_INVALIDATED',
+        ).needsTokenRefresh,
+        isTrue,
+      );
+      expect(
+        const PushTestResult(accepted: false, kind: 'RETRYABLE').failureKind,
+        PushTestFailureKind.retryable,
+      );
+      expect(
+        const PushTestResult(accepted: false, kind: 'OTHER').failureKind,
+        PushTestFailureKind.other,
+      );
+      expect(const PushTestResult(accepted: true).failureKind, isNull);
+    });
+
+    test('NotificationCategory wireValue and fromWire roundtrip', () {
+      for (final category in NotificationCategory.known) {
+        expect(NotificationCategory.fromWire(category.wireValue), category);
+      }
+      expect(NotificationCategory.unknown.wireValue, 'UNKNOWN');
+      expect(
+        NotificationCategory.fromWire('CUSTOM'),
+        NotificationCategory.unknown,
+      );
+      expect(NotificationCategory.fromWire(null), NotificationCategory.unknown);
+    });
+
+    test('NotificationSeverity rank, meetsThreshold, wireValue, fromWire', () {
+      for (final severity in NotificationSeverity.known) {
+        expect(NotificationSeverity.fromWire(severity.wireValue), severity);
+      }
+      expect(NotificationSeverity.unknown.wireValue, 'UNKNOWN');
+      expect(
+        NotificationSeverity.fromWire('OTHER'),
+        NotificationSeverity.unknown,
+      );
+      expect(NotificationSeverity.fromWire(null), NotificationSeverity.unknown);
+      expect(NotificationSeverity.info.rank, 0);
+      expect(NotificationSeverity.warning.rank, 1);
+      expect(NotificationSeverity.critical.rank, 2);
+      expect(NotificationSeverity.unknown.rank, -1);
+      expect(
+        NotificationSeverity.critical.meetsThreshold(
+          NotificationSeverity.warning,
+        ),
+        isTrue,
+      );
+      expect(
+        NotificationSeverity.info.meetsThreshold(NotificationSeverity.warning),
+        isFalse,
+      );
+    });
+
+    test('NotificationOverrideScope wireValue', () {
+      expect(NotificationOverrideScope.global.wireValue, 'GLOBAL');
+      expect(NotificationOverrideScope.home.wireValue, 'HOME');
+      expect(NotificationOverrideScope.device.wireValue, 'DEVICE');
+      expect(NotificationOverrideScope.unknown.wireValue, 'UNKNOWN');
+    });
+  });
 }
 
 class _SseAdapter implements HttpClientAdapter {
