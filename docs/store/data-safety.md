@@ -99,9 +99,10 @@ Lista musi się zgadzać z `AndroidManifest.xml` (pilnuje tego test).
 | `ACCESS_NETWORK_STATE` | Wykrycie braku sieci i zmiany sieci (odświeżenie po zmianie Wi-Fi) | Nie |
 | `NEARBY_WIFI_DEVICES` z `neverForLocation` | Ochrona sieci lokalnej w nowszych Androidach; prośba o zgodę pojawia się tylko przy włączonej fladze `androidLocalNetworkPermissionRequest` (domyślnie wyłączona). Nie służy do ustalania lokalizacji | Nie |
 | `CHANGE_WIFI_MULTICAST_STATE` | Blokada multicastu na czas jednego zapytania w zapasowym wyszukiwaniu `.local` (flaga `mdnsFallback`, domyślnie wyłączona) | Nie |
+| `POST_NOTIFICATIONS` | Powiadomienia push o alarmach i stanie urządzeń GI Home (Android 13+, zgoda opcjonalna) | Nie |
 
-Aplikacja nie prosi o lokalizację, aparat, mikrofon, kontakty ani
-powiadomienia. Kopie zapasowe są wyłączone (`allowBackup="false"`).
+Aplikacja nie prosi o lokalizację, aparat, mikrofon ani kontakty. Kopie
+zapasowe są wyłączone (`allowBackup="false"`).
 
 ## Pozostałe deklaracje w Play Console, które wynikają z kodu
 

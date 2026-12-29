@@ -657,6 +657,194 @@ abstract final class GiEndpoints {
     feature: 'settings',
   );
 
+  /// `POST /push/installations`: registers or refreshes a push token.
+  static const pushInstallationRegister = Endpoint(
+    id: 'PushController_register',
+    method: HttpMethod.post,
+    path: '/push/installations',
+    roles: _anyRole,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'notifications',
+    addedIn: 'push-v1',
+  );
+
+  /// `GET /push/installations`: registered phones of the signed-in user.
+  static const pushInstallationsList = Endpoint(
+    id: 'PushController_list',
+    method: HttpMethod.get,
+    path: '/push/installations',
+    roles: _anyRole,
+    timeout: TimeoutClass.read,
+    milestone: Milestone.m4,
+    feature: 'notifications',
+    maxRetries: 2,
+    addedIn: 'push-v1',
+  );
+
+  /// `POST /push/installations/:appInstallId/test`: sends a test push (1/10s).
+  static const pushInstallationTest = Endpoint(
+    id: 'PushController_test',
+    method: HttpMethod.post,
+    path: '/push/installations/{appInstallId}/test',
+    roles: _anyRole,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'notifications',
+    addedIn: 'push-v1',
+  );
+
+  /// `DELETE /push/installations/:appInstallId`: unregisters the phone.
+  static const pushInstallationRemove = Endpoint(
+    id: 'PushController_remove',
+    method: HttpMethod.delete,
+    path: '/push/installations/{appInstallId}',
+    roles: _anyRole,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'notifications',
+    addedIn: 'push-v1',
+  );
+
+  /// `GET /notifications`: paginated notification history.
+  static const notificationsList = Endpoint(
+    id: 'NotificationsController_list',
+    method: HttpMethod.get,
+    path: '/notifications',
+    roles: _anyRole,
+    timeout: TimeoutClass.read,
+    milestone: Milestone.m4,
+    feature: 'notifications',
+    maxRetries: 2,
+    homeScope: HomeScope.query,
+    addedIn: 'push-v1',
+  );
+
+  /// `GET /notifications/unread-count`: unread counters for badge sync.
+  static const notificationsUnreadCount = Endpoint(
+    id: 'NotificationsController_unreadCount',
+    method: HttpMethod.get,
+    path: '/notifications/unread-count',
+    roles: _anyRole,
+    timeout: TimeoutClass.read,
+    milestone: Milestone.m4,
+    feature: 'notifications',
+    maxRetries: 2,
+    homeScope: HomeScope.query,
+    addedIn: 'push-v1',
+  );
+
+  /// `GET /notifications/stream`: SSE stream for LAN live updates.
+  static const notificationsStream = Endpoint(
+    id: 'NotificationsController_stream',
+    method: HttpMethod.get,
+    path: '/notifications/stream',
+    roles: _anyRole,
+    timeout: TimeoutClass.read,
+    milestone: Milestone.m4,
+    feature: 'notifications',
+    addedIn: 'push-v1',
+  );
+
+  /// `POST /notifications/:id/read`: 204.
+  static const notificationRead = Endpoint(
+    id: 'NotificationsController_markRead',
+    method: HttpMethod.post,
+    path: '/notifications/{id}/read',
+    roles: _anyRole,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'notifications',
+    addedIn: 'push-v1',
+  );
+
+  /// `POST /notifications/:id/unread`: 204.
+  static const notificationUnread = Endpoint(
+    id: 'NotificationsController_markUnread',
+    method: HttpMethod.post,
+    path: '/notifications/{id}/unread',
+    roles: _anyRole,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'notifications',
+    addedIn: 'push-v1',
+  );
+
+  /// `POST /notifications/:id/dismiss`: 204 (marks read and hides).
+  static const notificationDismiss = Endpoint(
+    id: 'NotificationsController_dismiss',
+    method: HttpMethod.post,
+    path: '/notifications/{id}/dismiss',
+    roles: _anyRole,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'notifications',
+    addedIn: 'push-v1',
+  );
+
+  /// `POST /notifications/read-all`: 200 `{updated}`.
+  static const notificationsReadAll = Endpoint(
+    id: 'NotificationsController_markAllRead',
+    method: HttpMethod.post,
+    path: '/notifications/read-all',
+    roles: _anyRole,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'notifications',
+    homeScope: HomeScope.query,
+    addedIn: 'push-v1',
+  );
+
+  /// `GET /notifications/preferences`: per-category preferences.
+  static const notificationPreferencesGet = Endpoint(
+    id: 'NotificationsController_getPreferences',
+    method: HttpMethod.get,
+    path: '/notifications/preferences',
+    roles: _anyRole,
+    timeout: TimeoutClass.read,
+    milestone: Milestone.m4,
+    feature: 'notifications',
+    maxRetries: 2,
+    addedIn: 'push-v1',
+  );
+
+  /// `PUT /notifications/preferences`: updates per-category preferences.
+  static const notificationPreferencesUpdate = Endpoint(
+    id: 'NotificationsController_updatePreferences',
+    method: HttpMethod.put,
+    path: '/notifications/preferences',
+    roles: _anyRole,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'notifications',
+    addedIn: 'push-v1',
+  );
+
+  /// `GET /notifications/overrides`: global/home/device overrides.
+  static const notificationOverridesGet = Endpoint(
+    id: 'NotificationsController_getOverrides',
+    method: HttpMethod.get,
+    path: '/notifications/overrides',
+    roles: _anyRole,
+    timeout: TimeoutClass.read,
+    milestone: Milestone.m4,
+    feature: 'notifications',
+    maxRetries: 2,
+    addedIn: 'push-v1',
+  );
+
+  /// `PUT /notifications/overrides`: updates global/home/device overrides.
+  static const notificationOverridesUpdate = Endpoint(
+    id: 'NotificationsController_updateOverrides',
+    method: HttpMethod.put,
+    path: '/notifications/overrides',
+    roles: _anyRole,
+    timeout: TimeoutClass.write,
+    milestone: Milestone.m4,
+    feature: 'notifications',
+    addedIn: 'push-v1',
+  );
+
   static const all = <Endpoint>[
     healthLive,
     setupStatus,
@@ -710,5 +898,20 @@ abstract final class GiEndpoints {
     authRecoveryRegenerate,
     authRecoveryReset,
     usersMeProfileUpdate,
+    pushInstallationRegister,
+    pushInstallationsList,
+    pushInstallationTest,
+    pushInstallationRemove,
+    notificationsList,
+    notificationsUnreadCount,
+    notificationsStream,
+    notificationRead,
+    notificationUnread,
+    notificationDismiss,
+    notificationsReadAll,
+    notificationPreferencesGet,
+    notificationPreferencesUpdate,
+    notificationOverridesGet,
+    notificationOverridesUpdate,
   ];
 }

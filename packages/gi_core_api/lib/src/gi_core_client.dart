@@ -34,6 +34,8 @@ import 'package:gi_core_api/src/models/heating_schedule.dart';
 import 'package:gi_core_api/src/models/history.dart';
 import 'package:gi_core_api/src/models/home.dart';
 import 'package:gi_core_api/src/models/home_members.dart';
+import 'package:gi_core_api/src/models/notification_models.dart';
+import 'package:gi_core_api/src/models/push_models.dart';
 import 'package:gi_core_api/src/models/room.dart';
 import 'package:gi_core_api/src/models/system_models.dart';
 import 'package:gi_core_api/src/models/user_models.dart';
@@ -1121,6 +1123,215 @@ final class GiCoreClient {
     await session.dispose();
     await _homeAccessChanges.close();
   }
+
+  /// `POST /push/installations`: registers or refreshes a push token.
+  /// Idempotent for `(user, appInstallId)`.
+  Future<PushInstallation> registerPushInstallation(
+    RegisterPushRequest request,
+  ) => _call(
+    GiEndpoints.pushInstallationRegister,
+    (json) => PushInstallation.fromJson(asJsonObject(json)),
+    (value) => value.toJson(),
+    data: request.toJson(),
+  );
+
+  /// `GET /push/installations`: registered phones of the signed-in user.
+  Future<List<PushInstallation>> pushInstallations({
+    CancelToken? cancelToken,
+  }) => _call(
+    GiEndpoints.pushInstallationsList,
+    (json) => [
+      for (final row in asJsonList(json))
+        PushInstallation.fromJson(asJsonObject(row)),
+    ],
+    (value) => [for (final row in value) row.toJson()],
+    cancelToken: cancelToken,
+  );
+
+  /// `POST /push/installations/:appInstallId/test`: sends a test push.
+  Future<PushTestResult> testPushInstallation(String appInstallId) => _call(
+    GiEndpoints.pushInstallationTest,
+    (json) => PushTestResult.fromJson(asJsonObject(json)),
+    (value) => value.toJson(),
+    pathParams: {'appInstallId': appInstallId},
+  );
+
+  /// `DELETE /push/installations/:appInstallId`: unregisters the phone.
+  /// Treats `404 PUSH_INSTALLATION_NOT_FOUND` as success per contract §2.4.
+  Future<void> removePushInstallation(String appInstallId) async {
+    try {
+      await _call<void>(
+        GiEndpoints.pushInstallationRemove,
+        (_) {},
+        (_) => null,
+        pathParams: {'appInstallId': appInstallId},
+        noContent: true,
+      );
+    } on NotFoundFailure catch (failure) {
+      if (failure.code == GiErrorCodes.pushInstallationNotFound) return;
+      rethrow;
+    }
+  }
+
+  /// `GET /notifications`: paginated notification history.
+  Future<NotificationsPage> notifications({
+    String? homeId,
+    String? deviceId,
+    NotificationCategory? category,
+    NotificationSeverity? severity,
+    bool? unreadOnly,
+    bool? includeResolved,
+    int? limit,
+    String? cursor,
+    CancelToken? cancelToken,
+  }) {
+    final checkedHome = _checkedHomeId(homeId);
+    final query = <String, Object?>{
+      'homeId': ?checkedHome,
+      'deviceId': ?deviceId,
+      if (category != null) 'category': category.wireValue,
+      if (severity != null) 'severity': severity.wireValue,
+      'unreadOnly': ?unreadOnly,
+      'includeResolved': ?includeResolved,
+      'limit': ?limit,
+      'cursor': ?cursor,
+    };
+    return _call(
+      GiEndpoints.notificationsList,
+      (json) => NotificationsPage.fromJson(asJsonObject(json)),
+      (value) => value.toJson(),
+      query: query.isEmpty ? null : query,
+      cancelToken: cancelToken,
+    );
+  }
+
+  /// `GET /notifications/unread-count`: unread counters for badge sync.
+  Future<UnreadNotificationsCount> unreadNotificationsCount({
+    String? homeId,
+    CancelToken? cancelToken,
+  }) => _call(
+    GiEndpoints.notificationsUnreadCount,
+    (json) => UnreadNotificationsCount.fromJson(asJsonObject(json)),
+    (value) => value.toJson(),
+    query: _homeQuery(homeId),
+    cancelToken: cancelToken,
+  );
+
+  /// `GET /notifications/stream`: SSE event stream for LAN live updates.
+  /// Do not use through the remote gateway/relay (SSE is blocked there).
+  Stream<NotificationStreamEvent> watchNotificationsStream({
+    CancelToken? cancelToken,
+  }) async* {
+    final Response<ResponseBody> response;
+    try {
+      response = await _dio.get<ResponseBody>(
+        GiEndpoints.notificationsStream.path,
+        cancelToken: cancelToken,
+        options: Options(
+          responseType: ResponseType.stream,
+          headers: const {'accept': 'text/event-stream'},
+          receiveTimeout: const Duration(minutes: 10),
+          extra: {endpointExtraKey: GiEndpoints.notificationsStream},
+        ),
+      );
+    } on DioException catch (e) {
+      throw mapDioException(e);
+    }
+    final stream = response.data?.stream;
+    if (stream == null) return;
+    yield* parseNotificationSseStream(stream);
+  }
+
+  /// `POST /notifications/:id/read`: 204.
+  Future<void> markNotificationRead(String id) => _call<void>(
+    GiEndpoints.notificationRead,
+    (_) {},
+    (_) => null,
+    pathParams: {'id': id},
+    noContent: true,
+  );
+
+  /// `POST /notifications/:id/unread`: 204.
+  Future<void> markNotificationUnread(String id) => _call<void>(
+    GiEndpoints.notificationUnread,
+    (_) {},
+    (_) => null,
+    pathParams: {'id': id},
+    noContent: true,
+  );
+
+  /// `POST /notifications/:id/dismiss`: 204.
+  Future<void> dismissNotification(String id) => _call<void>(
+    GiEndpoints.notificationDismiss,
+    (_) {},
+    (_) => null,
+    pathParams: {'id': id},
+    noContent: true,
+  );
+
+  /// `POST /notifications/read-all`: 200 `{updated}`.
+  Future<MarkAllReadResult> markAllNotificationsRead({String? homeId}) => _call(
+    GiEndpoints.notificationsReadAll,
+    (json) => MarkAllReadResult.fromJson(asJsonObject(json)),
+    (value) => value.toJson(),
+    query: _homeQuery(homeId),
+  );
+
+  /// `GET /notifications/preferences`: per-category preferences.
+  Future<List<NotificationPreference>> notificationPreferences({
+    CancelToken? cancelToken,
+  }) => _call(
+    GiEndpoints.notificationPreferencesGet,
+    (json) => [
+      for (final row in asJsonList(json))
+        NotificationPreference.fromJson(asJsonObject(row)),
+    ],
+    (value) => [for (final row in value) row.toJson()],
+    cancelToken: cancelToken,
+  );
+
+  /// `PUT /notifications/preferences`: updates per-category preferences.
+  Future<List<NotificationPreference>> updateNotificationPreferences(
+    List<NotificationPreferencePatch> items,
+  ) => _call(
+    GiEndpoints.notificationPreferencesUpdate,
+    (json) => [
+      for (final row in asJsonList(json))
+        NotificationPreference.fromJson(asJsonObject(row)),
+    ],
+    (value) => [for (final row in value) row.toJson()],
+    data: {
+      'items': [for (final item in items) item.toJson()],
+    },
+  );
+
+  /// `GET /notifications/overrides`: global/home/device overrides.
+  Future<List<NotificationOverride>> notificationOverrides({
+    CancelToken? cancelToken,
+  }) => _call(
+    GiEndpoints.notificationOverridesGet,
+    (json) => [
+      for (final row in asJsonList(json))
+        NotificationOverride.fromJson(asJsonObject(row)),
+    ],
+    (value) => [for (final row in value) row.toJson()],
+    cancelToken: cancelToken,
+  );
+
+  /// `PUT /notifications/overrides`: updates global/home/device overrides.
+  Future<List<NotificationOverride>> updateNotificationOverrides(
+    List<NotificationOverrideInput> items,
+  ) => _call(
+    GiEndpoints.notificationOverridesUpdate,
+    (json) => [
+      for (final row in asJsonList(json))
+        NotificationOverride.fromJson(asJsonObject(row)),
+    ],
+    (value) => [for (final row in value) row.toJson()],
+    data: {
+      'items': [for (final item in items) item.toJson()],
+    },
+  );
 
   /// [encode] turns the decoded value back into JSON for
   /// [DecodeMode.strict].

@@ -1,0 +1,18 @@
+[
+  {
+    "scopeType": "GLOBAL",
+    "scopeId": "*",
+    "category": "*",
+    "inAppEnabled": null,
+    "pushEnabled": false,
+    "minSeverity": null
+  },
+  {
+    "scopeType": "DEVICE",
+    "scopeId": "cm5d1",
+    "category": "*",
+    "inAppEnabled": null,
+    "pushEnabled": true,
+    "minSeverity": "CRITICAL"
+  }
+]

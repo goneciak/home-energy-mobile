@@ -16,6 +16,7 @@ import 'package:gi_home/src/features/diagnostics/application/diagnostics_provide
 import 'package:gi_home/src/features/homes/application/command_guard.dart';
 import 'package:gi_home/src/features/homes/application/home_access_doubts.dart';
 import 'package:gi_home/src/features/homes/application/home_store_provider.dart';
+import 'package:gi_home/src/features/notifications/application/push_providers.dart';
 import 'package:gi_home/src/features/remote/application/remote_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -157,6 +158,9 @@ final class InstanceConnectionManager {
     if (wasActive) {
       final client = _ref.read(giCoreClientProvider);
       if (client != null && client.session.state is AuthAuthenticated) {
+        await _ref
+            .read(pushLifecycleProvider.notifier)
+            .unregisterCurrentDevice(client: client, deleteLocalToken: true);
         await client.logout();
       }
     } else {
@@ -198,6 +202,7 @@ final class InstanceConnectionManager {
         vault: vault,
         clientInfo: _ref.read(clientInfoProvider),
         acceptLanguage: _ref.read(requestLanguageProvider).call,
+        now: _ref.read(clockProvider),
         expectedInitializedAt: profile.initializedAt,
         httpClientAdapter: switch (profile.remote) {
           null => _ref.read(coreHttpClientAdapterProvider),

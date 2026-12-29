@@ -12,6 +12,7 @@ import 'package:gi_home/src/features/devices/application/device_snapshot.dart';
 import 'package:gi_home/src/features/diagnostics/application/diagnostic_report_sharer.dart';
 import 'package:gi_home/src/features/diagnostics/application/diagnostics_providers.dart';
 import 'package:gi_home/src/features/homes/application/home_store_provider.dart';
+import 'package:gi_home/src/features/notifications/application/push_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'auth_session_notifier.g.dart';
@@ -221,6 +222,11 @@ class AuthSessionNotifier extends _$AuthSessionNotifier {
     final snapshots = ref.read(deviceSnapshotKeeperProvider);
     final profileId = ref.read(applianceProfileProvider)?.profileId;
     final homes = ref.read(homeStoreProvider);
+    // Contract §1 & §2.4: delete push installation BEFORE logout while the
+    // Bearer token is still valid.
+    await ref
+        .read(pushLifecycleProvider.notifier)
+        .unregisterCurrentDevice(client: _client, deleteLocalToken: true);
     final result = await _client.logout();
     // Not awaited: secure storage must never hold up leaving the session;
     // the wipe never throws.
@@ -239,6 +245,11 @@ class AuthSessionNotifier extends _$AuthSessionNotifier {
   /// then.
   Future<void> revokeSession(AuthSessionInfo session) async {
     final wipe = _sessionDataWipe();
+    if (session.current) {
+      await ref
+          .read(pushLifecycleProvider.notifier)
+          .unregisterCurrentDevice(client: _client, deleteLocalToken: true);
+    }
     await _client.revokeSession(session.id, current: session.current);
     if (session.current) await wipe();
   }
@@ -248,6 +259,9 @@ class AuthSessionNotifier extends _$AuthSessionNotifier {
   /// [ApiFailure]; nothing local changes then.
   Future<void> logoutAll() async {
     final wipe = _sessionDataWipe();
+    await ref
+        .read(pushLifecycleProvider.notifier)
+        .unregisterCurrentDevice(client: _client, deleteLocalToken: true);
     await _client.logoutAll();
     await wipe();
   }

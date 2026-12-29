@@ -248,6 +248,15 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => unawaited(context.push(AppRoutes.instances)),
             ),
           SectionHeader(l10n.settingsAppSection),
+          ListTile(
+            key: const ValueKey('settings-notifications'),
+            leading: const Icon(Icons.notifications_outlined),
+            title: Text(l10n.notifSettingsTitle),
+            subtitle: Text(l10n.notifSettingsSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () =>
+                unawaited(context.push(AppRoutes.notificationSettings)),
+          ),
           const LanguageTile(),
           const _AppVersionTile(),
           ListTile(

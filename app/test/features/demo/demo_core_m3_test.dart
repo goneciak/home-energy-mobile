@@ -444,6 +444,7 @@ void main() {
       'userId': 'demo-member',
       'deviceId': boilerId,
       'pairingId': '5a1f0000-0000-4000-8000-0000000000a1',
+      'appInstallId': '3f6c2b8e-5a1d-4e9b-9c70-2d1f0a7b6c11',
     };
     for (final endpoint in GiEndpoints.all) {
       final fresh = DemoCore.fromJsonString(demoFixtures(), now: () => now);

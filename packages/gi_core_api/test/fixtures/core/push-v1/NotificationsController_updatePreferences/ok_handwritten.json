@@ -1,0 +1,11 @@
+[
+  {
+    "category": "DEVICE_ALARM",
+    "inAppEnabled": true,
+    "pushEnabled": false,
+    "minSeverity": "WARNING",
+    "quietStartMin": 1320,
+    "quietEndMin": 360,
+    "utcOffsetMin": 60
+  }
+]

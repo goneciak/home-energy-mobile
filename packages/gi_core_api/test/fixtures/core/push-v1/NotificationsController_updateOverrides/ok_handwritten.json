@@ -1,0 +1,10 @@
+[
+  {
+    "scopeType": "GLOBAL",
+    "scopeId": "*",
+    "category": "*",
+    "inAppEnabled": null,
+    "pushEnabled": false,
+    "minSeverity": null
+  }
+]

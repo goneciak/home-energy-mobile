@@ -63,6 +63,21 @@ Wpisy katalogu `GiEndpoints.all` (`packages/gi_core_api/lib/src/catalog/endpoint
 | `AuthController_regenerateRecoveryCode` | POST | `/auth/recovery/regenerate` | Bearer, każda rola | — | M3 | `recovery` | `write` | `ok_handwritten` | `account_contract_test.dart` |
 | `AuthController_recoveryReset` | POST | `/auth/recovery/reset` | publiczny | — | M3 | `recovery` | `write` | `error_invalid_handwritten`, `error_rate_limited_handwritten` | `account_contract_test.dart` |
 | `UsersController_updateProfile` | PATCH | `/users/me/profile` | Bearer, każda rola | — | M3 | `settings` | `write` | `ok_handwritten`, `unchanged` | `account_contract_test.dart` |
+| `PushController_register` | POST | `/push/installations` | Bearer, każda rola | — | M4 | `notifications` | `write` | `ok_handwritten` | `notifications_contract_test.dart` |
+| `PushController_list` | GET | `/push/installations` | Bearer, każda rola | — | M4 | `notifications` | `read`, 2 ponowienia | `ok_handwritten` | `notifications_contract_test.dart` |
+| `PushController_test` | POST | `/push/installations/{appInstallId}/test` | Bearer, każda rola | — | M4 | `notifications` | `write` | `ok_handwritten` | `notifications_contract_test.dart` |
+| `PushController_remove` | DELETE | `/push/installations/{appInstallId}` | Bearer, każda rola | — | M4 | `notifications` | `write` | `ok_handwritten` | `notifications_contract_test.dart` |
+| `NotificationsController_list` | GET | `/notifications` | Bearer, każda rola | query | M4 | `notifications` | `read`, 2 ponowienia | `ok_handwritten` | `notifications_contract_test.dart` |
+| `NotificationsController_unreadCount` | GET | `/notifications/unread-count` | Bearer, każda rola | query | M4 | `notifications` | `read`, 2 ponowienia | `ok_handwritten` | `notifications_contract_test.dart` |
+| `NotificationsController_stream` | GET | `/notifications/stream` | Bearer, każda rola | — | M4 | `notifications` | `read` | `ok_handwritten` | `notifications_contract_test.dart` |
+| `NotificationsController_markRead` | POST | `/notifications/{id}/read` | Bearer, każda rola | — | M4 | `notifications` | `write` | `ok_handwritten` | `notifications_contract_test.dart` |
+| `NotificationsController_markUnread` | POST | `/notifications/{id}/unread` | Bearer, każda rola | — | M4 | `notifications` | `write` | `ok_handwritten` | `notifications_contract_test.dart` |
+| `NotificationsController_dismiss` | POST | `/notifications/{id}/dismiss` | Bearer, każda rola | — | M4 | `notifications` | `write` | `ok_handwritten` | `notifications_contract_test.dart` |
+| `NotificationsController_markAllRead` | POST | `/notifications/read-all` | Bearer, każda rola | query | M4 | `notifications` | `write` | `ok_handwritten` | `notifications_contract_test.dart` |
+| `NotificationsController_getPreferences` | GET | `/notifications/preferences` | Bearer, każda rola | — | M4 | `notifications` | `read`, 2 ponowienia | `ok_handwritten` | `notifications_contract_test.dart` |
+| `NotificationsController_updatePreferences` | PUT | `/notifications/preferences` | Bearer, każda rola | — | M4 | `notifications` | `write` | `ok_handwritten` | `notifications_contract_test.dart` |
+| `NotificationsController_getOverrides` | GET | `/notifications/overrides` | Bearer, każda rola | — | M4 | `notifications` | `read`, 2 ponowienia | `ok_handwritten` | `notifications_contract_test.dart` |
+| `NotificationsController_updateOverrides` | PUT | `/notifications/overrides` | Bearer, każda rola | — | M4 | `notifications` | `write` | `ok_handwritten` | `notifications_contract_test.dart` |
 
 ## Trasy nowsze niż przypięty backend
 
@@ -81,6 +96,21 @@ Starsze wersje odpowiadają `HTTP_404`; aplikacja traktuje to jako brak funkcji.
 - `DevicePairingController_status`: od `8644a96`
 - `DevicePairingController_cancel`: od `8644a96`
 - `DevicePairingController_unpair`: od `8644a96`
+- `PushController_register`: od `push-v1`
+- `PushController_list`: od `push-v1`
+- `PushController_test`: od `push-v1`
+- `PushController_remove`: od `push-v1`
+- `NotificationsController_list`: od `push-v1`
+- `NotificationsController_unreadCount`: od `push-v1`
+- `NotificationsController_stream`: od `push-v1`
+- `NotificationsController_markRead`: od `push-v1`
+- `NotificationsController_markUnread`: od `push-v1`
+- `NotificationsController_dismiss`: od `push-v1`
+- `NotificationsController_markAllRead`: od `push-v1`
+- `NotificationsController_getPreferences`: od `push-v1`
+- `NotificationsController_updatePreferences`: od `push-v1`
+- `NotificationsController_getOverrides`: od `push-v1`
+- `NotificationsController_updateOverrides`: od `push-v1`
 
 ## Zwolnienia z testu na żywo
 

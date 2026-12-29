@@ -291,6 +291,8 @@ void main() {
       'GET /api/v1/rooms',
       // The weather entry, once (never polled).
       'GET /api/v1/weather/current',
+      // Unread notifications badge count, once on startup.
+      'GET /api/v1/notifications/unread-count',
     });
     expect(vault.credential!.generation, 1);
   });

@@ -199,6 +199,70 @@ final Map<String, ClientDecoder> clientDecoders = {
     (json) => UserProfile.fromJson(_object(json)),
     (value) => (value! as UserProfile).toJson(),
   ),
+  GiEndpoints.pushInstallationRegister.id: ClientDecoder(
+    (json) => PushInstallation.fromJson(_object(json)),
+    (value) => (value! as PushInstallation).toJson(),
+  ),
+  GiEndpoints.pushInstallationsList.id: ClientDecoder(
+    (json) => [
+      for (final row in json! as List) PushInstallation.fromJson(_object(row)),
+    ],
+    (value) => [
+      for (final row in value! as List<PushInstallation>) row.toJson(),
+    ],
+  ),
+  GiEndpoints.pushInstallationTest.id: ClientDecoder(
+    (json) => PushTestResult.fromJson(_object(json)),
+    (value) => (value! as PushTestResult).toJson(),
+  ),
+  GiEndpoints.notificationsList.id: ClientDecoder(
+    (json) => NotificationsPage.fromJson(_object(json)),
+    (value) => (value! as NotificationsPage).toJson(),
+  ),
+  GiEndpoints.notificationsUnreadCount.id: ClientDecoder(
+    (json) => UnreadNotificationsCount.fromJson(_object(json)),
+    (value) => (value! as UnreadNotificationsCount).toJson(),
+  ),
+  GiEndpoints.notificationsReadAll.id: ClientDecoder(
+    (json) => MarkAllReadResult.fromJson(_object(json)),
+    (value) => (value! as MarkAllReadResult).toJson(),
+  ),
+  GiEndpoints.notificationPreferencesGet.id: ClientDecoder(
+    (json) => [
+      for (final row in json! as List)
+        NotificationPreference.fromJson(_object(row)),
+    ],
+    (value) => [
+      for (final row in value! as List<NotificationPreference>) row.toJson(),
+    ],
+  ),
+  GiEndpoints.notificationPreferencesUpdate.id: ClientDecoder(
+    (json) => [
+      for (final row in json! as List)
+        NotificationPreference.fromJson(_object(row)),
+    ],
+    (value) => [
+      for (final row in value! as List<NotificationPreference>) row.toJson(),
+    ],
+  ),
+  GiEndpoints.notificationOverridesGet.id: ClientDecoder(
+    (json) => [
+      for (final row in json! as List)
+        NotificationOverride.fromJson(_object(row)),
+    ],
+    (value) => [
+      for (final row in value! as List<NotificationOverride>) row.toJson(),
+    ],
+  ),
+  GiEndpoints.notificationOverridesUpdate.id: ClientDecoder(
+    (json) => [
+      for (final row in json! as List)
+        NotificationOverride.fromJson(_object(row)),
+    ],
+    (value) => [
+      for (final row in value! as List<NotificationOverride>) row.toJson(),
+    ],
+  ),
 };
 
 final _schedule = ClientDecoder(
@@ -214,6 +278,11 @@ final Set<String> bodylessEndpointIds = {
   GiEndpoints.authLogoutAll.id,
   GiEndpoints.authRecoveryReset.id,
   GiEndpoints.weatherRefresh.id,
+  GiEndpoints.pushInstallationRemove.id,
+  GiEndpoints.notificationsStream.id,
+  GiEndpoints.notificationRead.id,
+  GiEndpoints.notificationUnread.id,
+  GiEndpoints.notificationDismiss.id,
 };
 
 /// Probes [decoder] with recorded [samples]: every field present in a sample

@@ -6,6 +6,17 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Apply Google Services only when google-services.json is present, so CI and
+// local builds without Firebase credentials still succeed.
+val hasGoogleServicesConfig =
+    file("google-services.json").isFile ||
+        listOf("dev", "beta", "prod", "debug", "release").any {
+            file("src/$it/google-services.json").isFile
+        }
+if (hasGoogleServicesConfig) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 // Release signing with the Play upload key (plan §19.4). The values come from
 // environment variables (CI, Codemagic, fastlane) or, locally, from
 // android/key.properties (gitignored, like the keystore itself):
@@ -65,6 +76,10 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds = false
     }
 
     defaultConfig {

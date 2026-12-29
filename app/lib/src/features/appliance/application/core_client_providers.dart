@@ -128,6 +128,7 @@ GiCoreClient? giCoreClient(Ref ref) {
     vault: isDemo ? vault : vaults.bind(profileId, vault),
     clientInfo: ref.watch(clientInfoProvider),
     acceptLanguage: ref.watch(requestLanguageProvider).call,
+    now: ref.watch(clockProvider),
     // A replaced client adds nothing to the diagnostics of the next one.
     log: (line) {
       if (ref.mounted) sink(line);

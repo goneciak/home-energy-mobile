@@ -34,6 +34,8 @@ import 'package:gi_home/src/features/homes/domain/home_context.dart';
 import 'package:gi_home/src/features/homes/presentation/home_bound.dart';
 import 'package:gi_home/src/features/homes/presentation/home_gate_screens.dart';
 import 'package:gi_home/src/features/homes/presentation/homes_manage_screen.dart';
+import 'package:gi_home/src/features/notifications/presentation/notification_settings_screen.dart';
+import 'package:gi_home/src/features/notifications/presentation/notifications_screen.dart';
 import 'package:gi_home/src/features/pairing/presentation/add_device_screen.dart';
 import 'package:gi_home/src/features/remote/application/remote_providers.dart';
 import 'package:gi_home/src/features/remote/presentation/cloud_sign_in_screen.dart';
@@ -282,6 +284,19 @@ GoRouter goRouter(Ref ref) {
                 path: AppRoutes.attention,
                 builder: (context, state) => const AttentionScreen(),
               ),
+              GoRoute(
+                path: AppRoutes.notifications,
+                builder: (context, state) => const NotificationsScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':notificationId',
+                    builder: (context, state) => NotificationsScreen(
+                      initialNotificationId:
+                          state.pathParameters['notificationId'],
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
           StatefulShellBranch(
@@ -319,6 +334,11 @@ GoRouter goRouter(Ref ref) {
                         ? null
                         : AppRoutes.settings,
                     builder: (context, state) => const HomesManageScreen(),
+                  ),
+                  GoRoute(
+                    path: 'notifications',
+                    builder: (context, state) =>
+                        const NotificationSettingsScreen(),
                   ),
                   GoRoute(
                     path: 'rooms',

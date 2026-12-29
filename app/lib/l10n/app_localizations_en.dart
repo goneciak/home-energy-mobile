@@ -4133,4 +4133,210 @@ class AppLocalizationsEn extends AppLocalizations {
   String weatherHomeSummary(String temperature, String condition) {
     return '$temperature · $condition';
   }
+
+  @override
+  String get notifCenterTitle => 'Notifications';
+
+  @override
+  String get notifSettingsTitle => 'Notification settings';
+
+  @override
+  String get notifSettingsSubtitle =>
+      'Push, history, priorities and quiet hours';
+
+  @override
+  String get notifMarkAllRead => 'Mark all as read';
+
+  @override
+  String get notifMarkRead => 'Mark as read';
+
+  @override
+  String get notifMarkUnread => 'Mark as unread';
+
+  @override
+  String get notifDismiss => 'Dismiss';
+
+  @override
+  String get notifLoadMore => 'Load more';
+
+  @override
+  String get notifEmptyTitle => 'No notifications';
+
+  @override
+  String get notifEmptyBody => 'New alarms and events will appear here.';
+
+  @override
+  String get notifUnsupportedTitle => 'Notifications unavailable';
+
+  @override
+  String get notifUnsupportedBody =>
+      'This GI Home version does not support the notification center yet.';
+
+  @override
+  String get notifFilterUnread => 'Unread';
+
+  @override
+  String get notifFilterResolved => 'Resolved';
+
+  @override
+  String get notifResolvedLabel => 'Resolved';
+
+  @override
+  String get notifKindAlarm => 'Device alarm';
+
+  @override
+  String get notifKindEvent => 'Device event';
+
+  @override
+  String get notifActionOpen => 'Open';
+
+  @override
+  String get notifTestPushReceived => 'Test notification received';
+
+  @override
+  String get notifCatDeviceAlarm => 'Device alarms';
+
+  @override
+  String get notifCatDeviceConnectivity => 'Device connectivity';
+
+  @override
+  String get notifCatDeviceLifecycle => 'Device lifecycle';
+
+  @override
+  String get notifCatConsumable => 'Fuel and consumables';
+
+  @override
+  String get notifCatAutomation => 'Automations';
+
+  @override
+  String get notifCatSystemUpdate => 'Updates';
+
+  @override
+  String get notifCatSystem => 'System';
+
+  @override
+  String get notifSeverityInfo => 'Info';
+
+  @override
+  String get notifSeverityWarning => 'Warning';
+
+  @override
+  String get notifSeverityCritical => 'Critical';
+
+  @override
+  String get notifThisPhoneSection => 'This phone';
+
+  @override
+  String get notifRegisteredPhonesSection => 'Registered phones';
+
+  @override
+  String get notifGlobalSection => 'Global';
+
+  @override
+  String get notifCategoriesSection => 'Categories and quiet hours';
+
+  @override
+  String get notifHomesSection => 'Homes';
+
+  @override
+  String get notifDevicesSection => 'Devices';
+
+  @override
+  String get notifSystemDisabledBanner =>
+      'Notifications are disabled in system settings. In-app history and unread count keep working.';
+
+  @override
+  String get notifFirebaseNotConfigured =>
+      'Firebase is not configured in this build. Add google-services.json / GoogleService-Info.plist.';
+
+  @override
+  String get notifRegistrationErrorBanner =>
+      'Could not register the push token. We will retry when the connection returns.';
+
+  @override
+  String get notifEnableOnPhone => 'Push notifications on this phone';
+
+  @override
+  String get notifOpenSystemSettings => 'Open system notification settings';
+
+  @override
+  String get notifSendTest => 'Send test notification';
+
+  @override
+  String get notifSendTestSubtitle =>
+      'Checks GI Core → GI Cloud → FCM delivery';
+
+  @override
+  String get notifTestAccepted =>
+      'Provider accepted the test notification. Check your lock screen or notification tray.';
+
+  @override
+  String get notifTestTooFrequent =>
+      'Wait 10 seconds before sending another test.';
+
+  @override
+  String notifTestRejected(String reason) {
+    return 'Could not send test: $reason';
+  }
+
+  @override
+  String get notifThisDeviceTag => 'this phone';
+
+  @override
+  String get notifTokenInvalidated =>
+      'Token expired — open the app to register a new one.';
+
+  @override
+  String get notifSyncRegistered => 'Registered with GI Home';
+
+  @override
+  String get notifSyncPendingRetry => 'Waiting to retry registration';
+
+  @override
+  String get notifSyncUnregistered => 'Not registered';
+
+  @override
+  String get notifPushEnabled => 'Push notifications';
+
+  @override
+  String get notifInAppEnabled => 'In-app';
+
+  @override
+  String get notifMinSeverity => 'Minimum priority';
+
+  @override
+  String get notifQuietHours => 'Quiet hours (22:00–06:00)';
+
+  @override
+  String get notifQuietHoursOff => 'Off';
+
+  @override
+  String get notifQuietHoursCriticalNote => 'critical alarms always bypass';
+
+  @override
+  String get notifInherit => 'Inherit';
+
+  @override
+  String get notifPushOn => 'On';
+
+  @override
+  String get notifPushOff => 'Off';
+
+  @override
+  String get notifChannelInfoName => 'Information';
+
+  @override
+  String get notifChannelInfoDesc => 'Informational messages from GI Home';
+
+  @override
+  String get notifChannelWarningName => 'Warnings';
+
+  @override
+  String get notifChannelWarningDesc => 'Device and connectivity warnings';
+
+  @override
+  String get notifChannelCriticalName => 'Critical alarms';
+
+  @override
+  String get notifChannelCriticalDesc => 'Urgent boiler and safety alarms';
 }

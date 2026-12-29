@@ -44,3 +44,8 @@ fastlane/README.md
 
 # Tester APK builds (tools/build_tester_apk.ps1).
 /dist/
+
+# Firebase client configs (kept out of git; dropped in locally or by CI secrets).
+app/android/**/google-services.json
+app/ios/**/GoogleService-Info.plist
+

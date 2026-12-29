@@ -374,6 +374,26 @@ final class MockCore {
   final Map<String, List<Map<String, Object?>>> _schedules = {};
   int _nextScheduleId = 1;
 
+  /// Registered push installations keyed by `appInstallId`.
+  final Map<String, Map<String, Object?>> _pushInstallations = {};
+
+  /// Synthetic notifications for `MockCoreMode.current`.
+  final List<Map<String, Object?>> _notifications = [];
+  final Set<String> _dismissedNotifications = {};
+  final Map<String, Map<String, Object?>> _notificationPreferences = {
+    for (final category in NotificationCategory.known)
+      category.wireValue: {
+        'category': category.wireValue,
+        'inAppEnabled': true,
+        'pushEnabled': true,
+        'minSeverity': 'INFO',
+        'quietStartMin': null,
+        'quietEndMin': null,
+        'utcOffsetMin': 60,
+      },
+  };
+  final List<Map<String, Object?>> _notificationOverrides = [];
+
   /// Fields changed by `PATCH /users/me/profile`.
   final Map<String, Object?> _profilePatch = {};
 
@@ -460,7 +480,8 @@ final class MockCore {
     final legacy = mode == MockCoreMode.legacy;
     if (legacy &&
         (endpoint.id == GiEndpoints.homesList.id ||
-            endpoint.feature == 'pairing')) {
+            endpoint.feature == 'pairing' ||
+            endpoint.feature == 'notifications')) {
       return _error(
         request,
         requestId,
@@ -657,6 +678,39 @@ final class MockCore {
         return _deleteAutomation(request, requestId, params['id']!);
       case 'DevicesController_updateControlStrategy':
         return await _updateControlStrategy(request, requestId, params['id']!);
+      case 'PushController_register':
+        return await _registerPush(request, requestId);
+      case 'PushController_list':
+        return _json(_pushInstallations.values.toList(growable: false));
+      case 'PushController_test':
+        return _testPush(request, requestId, params['appInstallId']!);
+      case 'PushController_remove':
+        return _removePush(request, requestId, params['appInstallId']!);
+      case 'NotificationsController_list':
+        return _listNotifications(request);
+      case 'NotificationsController_unreadCount':
+        return _json(_unreadNotificationsCount(homeId));
+      case 'NotificationsController_stream':
+        return Response.ok(
+          'event: keepalive\ndata: {}\n\n',
+          headers: const {'content-type': 'text/event-stream'},
+        );
+      case 'NotificationsController_markRead':
+        return _setNotificationRead(request, requestId, params['id']!, true);
+      case 'NotificationsController_markUnread':
+        return _setNotificationRead(request, requestId, params['id']!, false);
+      case 'NotificationsController_dismiss':
+        return _dismissNotification(request, requestId, params['id']!);
+      case 'NotificationsController_markAllRead':
+        return _json(_markAllNotificationsRead(homeId));
+      case 'NotificationsController_getPreferences':
+        return _json(_notificationPreferences.values.toList(growable: false));
+      case 'NotificationsController_updatePreferences':
+        return await _updateNotificationPreferences(request);
+      case 'NotificationsController_getOverrides':
+        return _json(_notificationOverrides);
+      case 'NotificationsController_updateOverrides':
+        return await _updateNotificationOverrides(request);
     }
 
     if (endpoint.method != HttpMethod.get) {
@@ -722,6 +776,214 @@ final class MockCore {
   }
 
   // --- Pairing -------------------------------------------------------------
+
+  Future<Response> _registerPush(Request request, String requestId) async {
+    final decoded = jsonDecode(await request.readAsString());
+    if (decoded is! Map<String, Object?>) {
+      return _error(
+        request,
+        requestId,
+        400,
+        'VALIDATION_FAILED',
+        'Validation failed.',
+      );
+    }
+    final installId = decoded['appInstallId'] as String? ?? _uuid();
+    final entry = <String, Object?>{
+      'id': 'mock-push-$installId',
+      'appInstallId': installId,
+      'platform': decoded['platform'] ?? 'ANDROID',
+      'provider': decoded['provider'] ?? 'FCM',
+      'appVersion': decoded['appVersion'],
+      'lastSeenAt': _now().toUtc().toIso8601String(),
+      'invalidated': false,
+    };
+    _pushInstallations[installId] = entry;
+    return _json(entry);
+  }
+
+  Response _testPush(Request request, String requestId, String installId) {
+    if (!_pushInstallations.containsKey(installId)) {
+      return _error(
+        request,
+        requestId,
+        404,
+        GiErrorCodes.pushInstallationNotFound,
+        'Push installation not found.',
+      );
+    }
+    return _json({
+      'accepted': true,
+      'providerMessageId': 'projects/gi-home-mock/messages/mock-1',
+    });
+  }
+
+  Response _removePush(Request request, String requestId, String installId) {
+    if (_pushInstallations.remove(installId) == null) {
+      return _error(
+        request,
+        requestId,
+        404,
+        GiErrorCodes.pushInstallationNotFound,
+        'Push installation not found.',
+      );
+    }
+    return Response(204);
+  }
+
+  Response _listNotifications(Request request) {
+    final query = request.url.queryParameters;
+    final unreadOnly = query['unreadOnly'] == 'true';
+    final includeResolved = query['includeResolved'] != 'false';
+    final category = query['category'];
+    final severity = query['severity'];
+    final homeId = query['homeId'];
+    final deviceId = query['deviceId'];
+    final items = _notifications.where((item) {
+      if (_dismissedNotifications.contains(item['id'])) return false;
+      if (unreadOnly && item['read'] == true) return false;
+      if (!includeResolved && item['resolvedAt'] != null) return false;
+      if (category != null && item['category'] != category) return false;
+      if (severity != null && item['severity'] != severity) return false;
+      if (homeId != null && item['homeId'] != homeId) return false;
+      if (deviceId != null && item['deviceId'] != deviceId) return false;
+      return true;
+    }).toList();
+    return _json({'items': items, 'nextCursor': null});
+  }
+
+  Map<String, Object?> _unreadNotificationsCount(String? homeId) {
+    final unread = _notifications.where(
+      (item) =>
+          !_dismissedNotifications.contains(item['id']) &&
+          item['read'] != true &&
+          (homeId == null || item['homeId'] == homeId),
+    );
+    return {
+      'unread': unread.length,
+      'unreadCritical': unread
+          .where((item) => item['severity'] == 'CRITICAL')
+          .length,
+      'unresolvedUnread': unread
+          .where((item) => item['resolvedAt'] == null)
+          .length,
+    };
+  }
+
+  Response _setNotificationRead(
+    Request request,
+    String requestId,
+    String id,
+    bool read,
+  ) {
+    for (final item in _notifications) {
+      if (item['id'] == id && !_dismissedNotifications.contains(id)) {
+        item['read'] = read;
+        item['readAt'] = read ? _now().toUtc().toIso8601String() : null;
+        return Response(204);
+      }
+    }
+    return _error(
+      request,
+      requestId,
+      404,
+      GiErrorCodes.notificationNotFound,
+      'Notification not found.',
+    );
+  }
+
+  Response _dismissNotification(Request request, String requestId, String id) {
+    for (final item in _notifications) {
+      if (item['id'] == id && !_dismissedNotifications.contains(id)) {
+        item['read'] = true;
+        item['readAt'] = _now().toUtc().toIso8601String();
+        _dismissedNotifications.add(id);
+        return Response(204);
+      }
+    }
+    return _error(
+      request,
+      requestId,
+      404,
+      GiErrorCodes.notificationNotFound,
+      'Notification not found.',
+    );
+  }
+
+  Map<String, Object?> _markAllNotificationsRead(String? homeId) {
+    var updated = 0;
+    for (final item in _notifications) {
+      if (_dismissedNotifications.contains(item['id'])) continue;
+      if (homeId != null && item['homeId'] != homeId) continue;
+      if (item['read'] != true) {
+        item['read'] = true;
+        item['readAt'] = _now().toUtc().toIso8601String();
+        updated++;
+      }
+    }
+    return {'updated': updated};
+  }
+
+  Future<Response> _updateNotificationPreferences(Request request) async {
+    final decoded = jsonDecode(await request.readAsString());
+    if (decoded is Map<String, Object?> && decoded['items'] is List) {
+      for (final raw in decoded['items']! as List) {
+        if (raw is! Map<String, Object?>) continue;
+        final category = raw['category'];
+        if (category is! String ||
+            !_notificationPreferences.containsKey(category)) {
+          continue;
+        }
+        final current = _notificationPreferences[category]!;
+        for (final key in const [
+          'inAppEnabled',
+          'pushEnabled',
+          'minSeverity',
+          'quietStartMin',
+          'quietEndMin',
+          'utcOffsetMin',
+        ]) {
+          if (raw.containsKey(key)) current[key] = raw[key];
+        }
+      }
+    }
+    return _json(_notificationPreferences.values.toList(growable: false));
+  }
+
+  Future<Response> _updateNotificationOverrides(Request request) async {
+    final decoded = jsonDecode(await request.readAsString());
+    if (decoded is Map<String, Object?> && decoded['items'] is List) {
+      for (final raw in decoded['items']! as List) {
+        if (raw is! Map<String, Object?>) continue;
+        final scopeType = raw['scopeType'];
+        if (scopeType is! String) continue;
+        final scopeId = scopeType == 'GLOBAL'
+            ? '*'
+            : '${raw['scopeId'] ?? '*'}';
+        final category = '${raw['category'] ?? '*'}';
+        final inApp = raw['inAppEnabled'];
+        final push = raw['pushEnabled'];
+        final minSeverity = raw['minSeverity'];
+        _notificationOverrides.removeWhere(
+          (row) =>
+              row['scopeType'] == scopeType &&
+              row['scopeId'] == scopeId &&
+              row['category'] == category,
+        );
+        if (inApp != null || push != null || minSeverity != null) {
+          _notificationOverrides.add({
+            'scopeType': scopeType,
+            'scopeId': scopeId,
+            'category': category,
+            'inAppEnabled': inApp,
+            'pushEnabled': push,
+            'minSeverity': minSeverity,
+          });
+        }
+      }
+    }
+    return _json(_notificationOverrides);
+  }
 
   Future<Response> _claimPairing(
     Request request,

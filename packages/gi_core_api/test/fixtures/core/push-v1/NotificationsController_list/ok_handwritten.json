@@ -1,0 +1,30 @@
+{
+  "items": [
+    {
+      "id": "cm5n1",
+      "homeId": "cm5h1",
+      "category": "DEVICE_ALARM",
+      "severity": "CRITICAL",
+      "source": "DEVICE_STATE",
+      "type": "boiler.alarm.over_temp",
+      "title": "Kocioł: przekroczona temperatura kotła (przegrzanie)",
+      "body": "",
+      "params": {
+        "deviceName": "Kocioł",
+        "bit": 1,
+        "alarmMask": 2
+      },
+      "deviceId": "cm5d1",
+      "entityId": null,
+      "automationRuleId": null,
+      "occurrenceCount": 1,
+      "firstOccurredAt": "2026-12-21T19:58:00.000Z",
+      "lastOccurredAt": "2026-12-21T19:58:00.000Z",
+      "resolvedAt": null,
+      "resolvedNote": null,
+      "read": false,
+      "readAt": null
+    }
+  ],
+  "nextCursor": null
+}

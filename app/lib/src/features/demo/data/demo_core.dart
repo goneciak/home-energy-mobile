@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/features/demo/data/demo_homes.dart';
+import 'package:gi_home/src/features/demo/data/demo_notifications.dart';
 import 'package:gi_home/src/features/demo/data/demo_pairing.dart';
 import 'package:gi_home/src/features/demo/data/demo_series.dart';
 
@@ -345,9 +346,65 @@ final class DemoCore {
         _writing(id, path, (d) => _updateSchedule(d, scheduleId, body, path)),
       ('DELETE', ['devices', final id, 'schedules', final scheduleId]) =>
         _writing(id, path, (d) => _removeSchedule(d, scheduleId, path)),
+      ('POST', ['push', 'installations']) => _ok(
+        _demoNotifications.registerInstallation(body, now: _now()),
+      ),
+      ('GET', ['push', 'installations']) => _ok(
+        _demoNotifications.installations(),
+      ),
+      ('POST', ['push', 'installations', final installId, 'test']) =>
+        switch (_demoNotifications.testInstallation(installId)) {
+          final result? => _ok(result),
+          null => _error(404, GiErrorCodes.pushInstallationNotFound, path),
+        },
+      ('DELETE', ['push', 'installations', final installId]) =>
+        _demoNotifications.removeInstallation(installId)
+            ? (status: 204, body: null)
+            : _error(404, GiErrorCodes.pushInstallationNotFound, path),
+      ('GET', ['notifications']) => _ok(_demoNotifications.list(query)),
+      ('GET', ['notifications', 'unread-count']) => _ok(
+        _demoNotifications.unreadCount(homeId: query['homeId']),
+      ),
+      ('GET', ['notifications', 'stream']) => _ok({'kind': 'keepalive'}),
+      ('POST', ['notifications', 'read-all']) => _ok(
+        _demoNotifications.markAllRead(homeId: query['homeId'], now: _now()),
+      ),
+      ('GET', ['notifications', 'preferences']) => _ok(
+        _demoNotifications.preferences(),
+      ),
+      ('PUT', ['notifications', 'preferences']) => _ok(
+        _demoNotifications.updatePreferences(body),
+      ),
+      ('GET', ['notifications', 'overrides']) => _ok(
+        _demoNotifications.overrides(),
+      ),
+      ('PUT', ['notifications', 'overrides']) => _ok(
+        _demoNotifications.updateOverrides(body),
+      ),
+      ('POST', ['notifications', final id, 'read']) =>
+        _demoNotifications.setRead(id, read: true, now: _now())
+            ? (status: 204, body: null)
+            : _error(404, GiErrorCodes.notificationNotFound, path),
+      ('POST', ['notifications', final id, 'unread']) =>
+        _demoNotifications.setRead(id, read: false, now: _now())
+            ? (status: 204, body: null)
+            : _error(404, GiErrorCodes.notificationNotFound, path),
+      ('POST', ['notifications', final id, 'dismiss']) =>
+        _demoNotifications.dismiss(id, now: _now())
+            ? (status: 204, body: null)
+            : _error(404, GiErrorCodes.notificationNotFound, path),
       _ => _notFound(path),
     };
   }
+
+  /// Stateful in-memory notifications and push installations for demo mode.
+  late final DemoNotifications _demoNotifications = DemoNotifications(
+    homeId: demoHomeId,
+    deviceId: _devices.isNotEmpty
+        ? _devices.first['id']! as String
+        : 'demo-device',
+    now: _now(),
+  );
 
   /// The memberships of the demo homes (`GET /homes` and `/homes/...`).
   late final DemoHomes _demoHomes = DemoHomes(

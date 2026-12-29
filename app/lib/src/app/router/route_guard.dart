@@ -25,6 +25,15 @@ abstract final class AppRoutes {
   /// "Uwaga" (plan §15): its own tab.
   static const attention = '/attention';
 
+  /// Notification Center (`/notifications`) and its detail route.
+  static const notifications = '/notifications';
+
+  static String notificationDetail(String id) =>
+      '$notifications/${Uri.encodeComponent(id)}';
+
+  /// Notification & push settings under [settings].
+  static const notificationSettings = '$settings/notifications';
+
   /// "Znajdź GI Home" with a profile saved (plan §9.2): the connect screen,
   /// opened from a failed restore. It stays open in every session phase; a
   /// candidate the user confirms keeps or replaces the profile.
@@ -116,7 +125,10 @@ abstract final class AppRoutes {
     return uri.path == home ||
         uri.path.startsWith('$home/') ||
         uri.path == attention ||
-        uri.path == settings;
+        uri.path == notifications ||
+        uri.path.startsWith('$notifications/') ||
+        uri.path == settings ||
+        uri.path == notificationSettings;
   }
 
   /// Routes that stand before the signed-in shell.

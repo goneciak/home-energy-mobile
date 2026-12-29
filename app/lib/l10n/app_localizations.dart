@@ -6964,6 +6964,396 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'{temperature} · {condition}'**
   String weatherHomeSummary(String temperature, String condition);
+
+  /// No description provided for @notifCenterTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Powiadomienia'**
+  String get notifCenterTitle;
+
+  /// No description provided for @notifSettingsTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ustawienia powiadomień'**
+  String get notifSettingsTitle;
+
+  /// No description provided for @notifSettingsSubtitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Push, historia, priorytety i cisza nocna'**
+  String get notifSettingsSubtitle;
+
+  /// No description provided for @notifMarkAllRead.
+  ///
+  /// In pl, this message translates to:
+  /// **'Oznacz wszystkie jako przeczytane'**
+  String get notifMarkAllRead;
+
+  /// No description provided for @notifMarkRead.
+  ///
+  /// In pl, this message translates to:
+  /// **'Oznacz jako przeczytane'**
+  String get notifMarkRead;
+
+  /// No description provided for @notifMarkUnread.
+  ///
+  /// In pl, this message translates to:
+  /// **'Oznacz jako nieprzeczytane'**
+  String get notifMarkUnread;
+
+  /// No description provided for @notifDismiss.
+  ///
+  /// In pl, this message translates to:
+  /// **'Odrzuć'**
+  String get notifDismiss;
+
+  /// No description provided for @notifLoadMore.
+  ///
+  /// In pl, this message translates to:
+  /// **'Załaduj więcej'**
+  String get notifLoadMore;
+
+  /// No description provided for @notifEmptyTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak powiadomień'**
+  String get notifEmptyTitle;
+
+  /// No description provided for @notifEmptyBody.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nowe alarmy i zdarzenia pojawią się w tym miejscu.'**
+  String get notifEmptyBody;
+
+  /// No description provided for @notifUnsupportedTitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Powiadomienia niedostępne'**
+  String get notifUnsupportedTitle;
+
+  /// No description provided for @notifUnsupportedBody.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ta wersja GI Home nie obsługuje jeszcze centrum powiadomień.'**
+  String get notifUnsupportedBody;
+
+  /// No description provided for @notifFilterUnread.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nieprzeczytane'**
+  String get notifFilterUnread;
+
+  /// No description provided for @notifFilterResolved.
+  ///
+  /// In pl, this message translates to:
+  /// **'Rozwiązane'**
+  String get notifFilterResolved;
+
+  /// No description provided for @notifResolvedLabel.
+  ///
+  /// In pl, this message translates to:
+  /// **'Rozwiązane'**
+  String get notifResolvedLabel;
+
+  /// No description provided for @notifKindAlarm.
+  ///
+  /// In pl, this message translates to:
+  /// **'Alarm urządzenia'**
+  String get notifKindAlarm;
+
+  /// No description provided for @notifKindEvent.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zdarzenie urządzenia'**
+  String get notifKindEvent;
+
+  /// No description provided for @notifActionOpen.
+  ///
+  /// In pl, this message translates to:
+  /// **'Otwórz'**
+  String get notifActionOpen;
+
+  /// No description provided for @notifTestPushReceived.
+  ///
+  /// In pl, this message translates to:
+  /// **'Otrzymano testowe powiadomienie'**
+  String get notifTestPushReceived;
+
+  /// No description provided for @notifCatDeviceAlarm.
+  ///
+  /// In pl, this message translates to:
+  /// **'Alarmy urządzeń'**
+  String get notifCatDeviceAlarm;
+
+  /// No description provided for @notifCatDeviceConnectivity.
+  ///
+  /// In pl, this message translates to:
+  /// **'Łączność urządzeń'**
+  String get notifCatDeviceConnectivity;
+
+  /// No description provided for @notifCatDeviceLifecycle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Cykl życia urządzeń'**
+  String get notifCatDeviceLifecycle;
+
+  /// No description provided for @notifCatConsumable.
+  ///
+  /// In pl, this message translates to:
+  /// **'Paliwo i zasoby'**
+  String get notifCatConsumable;
+
+  /// No description provided for @notifCatAutomation.
+  ///
+  /// In pl, this message translates to:
+  /// **'Automatyzacje'**
+  String get notifCatAutomation;
+
+  /// No description provided for @notifCatSystemUpdate.
+  ///
+  /// In pl, this message translates to:
+  /// **'Aktualizacje'**
+  String get notifCatSystemUpdate;
+
+  /// No description provided for @notifCatSystem.
+  ///
+  /// In pl, this message translates to:
+  /// **'System'**
+  String get notifCatSystem;
+
+  /// No description provided for @notifSeverityInfo.
+  ///
+  /// In pl, this message translates to:
+  /// **'Info'**
+  String get notifSeverityInfo;
+
+  /// No description provided for @notifSeverityWarning.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ostrzeżenie'**
+  String get notifSeverityWarning;
+
+  /// No description provided for @notifSeverityCritical.
+  ///
+  /// In pl, this message translates to:
+  /// **'Krytyczne'**
+  String get notifSeverityCritical;
+
+  /// No description provided for @notifThisPhoneSection.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ten telefon'**
+  String get notifThisPhoneSection;
+
+  /// No description provided for @notifRegisteredPhonesSection.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zarejestrowane telefony'**
+  String get notifRegisteredPhonesSection;
+
+  /// No description provided for @notifGlobalSection.
+  ///
+  /// In pl, this message translates to:
+  /// **'Globalnie'**
+  String get notifGlobalSection;
+
+  /// No description provided for @notifCategoriesSection.
+  ///
+  /// In pl, this message translates to:
+  /// **'Kategorie i godziny ciszy'**
+  String get notifCategoriesSection;
+
+  /// No description provided for @notifHomesSection.
+  ///
+  /// In pl, this message translates to:
+  /// **'Domy'**
+  String get notifHomesSection;
+
+  /// No description provided for @notifDevicesSection.
+  ///
+  /// In pl, this message translates to:
+  /// **'Urządzenia'**
+  String get notifDevicesSection;
+
+  /// No description provided for @notifSystemDisabledBanner.
+  ///
+  /// In pl, this message translates to:
+  /// **'Powiadomienia są wyłączone w ustawieniach systemu. Historia i licznik w aplikacji działają nadal.'**
+  String get notifSystemDisabledBanner;
+
+  /// No description provided for @notifFirebaseNotConfigured.
+  ///
+  /// In pl, this message translates to:
+  /// **'Brak konfiguracji Firebase w tym buildzie. Dodaj google-services.json / GoogleService-Info.plist.'**
+  String get notifFirebaseNotConfigured;
+
+  /// No description provided for @notifRegistrationErrorBanner.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się zarejestrować tokenu push. Spróbujemy ponownie po odzyskaniu połączenia.'**
+  String get notifRegistrationErrorBanner;
+
+  /// No description provided for @notifEnableOnPhone.
+  ///
+  /// In pl, this message translates to:
+  /// **'Powiadomienia push na tym telefonie'**
+  String get notifEnableOnPhone;
+
+  /// No description provided for @notifOpenSystemSettings.
+  ///
+  /// In pl, this message translates to:
+  /// **'Otwórz ustawienia powiadomień w systemie'**
+  String get notifOpenSystemSettings;
+
+  /// No description provided for @notifSendTest.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wyślij testowe powiadomienie'**
+  String get notifSendTest;
+
+  /// No description provided for @notifSendTestSubtitle.
+  ///
+  /// In pl, this message translates to:
+  /// **'Sprawdza ścieżkę GI Core → GI Cloud → FCM'**
+  String get notifSendTestSubtitle;
+
+  /// No description provided for @notifTestAccepted.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dostawca przyjął testowe powiadomienie. Sprawdź ekran blokady lub pasek powiadomień.'**
+  String get notifTestAccepted;
+
+  /// No description provided for @notifTestTooFrequent.
+  ///
+  /// In pl, this message translates to:
+  /// **'Odczekaj 10 sekund przed wysłaniem kolejnego testu.'**
+  String get notifTestTooFrequent;
+
+  /// No description provided for @notifTestRejected.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie udało się wysłać testu: {reason}'**
+  String notifTestRejected(String reason);
+
+  /// No description provided for @notifThisDeviceTag.
+  ///
+  /// In pl, this message translates to:
+  /// **'ten telefon'**
+  String get notifThisDeviceTag;
+
+  /// No description provided for @notifTokenInvalidated.
+  ///
+  /// In pl, this message translates to:
+  /// **'Token wygasł — otwórz aplikację, aby zarejestrować nowy.'**
+  String get notifTokenInvalidated;
+
+  /// No description provided for @notifSyncRegistered.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zarejestrowano w GI Home'**
+  String get notifSyncRegistered;
+
+  /// No description provided for @notifSyncPendingRetry.
+  ///
+  /// In pl, this message translates to:
+  /// **'Oczekuje na ponowną rejestrację'**
+  String get notifSyncPendingRetry;
+
+  /// No description provided for @notifSyncUnregistered.
+  ///
+  /// In pl, this message translates to:
+  /// **'Niezarejestrowano'**
+  String get notifSyncUnregistered;
+
+  /// No description provided for @notifPushEnabled.
+  ///
+  /// In pl, this message translates to:
+  /// **'Powiadomienia push'**
+  String get notifPushEnabled;
+
+  /// No description provided for @notifInAppEnabled.
+  ///
+  /// In pl, this message translates to:
+  /// **'W aplikacji'**
+  String get notifInAppEnabled;
+
+  /// No description provided for @notifMinSeverity.
+  ///
+  /// In pl, this message translates to:
+  /// **'Minimalny priorytet'**
+  String get notifMinSeverity;
+
+  /// No description provided for @notifQuietHours.
+  ///
+  /// In pl, this message translates to:
+  /// **'Godziny ciszy (22:00–06:00)'**
+  String get notifQuietHours;
+
+  /// No description provided for @notifQuietHoursOff.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wyłączone'**
+  String get notifQuietHoursOff;
+
+  /// No description provided for @notifQuietHoursCriticalNote.
+  ///
+  /// In pl, this message translates to:
+  /// **'alarmy krytyczne zawsze przechodzą'**
+  String get notifQuietHoursCriticalNote;
+
+  /// No description provided for @notifInherit.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dziedzicz'**
+  String get notifInherit;
+
+  /// No description provided for @notifPushOn.
+  ///
+  /// In pl, this message translates to:
+  /// **'Włączone'**
+  String get notifPushOn;
+
+  /// No description provided for @notifPushOff.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wyłączone'**
+  String get notifPushOff;
+
+  /// No description provided for @notifChannelInfoName.
+  ///
+  /// In pl, this message translates to:
+  /// **'Informacje'**
+  String get notifChannelInfoName;
+
+  /// No description provided for @notifChannelInfoDesc.
+  ///
+  /// In pl, this message translates to:
+  /// **'Komunikaty informacyjne z systemu GI Home'**
+  String get notifChannelInfoDesc;
+
+  /// No description provided for @notifChannelWarningName.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ostrzeżenia'**
+  String get notifChannelWarningName;
+
+  /// No description provided for @notifChannelWarningDesc.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ostrzeżenia o urządzeniach i połączeniu'**
+  String get notifChannelWarningDesc;
+
+  /// No description provided for @notifChannelCriticalName.
+  ///
+  /// In pl, this message translates to:
+  /// **'Alarmy krytyczne'**
+  String get notifChannelCriticalName;
+
+  /// No description provided for @notifChannelCriticalDesc.
+  ///
+  /// In pl, this message translates to:
+  /// **'Pilne alarmy kotła i bezpieczeństwa'**
+  String get notifChannelCriticalDesc;
 }
 
 class _AppLocalizationsDelegate
