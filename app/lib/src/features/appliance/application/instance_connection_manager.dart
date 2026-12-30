@@ -155,16 +155,31 @@ final class InstanceConnectionManager {
     final diagnostics = _ref.read(diagnosticsServiceProvider);
     final reports = _ref.read(reportDirectoryProvider);
     final remote = _ref.read(remoteSessionsProvider);
+    final push = _ref.read(pushLifecycleProvider.notifier);
+    final pushStore = _ref.read(pushInstallStoreProvider);
+    // Set when the instance keeps a session that may still send pushes here.
+    var stillPushing = false;
     if (wasActive) {
       final client = _ref.read(giCoreClientProvider);
       if (client != null && client.session.state is AuthAuthenticated) {
-        await _ref
-            .read(pushLifecycleProvider.notifier)
-            .unregisterCurrentDevice(client: client, deleteLocalToken: true);
+        await push.unregisterCurrentDevice(
+          client: client,
+          deleteLocalToken: true,
+        );
         await client.logout();
+      } else {
+        stillPushing = await _hasStoredSession(vault);
       }
     } else {
-      await _signOutInactive(profile, vaults.bind(profileId, vault));
+      stillPushing = !await _signOutInactive(
+        profile,
+        vaults.bind(profileId, vault),
+        installId: pushStore.installId,
+        registered: pushStore.tokenInstances.contains(profileId),
+      );
+    }
+    if (stillPushing && pushStore.installId != null) {
+      await push.markTokenDeletionPending();
     }
     if (profile.remote != null) await remote.forget(profileId);
     // From here on a late refresh cannot store a session again.
@@ -185,18 +200,34 @@ final class InstanceConnectionManager {
       _dropPrompts();
     }
     await instances.remove(profileId);
+    // Deletes the token now if possible and registers the instance in use
+    // with the new one.
+    if (pushStore.tokenDeletionPending) unawaited(push.syncNow());
     return true;
   }
 
-  Future<void> _signOutInactive(
+  Future<bool> _hasStoredSession(TokenVault vault) async {
+    try {
+      return await vault.read() is! VaultAbsent;
+    } on Object {
+      return true;
+    }
+  }
+
+  /// `false` when a stored session could not be ended on the server.
+  /// Its push installation is removed first: a logout alone keeps it.
+  Future<bool> _signOutInactive(
     ApplianceProfile profile,
-    TokenVault vault,
-  ) async {
+    TokenVault vault, {
+    required String? installId,
+    required bool registered,
+  }) async {
     // Without a fingerprint nothing proves who would receive the session.
-    if (!profile.isInitialized) return;
+    if (!profile.isInitialized) return true;
     GiCoreClient? client;
     try {
-      if (await vault.read() is! VaultPresent) return;
+      // With the session gone already, its installation cannot be removed.
+      if (await vault.read() is! VaultPresent) return !registered;
       client = GiCoreClient.create(
         address: profile.address,
         vault: vault,
@@ -216,11 +247,44 @@ final class InstanceConnectionManager {
                 ),
         },
       );
-      await client.logout().timeout(logoutTimeout);
+      var removed = true;
+      if (installId != null) {
+        try {
+          await _removeInstallation(client, installId).timeout(logoutTimeout);
+        } on ApplianceResetFailure {
+          // Another appliance answers there: nothing more is sent to it.
+          rethrow;
+        } on DifferentApplianceFailure {
+          rethrow;
+        } on Object {
+          removed = false;
+        }
+      }
+      final result = await client.logout().timeout(logoutTimeout);
+      return removed && result.serverSessionEnded;
     } on Object {
       // The local wipe is what matters.
+      return false;
     } finally {
       if (client != null) unawaited(client.close());
+    }
+  }
+
+  Future<void> _removeInstallation(GiCoreClient client, String id) async {
+    try {
+      try {
+        await client.removePushInstallation(id);
+      } on UnauthorizedFailure catch (failure) {
+        if (failure.code != GiErrorCodes.sessionRenewedActionNotRepeated) {
+          rethrow;
+        }
+        await client.removePushInstallation(id);
+      }
+    } on RouteAbsentFailure {
+      // Older Core without push endpoints.
+    } on ApiFailure catch (failure) {
+      // Already gone (contract §2.4).
+      if (failure.code != 'PUSH_INSTALLATION_NOT_FOUND') rethrow;
     }
   }
 

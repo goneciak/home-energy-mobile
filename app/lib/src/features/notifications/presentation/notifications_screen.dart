@@ -3,28 +3,98 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gi_core_api/gi_core_api.dart';
 import 'package:gi_home/src/app/router/route_guard.dart';
+import 'package:gi_home/src/core/errors/failure_messages.dart';
 import 'package:gi_home/src/core/formatting/time_format.dart';
 import 'package:gi_home/src/core/l10n/l10n.dart';
 import 'package:gi_home/src/core/platform/platform_providers.dart';
 import 'package:gi_home/src/core/theme/gi_tokens.dart';
+import 'package:gi_home/src/core/widgets/message_banner.dart';
 import 'package:gi_home/src/core/widgets/state_views.dart';
+import 'package:gi_home/src/features/appliance/application/core_client_providers.dart';
+import 'package:gi_home/src/features/homes/application/home_context_notifier.dart';
+import 'package:gi_home/src/features/homes/domain/home_context.dart';
 import 'package:gi_home/src/features/notifications/application/notifications_providers.dart';
 import 'package:gi_home/src/features/notifications/domain/notification_deep_link.dart';
 import 'package:gi_home/src/features/notifications/domain/notification_localization.dart';
+import 'package:gi_home/src/features/notifications/presentation/notification_action.dart';
 import 'package:gi_home/src/features/notifications/presentation/notification_labels.dart';
+import 'package:gi_home/src/features/notifications/presentation/open_device_in_home.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Notification Center screen (`GET /api/v1/notifications`) with severity,
 /// category, unread, and resolved filters, cursor pagination, mark read/unread,
 /// dismiss, mark-all-read, and direct navigation to Notification Settings.
-class NotificationsScreen extends ConsumerWidget {
+class NotificationsScreen extends ConsumerStatefulWidget {
   const new({this.initialNotificationId, super.key});
 
   final String? initialNotificationId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NotificationsScreen> createState() =>
+      _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
+  /// How far back a linked notification is looked for.
+  static const _maxLookupPages = 20;
+
+  @override
+  void initState() {
+    super.initState();
+    _openLinked();
+  }
+
+  @override
+  void didUpdateWidget(NotificationsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialNotificationId != widget.initialNotificationId) {
+      _openLinked();
+    }
+  }
+
+  /// Shows the details of the linked notification, wherever it is: any home,
+  /// any page, whatever the filters say.
+  void _openLinked() {
+    final id = widget.initialNotificationId;
+    if (id == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final client = ref.read(giCoreClientProvider);
+      if (client == null) return;
+      await runNotificationAction(context, () async {
+        AppNotification? found;
+        String? cursor;
+        for (var i = 0; i < _maxLookupPages && found == null; i++) {
+          final page = await client.notifications(
+            includeResolved: true,
+            limit: 100,
+            cursor: cursor,
+          );
+          found = page.items.where((n) => n.id == id).firstOrNull;
+          cursor = page.nextCursor;
+          if (cursor == null) break;
+        }
+        if (!mounted || id != widget.initialNotificationId) return;
+        if (found == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.notifUnavailable)),
+          );
+          return;
+        }
+        final isEnglish = Localizations.localeOf(context).languageCode == 'en';
+        await _showDetails(context, found, isEnglish);
+      });
+      // So that a second tap on the same notification opens it again, also
+      // after it could not be shown.
+      if (mounted && id == widget.initialNotificationId) {
+        GoRouter.maybeOf(context)?.go(AppRoutes.notifications);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tokens = GiTokens.of(context);
     final filter = ref.watch(notificationFilterProvider);
@@ -32,13 +102,26 @@ class NotificationsScreen extends ConsumerWidget {
     final count = ref.watch(unreadNotificationsCountProvider).value;
     final now = ref.watch(clockProvider)();
     final isEnglish = Localizations.localeOf(context).languageCode == 'en';
+    final homes = switch (ref.watch(homeContextProvider)) {
+      HomesActive(:final homes) || HomesNeedSelection(:final homes) => homes,
+      _ => const <HomeSummary>[],
+    };
+    // Named only when there is more than one to tell apart.
+    final homeNames = {
+      if (homes.length > 1)
+        for (final home in homes) home.id: home.name,
+    };
+    NotificationsListNotifier list() =>
+        ref.read(notificationsListProvider.notifier);
+    void run(Future<void> Function() action) =>
+        unawaited(runNotificationAction(context, action));
 
-    Future<void> refresh() async {
+    Future<void> refresh() => runNotificationAction(context, () async {
       await Future.wait([
-        ref.read(notificationsListProvider.notifier).refresh(),
+        list().refresh(),
         ref.read(unreadNotificationsCountProvider.notifier).refresh(),
       ]);
-    }
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -49,9 +132,7 @@ class NotificationsScreen extends ConsumerWidget {
               key: const ValueKey('notif-mark-all-read'),
               icon: const Icon(Icons.done_all),
               tooltip: l10n.notifMarkAllRead,
-              onPressed: () => unawaited(
-                ref.read(notificationsListProvider.notifier).markAllRead(),
-              ),
+              onPressed: () => run(() => list().markAllRead()),
             ),
           IconButton(
             key: const ValueKey('notif-open-settings'),
@@ -65,8 +146,19 @@ class NotificationsScreen extends ConsumerWidget {
       body: Column(
         children: [
           _FilterBar(filter: filter),
+          // A failed refetch keeps the list on screen and says why.
+          if (feedAsync.hasError && feedAsync.hasValue)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: tokens.gap),
+              child: MessageBanner(
+                tone: MessageTone.warning,
+                message: failureMessage(l10n, feedAsync.error!),
+              ),
+            ),
           Expanded(
             child: feedAsync.when(
+              skipLoadingOnReload: true,
+              skipError: true,
               loading: () => const LoadingView(),
               error: (error, _) => ErrorState(error: error, onRetry: refresh),
               data: (page) {
@@ -104,11 +196,7 @@ class NotificationsScreen extends ConsumerWidget {
                         return Padding(
                           padding: const EdgeInsets.only(top: 8, bottom: 24),
                           child: OutlinedButton(
-                            onPressed: () => unawaited(
-                              ref
-                                  .read(notificationsListProvider.notifier)
-                                  .loadMore(),
-                            ),
+                            onPressed: () => run(() => list().loadMore()),
                             child: Text(l10n.notifLoadMore),
                           ),
                         );
@@ -120,24 +208,16 @@ class NotificationsScreen extends ConsumerWidget {
                           notification: item,
                           now: now,
                           isEnglish: isEnglish,
-                          highlighted: item.id == initialNotificationId,
-                          onTap: () => unawaited(
-                            _openNotification(context, ref, item, isEnglish),
+                          homeName: homeNames[item.homeId],
+                          highlighted: item.id == widget.initialNotificationId,
+                          onTap: () =>
+                              unawaited(_openNotification(item, isEnglish)),
+                          onToggleRead: () => run(
+                            () => item.read
+                                ? list().markUnread(item.id)
+                                : list().markRead(item.id),
                           ),
-                          onToggleRead: () => unawaited(
-                            item.read
-                                ? ref
-                                      .read(notificationsListProvider.notifier)
-                                      .markUnread(item.id)
-                                : ref
-                                      .read(notificationsListProvider.notifier)
-                                      .markRead(item.id),
-                          ),
-                          onDismiss: () => unawaited(
-                            ref
-                                .read(notificationsListProvider.notifier)
-                                .dismiss(item.id),
-                          ),
+                          onDismiss: () => run(() => list().dismiss(item.id)),
                         ),
                       );
                     },
@@ -151,19 +231,31 @@ class NotificationsScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _openNotification(
+  Future<void> _openNotification(AppNotification item, bool isEnglish) async {
+    if (!item.read) {
+      unawaited(
+        runNotificationAction(
+          context,
+          () => ref.read(notificationsListProvider.notifier).markRead(item.id),
+        ),
+      );
+    }
+    if (item.deviceId != null) {
+      await openDeviceInHome(
+        context,
+        homeId: item.homeId,
+        deviceId: item.deviceId!,
+      );
+      return;
+    }
+    await _showDetails(context, item, isEnglish);
+  }
+
+  Future<void> _showDetails(
     BuildContext context,
-    WidgetRef ref,
     AppNotification item,
     bool isEnglish,
   ) async {
-    if (!item.read) {
-      unawaited(ref.read(notificationsListProvider.notifier).markRead(item.id));
-    }
-    if (item.deviceId != null) {
-      context.go(AppRoutes.device(item.deviceId!));
-      return;
-    }
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -261,6 +353,15 @@ class _FilterBar extends ConsumerWidget {
             ),
             const SizedBox(width: 8),
           ],
+          for (final category in NotificationCategory.known) ...[
+            FilterChip(
+              label: Text(notificationCategoryLabel(l10n, category)),
+              selected: filter.category == category,
+              onSelected: (selected) =>
+                  notifier.setCategory(selected ? category : null),
+            ),
+            const SizedBox(width: 8),
+          ],
         ],
       ),
     );
@@ -272,6 +373,7 @@ class _NotificationCard extends StatelessWidget {
     required this.notification,
     required this.now,
     required this.isEnglish,
+    required this.homeName,
     required this.highlighted,
     required this.onTap,
     required this.onToggleRead,
@@ -281,6 +383,7 @@ class _NotificationCard extends StatelessWidget {
   final AppNotification notification;
   final DateTime now;
   final bool isEnglish;
+  final String? homeName;
   final bool highlighted;
   final VoidCallback onTap;
   final VoidCallback onToggleRead;
@@ -371,6 +474,14 @@ class _NotificationCard extends StatelessWidget {
                             fontSize: 12,
                           ),
                         ),
+                        if (homeName != null)
+                          Text(
+                            homeName!,
+                            style: TextStyle(
+                              color: tokens.textMuted,
+                              fontSize: 12,
+                            ),
+                          ),
                         Text(
                           age,
                           style: TextStyle(

@@ -29,7 +29,7 @@
             android:value="gi_warning" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@mipmap/ic_launcher" />
+            android:resource="@drawable/ic_stat_gi" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -47,6 +47,12 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- gihome:// links reach Dart through MainActivity's channel
+                 only; Flutter's deep linking would also push the raw URI
+                 into the router, which matches the path alone. -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

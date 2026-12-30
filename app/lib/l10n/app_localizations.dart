@@ -7286,8 +7286,80 @@ abstract class AppLocalizations {
   /// No description provided for @notifQuietHours.
   ///
   /// In pl, this message translates to:
-  /// **'Godziny ciszy (22:00–06:00)'**
+  /// **'Godziny ciszy'**
   String get notifQuietHours;
+
+  /// No description provided for @notifQuietHoursStart.
+  ///
+  /// In pl, this message translates to:
+  /// **'Początek'**
+  String get notifQuietHoursStart;
+
+  /// No description provided for @notifQuietHoursEnd.
+  ///
+  /// In pl, this message translates to:
+  /// **'Koniec'**
+  String get notifQuietHoursEnd;
+
+  /// No description provided for @notifUnavailable.
+  ///
+  /// In pl, this message translates to:
+  /// **'To powiadomienie nie jest już dostępne.'**
+  String get notifUnavailable;
+
+  /// No description provided for @notifUnreadSemantics.
+  ///
+  /// In pl, this message translates to:
+  /// **'{count, plural, one{1 nieprzeczytane powiadomienie} few{{count} nieprzeczytane powiadomienia} other{{count} nieprzeczytanych powiadomień}}'**
+  String notifUnreadSemantics(int count);
+
+  /// No description provided for @notifTestErrUnreachable.
+  ///
+  /// In pl, this message translates to:
+  /// **'GI Cloud jest teraz nieosiągalne.'**
+  String get notifTestErrUnreachable;
+
+  /// No description provided for @notifTestErrNotClaimed.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ten GI Home nie jest powiązany z GI Cloud.'**
+  String get notifTestErrNotClaimed;
+
+  /// No description provided for @notifTestErrNotConfigured.
+  ///
+  /// In pl, this message translates to:
+  /// **'Powiadomienia push nie są skonfigurowane na serwerze.'**
+  String get notifTestErrNotConfigured;
+
+  /// No description provided for @notifTestErrNotEntitled.
+  ///
+  /// In pl, this message translates to:
+  /// **'To konto GI Cloud nie ma włączonych powiadomień push.'**
+  String get notifTestErrNotEntitled;
+
+  /// No description provided for @notifTestErrRateLimited.
+  ///
+  /// In pl, this message translates to:
+  /// **'Wysłano zbyt wiele powiadomień. Spróbuj później.'**
+  String get notifTestErrRateLimited;
+
+  /// No description provided for @notifTestErrToken.
+  ///
+  /// In pl, this message translates to:
+  /// **'Token powiadomień wygasł. Spróbuj ponownie za chwilę.'**
+  String get notifTestErrToken;
+
+  /// No description provided for @notifTestErrNotRegistered.
+  ///
+  /// In pl, this message translates to:
+  /// **'Ten telefon nie jest zarejestrowany do powiadomień push.'**
+  String get notifTestErrNotRegistered;
+
+  /// No description provided for @notifTestErrProvider.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dostawca powiadomień odrzucił wiadomość.'**
+  String get notifTestErrProvider;
 
   /// No description provided for @notifQuietHoursOff.
   ///

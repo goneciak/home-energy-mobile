@@ -14,6 +14,7 @@ import 'package:gi_home/src/features/devices/application/device_list_notifier.da
 import 'package:gi_home/src/features/devices/domain/freshness_policy.dart';
 import 'package:gi_home/src/features/home/domain/home_condition.dart';
 import 'package:gi_home/src/features/home/presentation/widgets/attention_list.dart';
+import 'package:gi_home/src/features/notifications/application/notifications_providers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,6 +34,8 @@ class AttentionScreen extends ConsumerWidget {
     final feed = ref.watch(attentionFeedProvider);
     final now = ref.watch(clockProvider)();
     final data = devices.data;
+    final unread =
+        ref.watch(unreadNotificationsCountProvider).value?.unread ?? 0;
 
     final Widget body;
     if (data == null && devices.isFirstLoad) {
@@ -77,7 +80,16 @@ class AttentionScreen extends ConsumerWidget {
         actions: [
           IconButton(
             key: const ValueKey('attention-open-history'),
-            icon: const Icon(Icons.history),
+            icon: unread == 0
+                ? const Icon(Icons.history)
+                : Badge(
+                    key: const ValueKey('history-unread-badge'),
+                    label: Text(unread > 99 ? '99+' : '$unread'),
+                    child: Icon(
+                      Icons.history,
+                      semanticLabel: l10n.notifUnreadSemantics(unread),
+                    ),
+                  ),
             tooltip: l10n.notifCenterTitle,
             onPressed: () => context.go(AppRoutes.notifications),
           ),

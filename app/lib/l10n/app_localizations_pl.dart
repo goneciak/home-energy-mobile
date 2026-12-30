@@ -4337,7 +4337,58 @@ class AppLocalizationsPl extends AppLocalizations {
   String get notifMinSeverity => 'Minimalny priorytet';
 
   @override
-  String get notifQuietHours => 'Godziny ciszy (22:00–06:00)';
+  String get notifQuietHours => 'Godziny ciszy';
+
+  @override
+  String get notifQuietHoursStart => 'Początek';
+
+  @override
+  String get notifQuietHoursEnd => 'Koniec';
+
+  @override
+  String get notifUnavailable => 'To powiadomienie nie jest już dostępne.';
+
+  @override
+  String notifUnreadSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nieprzeczytanych powiadomień',
+      few: '$count nieprzeczytane powiadomienia',
+      one: '1 nieprzeczytane powiadomienie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifTestErrUnreachable => 'GI Cloud jest teraz nieosiągalne.';
+
+  @override
+  String get notifTestErrNotClaimed =>
+      'Ten GI Home nie jest powiązany z GI Cloud.';
+
+  @override
+  String get notifTestErrNotConfigured =>
+      'Powiadomienia push nie są skonfigurowane na serwerze.';
+
+  @override
+  String get notifTestErrNotEntitled =>
+      'To konto GI Cloud nie ma włączonych powiadomień push.';
+
+  @override
+  String get notifTestErrRateLimited =>
+      'Wysłano zbyt wiele powiadomień. Spróbuj później.';
+
+  @override
+  String get notifTestErrToken =>
+      'Token powiadomień wygasł. Spróbuj ponownie za chwilę.';
+
+  @override
+  String get notifTestErrNotRegistered =>
+      'Ten telefon nie jest zarejestrowany do powiadomień push.';
+
+  @override
+  String get notifTestErrProvider => 'Dostawca powiadomień odrzucił wiadomość.';
 
   @override
   String get notifQuietHoursOff => 'Wyłączone';

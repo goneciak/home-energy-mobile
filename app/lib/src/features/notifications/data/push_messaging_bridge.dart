@@ -34,7 +34,9 @@ abstract interface class PushMessagingBridge {
   Future<NotificationPermissionStatus> getPermissionStatus();
   Future<NotificationPermissionStatus> requestPermission();
   Future<String?> getToken();
-  Future<void> deleteToken();
+
+  /// Returns `false` when the token could not be deleted (e.g. offline).
+  Future<bool> deleteToken();
   Future<PushMessage?> getInitialMessage();
   Future<String?> takeInitialDeepLink();
   Future<bool> openNotificationSettings();
@@ -49,26 +51,97 @@ abstract interface class PushMessagingBridge {
   });
 }
 
+/// The part of the Firebase SDK the bridge uses, so token handling can be
+/// tested without Firebase.
+abstract interface class FcmSdk {
+  Future<void> initialize({required bool ios});
+  Stream<String> get onTokenRefresh;
+  Stream<RemoteMessage> get onMessage;
+  Stream<RemoteMessage> get onMessageOpenedApp;
+  Future<String?> getToken();
+  Future<void> deleteToken();
+  Future<String?> getApnsToken();
+}
+
+/// GI Core sends to FCM registration tokens, so this uses the token API.
+/// Registration by Firebase Installation ID (`register()`) is deliberately
+/// not enabled: the plugin deprecates the token calls in its favour, but
+/// they are the ones that return what the backend needs.
+final class FirebaseFcmSdk implements FcmSdk {
+  const new();
+
+  @override
+  Future<void> initialize({required bool ios}) async {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp();
+    }
+    if (ios) {
+      // Contract §7: never show an OS banner in the foreground.
+      await FirebaseMessaging.instance
+          .setForegroundNotificationPresentationOptions();
+    }
+  }
+
+  @override
+  Stream<String> get onTokenRefresh {
+    // The backend needs registration tokens, see the class comment.
+    // ignore: deprecated_member_use
+    return FirebaseMessaging.instance.onTokenRefresh;
+  }
+
+  @override
+  Stream<RemoteMessage> get onMessage => FirebaseMessaging.onMessage;
+
+  @override
+  Stream<RemoteMessage> get onMessageOpenedApp =>
+      FirebaseMessaging.onMessageOpenedApp;
+
+  @override
+  // The backend needs registration tokens, see the class comment.
+  // ignore: deprecated_member_use
+  Future<String?> getToken() => FirebaseMessaging.instance.getToken();
+
+  @override
+  // The backend needs registration tokens, see the class comment.
+  // ignore: deprecated_member_use
+  Future<void> deleteToken() => FirebaseMessaging.instance.deleteToken();
+
+  @override
+  Future<String?> getApnsToken() => FirebaseMessaging.instance.getAPNSToken();
+}
+
 /// Production bridge backed by `firebase_core`, `firebase_messaging`, and
 /// native platform channels.
 final class PlatformPushMessagingBridge implements PushMessagingBridge {
-  new();
+  new({
+    this._sdk = const FirebaseFcmSdk(),
+    PushPlatform? platform,
+    this._apnsAttempts = 10,
+    this._apnsRetryDelay = const Duration(milliseconds: 500),
+  }) : platform =
+           platform ??
+           (Platform.isIOS ? PushPlatform.ios : PushPlatform.android);
+
+  final FcmSdk _sdk;
+  final int _apnsAttempts;
+  final Duration _apnsRetryDelay;
 
   final _tokenRefresh = StreamController<String>.broadcast();
   final _foreground = StreamController<PushMessage>.broadcast();
   final _opened = StreamController<PushMessage>.broadcast();
   final _deepLinks = StreamController<String>.broadcast();
   PushBridgeStatus _status = PushBridgeStatus.notConfigured;
-  String? _latestToken;
-  bool _initialized = false;
+  Future<PushBridgeStatus>? _initialization;
   final List<StreamSubscription<Object?>> _subs = [];
 
   @override
   PushBridgeStatus get status => _status;
 
   @override
-  PushPlatform get platform =>
-      Platform.isIOS ? PushPlatform.ios : PushPlatform.android;
+  final PushPlatform platform;
+
+  bool get _isIOS => platform == PushPlatform.ios;
+  bool get _isAndroid => platform == PushPlatform.android;
 
   @override
   Stream<String> get onTokenRefresh => _tokenRefresh.stream;
@@ -83,10 +156,10 @@ final class PlatformPushMessagingBridge implements PushMessagingBridge {
   Stream<String> get onDeepLink => _deepLinks.stream;
 
   @override
-  Future<PushBridgeStatus> initialize() async {
-    if (_initialized) return _status;
-    _initialized = true;
-    if (Platform.isAndroid) {
+  Future<PushBridgeStatus> initialize() => _initialization ??= _initialize();
+
+  Future<PushBridgeStatus> _initialize() async {
+    if (_isAndroid) {
       giPlatformChannel.setMethodCallHandler((call) async {
         if (call.method == 'deepLink' && call.arguments is String) {
           _deepLinks.add(call.arguments as String);
@@ -94,30 +167,12 @@ final class PlatformPushMessagingBridge implements PushMessagingBridge {
       });
     }
     try {
-      if (Firebase.apps.isEmpty) {
-        await Firebase.initializeApp();
-      }
-      final messaging = FirebaseMessaging.instance;
-      if (Platform.isIOS) {
-        // Contract §7: never show an OS banner in the foreground.
-        await messaging.setForegroundNotificationPresentationOptions();
-      }
+      await _sdk.initialize(ios: _isIOS);
       _subs
+        ..add(_sdk.onTokenRefresh.listen(_tokenRefresh.add))
+        ..add(_sdk.onMessage.listen((msg) => _foreground.add(_convert(msg))))
         ..add(
-          messaging.onRegistered.listen((token) {
-            _latestToken = token;
-            _tokenRefresh.add(token);
-          }),
-        )
-        ..add(
-          FirebaseMessaging.onMessage.listen((msg) {
-            _foreground.add(_convert(msg));
-          }),
-        )
-        ..add(
-          FirebaseMessaging.onMessageOpenedApp.listen((msg) {
-            _opened.add(_convert(msg));
-          }),
+          _sdk.onMessageOpenedApp.listen((msg) => _opened.add(_convert(msg))),
         );
       _status = PushBridgeStatus.ready;
     } on Object {
@@ -130,7 +185,7 @@ final class PlatformPushMessagingBridge implements PushMessagingBridge {
 
   @override
   Future<NotificationPermissionStatus> getPermissionStatus() async {
-    if (Platform.isAndroid) {
+    if (_isAndroid) {
       try {
         final raw = await giPlatformChannel.invokeMethod<String>(
           'notificationPermissionStatus',
@@ -151,7 +206,7 @@ final class PlatformPushMessagingBridge implements PushMessagingBridge {
 
   @override
   Future<NotificationPermissionStatus> requestPermission() async {
-    if (Platform.isAndroid) {
+    if (_isAndroid) {
       try {
         final raw = await giPlatformChannel.invokeMethod<String>(
           'requestNotificationPermission',
@@ -174,35 +229,33 @@ final class PlatformPushMessagingBridge implements PushMessagingBridge {
   Future<String?> getToken() async {
     if (_status != PushBridgeStatus.ready) return null;
     try {
-      if (_latestToken == null) {
-        final completer = Completer<String?>();
-        final sub = onTokenRefresh.listen((token) {
-          if (!completer.isCompleted) completer.complete(token);
-        });
-        try {
-          await FirebaseMessaging.instance.register();
-          return _latestToken ??
-              await completer.future.timeout(
-                const Duration(seconds: 5),
-                onTimeout: () => _latestToken,
-              );
-        } finally {
-          await sub.cancel();
-        }
-      }
-      return _latestToken;
+      // iOS issues no FCM token before APNs has delivered its own.
+      if (_isIOS && !await _waitForApnsToken()) return null;
+      return await _sdk.getToken();
     } on Object {
       return null;
     }
   }
 
+  Future<bool> _waitForApnsToken() async {
+    for (var attempt = 1; attempt <= _apnsAttempts; attempt++) {
+      if (await _sdk.getApnsToken() != null) return true;
+      if (attempt < _apnsAttempts) {
+        await Future<void>.delayed(_apnsRetryDelay);
+      }
+    }
+    return false;
+  }
+
   @override
-  Future<void> deleteToken() async {
-    if (_status != PushBridgeStatus.ready) return;
+  Future<bool> deleteToken() async {
+    // Without Firebase there is no token to delete.
+    if (_status != PushBridgeStatus.ready) return true;
     try {
-      await FirebaseMessaging.instance.unregister();
+      await _sdk.deleteToken();
+      return true;
     } on Object {
-      // Best effort during logout.
+      return false;
     }
   }
 
@@ -219,7 +272,7 @@ final class PlatformPushMessagingBridge implements PushMessagingBridge {
 
   @override
   Future<String?> takeInitialDeepLink() async {
-    if (!Platform.isAndroid) return null;
+    if (!_isAndroid) return null;
     try {
       return await giPlatformChannel.invokeMethod<String>(
         'takeInitialDeepLink',
@@ -232,13 +285,13 @@ final class PlatformPushMessagingBridge implements PushMessagingBridge {
   @override
   Future<bool> openNotificationSettings() async {
     try {
-      if (Platform.isAndroid) {
+      if (_isAndroid) {
         return await giPlatformChannel.invokeMethod<bool>(
               'openNotificationSettings',
             ) ??
             false;
       }
-      if (Platform.isIOS) {
+      if (_isIOS) {
         return await giNotificationsChannel.invokeMethod<bool>(
               'openNotificationSettings',
             ) ??
@@ -252,7 +305,7 @@ final class PlatformPushMessagingBridge implements PushMessagingBridge {
 
   @override
   Future<void> setBadgeCount(int count) async {
-    if (!Platform.isIOS) return;
+    if (!_isIOS) return;
     try {
       await giNotificationsChannel.invokeMethod<void>('setBadgeCount', {
         'count': count < 0 ? 0 : count,
@@ -271,7 +324,7 @@ final class PlatformPushMessagingBridge implements PushMessagingBridge {
     required String criticalName,
     required String criticalDesc,
   }) async {
-    if (!Platform.isAndroid) return;
+    if (!_isAndroid) return;
     try {
       await giPlatformChannel.invokeMethod<void>('ensureNotificationChannels', {
         'infoName': infoName,
@@ -296,6 +349,7 @@ final class PlatformPushMessagingBridge implements PushMessagingBridge {
       switch (raw) {
         'granted' => NotificationPermissionStatus.granted,
         'permanentlyDenied' => NotificationPermissionStatus.permanentlyDenied,
+        'notDetermined' => NotificationPermissionStatus.notDetermined,
         _ => NotificationPermissionStatus.denied,
       };
 
@@ -344,7 +398,7 @@ final class NoopPushMessagingBridge implements PushMessagingBridge {
   @override
   Future<String?> getToken() async => null;
   @override
-  Future<void> deleteToken() async {}
+  Future<bool> deleteToken() async => true;
   @override
   Future<PushMessage?> getInitialMessage() async => null;
   @override

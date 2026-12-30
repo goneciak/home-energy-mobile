@@ -283,13 +283,13 @@ GoRouter goRouter(Ref ref) {
               GoRoute(
                 path: AppRoutes.attention,
                 builder: (context, state) => const AttentionScreen(),
-              ),
-              GoRoute(
-                path: AppRoutes.notifications,
-                builder: (context, state) => const NotificationsScreen(),
                 routes: [
                   GoRoute(
-                    path: ':notificationId',
+                    path: 'notifications',
+                    builder: (context, state) => const NotificationsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'notifications/:notificationId',
                     builder: (context, state) => NotificationsScreen(
                       initialNotificationId:
                           state.pathParameters['notificationId'],
