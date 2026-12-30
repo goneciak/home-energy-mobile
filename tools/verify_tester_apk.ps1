@@ -52,7 +52,9 @@ Check 'targetSdk 36' ($tgt -eq '36') $tgt
 $label = [regex]::Match($badging, "application-label:'([^']*)'").Groups[1].Value
 Check 'label' ($label -eq 'GI Home Beta') $label
 
-$allowed = @('INTERNET', 'ACCESS_NETWORK_STATE', 'ACCESS_WIFI_STATE', 'CHANGE_WIFI_MULTICAST_STATE', 'NEARBY_WIFI_DEVICES')
+# The last three come with push notifications (the app, then firebase_messaging).
+$allowed = @('INTERNET', 'ACCESS_NETWORK_STATE', 'ACCESS_WIFI_STATE', 'CHANGE_WIFI_MULTICAST_STATE', 'NEARBY_WIFI_DEVICES',
+    'POST_NOTIFICATIONS', 'WAKE_LOCK', 'com.google.android.c2dm.permission.RECEIVE')
 $perms = [regex]::Matches($badging, "uses-permission(?:-sdk-\d+)?: name='([^']+)'") | ForEach-Object { $_.Groups[1].Value }
 $unexpected = $perms | Where-Object {
     $short = $_ -replace '^android\.permission\.', ''

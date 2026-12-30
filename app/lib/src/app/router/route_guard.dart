@@ -25,8 +25,9 @@ abstract final class AppRoutes {
   /// "Uwaga" (plan §15): its own tab.
   static const attention = '/attention';
 
-  /// Notification Center (`/notifications`) and its detail route.
-  static const notifications = '/notifications';
+  /// Notification Center and its detail route, under [attention] so that
+  /// back leads there.
+  static const notifications = '$attention/notifications';
 
   static String notificationDetail(String id) =>
       '$notifications/${Uri.encodeComponent(id)}';

@@ -3,12 +3,13 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gi_home/src/app/router/route_guard.dart';
 import 'package:gi_home/src/core/l10n/l10n.dart';
+import 'package:gi_home/src/core/lifecycle/app_foreground.dart';
 import 'package:gi_home/src/core/theme/gi_tokens.dart';
 import 'package:gi_home/src/features/appliance/application/core_client_providers.dart';
-import 'package:gi_home/src/features/homes/application/home_context_notifier.dart';
-import 'package:gi_home/src/features/homes/domain/home_context.dart';
+import 'package:gi_home/src/features/notifications/application/notifications_providers.dart';
 import 'package:gi_home/src/features/notifications/application/push_providers.dart';
 import 'package:gi_home/src/features/notifications/domain/notification_deep_link.dart';
+import 'package:gi_home/src/features/notifications/presentation/open_device_in_home.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -49,7 +50,26 @@ class _NotificationsHostState extends ConsumerState<NotificationsHost> {
             .syncNow(requestPermissionIfUnprompted: true),
       );
       _consumePendingDeepLink();
+      _syncQuietHoursOffset();
+      // Saved for dispose, where ref is no longer usable.
+      _foreground = ref.read(appForegroundProvider);
+      _foreground?.addListener(_onForeground);
     });
+  }
+
+  AppForeground? _foreground;
+
+  void _onForeground() {
+    if (_foreground?.value ?? false) _syncQuietHoursOffset();
+  }
+
+  void _syncQuietHoursOffset() =>
+      unawaited(ref.read(quietHoursOffsetSyncProvider)());
+
+  @override
+  void dispose() {
+    _foreground?.removeListener(_onForeground);
+    super.dispose();
   }
 
   void _consumePendingDeepLink() {
@@ -75,12 +95,7 @@ class _NotificationsHostState extends ConsumerState<NotificationsHost> {
     if (!mounted) return;
     switch (link) {
       case DevicePushDeepLink(:final homeId, :final deviceId):
-        final homes = ref.read(homeContextProvider);
-        if (homes case HomesActive(:final home, :final homes)
-            when home.id != homeId && homes.any((h) => h.id == homeId)) {
-          await ref.read(homeContextProvider.notifier).select(homeId);
-        }
-        if (mounted) context.go(AppRoutes.device(deviceId));
+        await openDeviceInHome(context, homeId: homeId, deviceId: deviceId);
       case NotificationDetailDeepLink(:final targetNotificationId):
         context.go(AppRoutes.notificationDetail(targetNotificationId));
       case NotificationSettingsDeepLink():
@@ -95,6 +110,8 @@ class _NotificationsHostState extends ConsumerState<NotificationsHost> {
     ref.listen<PushDeepLink?>(pendingDeepLinkProvider, (_, next) {
       if (next != null) _consumePendingDeepLink();
     });
+    // Keeps the count, the app icon badge and SSE live on every tab.
+    ref.listen(unreadNotificationsCountProvider, (_, _) {});
     final banner = ref.watch(foregroundPushBannerProvider);
     final tokens = GiTokens.of(context);
     final l10n = context.l10n;

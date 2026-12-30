@@ -293,6 +293,8 @@ void main() {
       'GET /api/v1/weather/current',
       // Unread notifications badge count, once on startup.
       'GET /api/v1/notifications/unread-count',
+      // Once on startup, to keep the quiet-hours UTC offset current.
+      'GET /api/v1/notifications/preferences',
     });
     expect(vault.credential!.generation, 1);
   });

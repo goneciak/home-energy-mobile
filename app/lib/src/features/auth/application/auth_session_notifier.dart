@@ -13,6 +13,7 @@ import 'package:gi_home/src/features/diagnostics/application/diagnostic_report_s
 import 'package:gi_home/src/features/diagnostics/application/diagnostics_providers.dart';
 import 'package:gi_home/src/features/homes/application/home_store_provider.dart';
 import 'package:gi_home/src/features/notifications/application/push_providers.dart';
+import 'package:gi_home/src/features/notifications/data/push_install_store.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'auth_session_notifier.g.dart';
@@ -46,6 +47,13 @@ part 'auth_session_notifier.g.dart';
 class AuthSessionNotifier extends _$AuthSessionNotifier {
   @override
   Future<AuthState> build() async {
+    // A token deletion that failed (offline logout) is retried at the next
+    // start, also when nobody is signed in.
+    if (ref.read(pushInstallStoreProvider).tokenDeletionPending) {
+      unawaited(
+        ref.read(pushLifecycleProvider.notifier).retryPendingTokenDeletion(),
+      );
+    }
     final client = ref.watch(giCoreClientProvider);
     if (client == null) return const AuthState.unauthenticated();
     final profile = ref.read(applianceProfileProvider);
@@ -58,12 +66,17 @@ class AuthSessionNotifier extends _$AuthSessionNotifier {
     final run = ref;
     final snapshots = ref.read(deviceSnapshotKeeperProvider);
     final homes = ref.read(homeStoreProvider);
+    // Captured before the restore: this instance may no longer be in use when
+    // it ends, and its token still has to go.
+    final pushStore = ref.read(pushInstallStoreProvider);
+    final push = ref.read(pushLifecycleProvider.notifier);
     try {
       final restored = await client.restoreSession();
       // A session lost while restoring never reaches [_onSessionState]; what
       // was cached for it goes here, also when another instance is in use by
       // now.
       if (restored is AuthSessionLost) {
+        unawaited(_stopPushFor(profileId, pushStore, push));
         unawaited(snapshots.wipe(profileId));
         unawaited(homes.wipeCache(profileId));
       }
@@ -149,6 +162,30 @@ class AuthSessionNotifier extends _$AuthSessionNotifier {
         (next is AuthUnauthenticated && wasAuthenticated)) {
       _wipeSnapshot();
     }
+    if (next is AuthSessionLost) {
+      final lost = ref.read(applianceProfileProvider)?.profileId;
+      if (lost != null) {
+        unawaited(
+          _stopPushFor(
+            lost,
+            ref.read(pushInstallStoreProvider),
+            ref.read(pushLifecycleProvider.notifier),
+          ),
+        );
+      }
+    }
+  }
+
+  /// A session the server ended cannot remove its installation any more, so
+  /// the token it was registered with goes.
+  Future<void> _stopPushFor(
+    String profileId,
+    PushInstallStore store,
+    PushLifecycleNotifier push,
+  ) async {
+    if (!store.tokenInstances.contains(profileId)) return;
+    await push.markTokenDeletionPending();
+    await push.retryPendingTokenDeletion();
   }
 
   void _wipeSnapshot() {
@@ -186,6 +223,7 @@ class AuthSessionNotifier extends _$AuthSessionNotifier {
     final profiles = ref.read(applianceProfileProvider.notifier);
     final CurrentUser user;
     try {
+      ref.read(pushLifecycleProvider.notifier).allowRegistration();
       user = await client.login(email: email, password: password);
     } on ApplianceResetFailure {
       if (ref.mounted && profileId != null) {
@@ -250,7 +288,12 @@ class AuthSessionNotifier extends _$AuthSessionNotifier {
           .read(pushLifecycleProvider.notifier)
           .unregisterCurrentDevice(client: _client, deleteLocalToken: true);
     }
-    await _client.revokeSession(session.id, current: session.current);
+    try {
+      await _client.revokeSession(session.id, current: session.current);
+    } on ApiFailure {
+      if (session.current) _resumePush();
+      rethrow;
+    }
     if (session.current) await wipe();
   }
 
@@ -262,8 +305,20 @@ class AuthSessionNotifier extends _$AuthSessionNotifier {
     await ref
         .read(pushLifecycleProvider.notifier)
         .unregisterCurrentDevice(client: _client, deleteLocalToken: true);
-    await _client.logoutAll();
+    try {
+      await _client.logoutAll();
+    } on ApiFailure {
+      _resumePush();
+      rethrow;
+    }
     await wipe();
+  }
+
+  /// The session stayed, so this phone is registered again.
+  void _resumePush() {
+    if (!ref.mounted) return;
+    final push = ref.read(pushLifecycleProvider.notifier)..allowRegistration();
+    unawaited(push.syncNow());
   }
 
   /// What [logout] wipes besides the credentials (the snapshot goes with

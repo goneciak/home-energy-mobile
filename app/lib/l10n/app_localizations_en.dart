@@ -4305,7 +4305,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifMinSeverity => 'Minimum priority';
 
   @override
-  String get notifQuietHours => 'Quiet hours (22:00–06:00)';
+  String get notifQuietHours => 'Quiet hours';
+
+  @override
+  String get notifQuietHoursStart => 'Start';
+
+  @override
+  String get notifQuietHoursEnd => 'End';
+
+  @override
+  String get notifUnavailable => 'This notification is no longer available.';
+
+  @override
+  String notifUnreadSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread notifications',
+      one: '1 unread notification',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifTestErrUnreachable => 'GI Cloud cannot be reached right now.';
+
+  @override
+  String get notifTestErrNotClaimed =>
+      'This GI Home is not linked to GI Cloud.';
+
+  @override
+  String get notifTestErrNotConfigured =>
+      'Push is not configured on the server.';
+
+  @override
+  String get notifTestErrNotEntitled =>
+      'Push is not enabled for this GI Cloud account.';
+
+  @override
+  String get notifTestErrRateLimited =>
+      'Too many notifications were sent. Try again later.';
+
+  @override
+  String get notifTestErrToken =>
+      'The push token has expired. Try again in a moment.';
+
+  @override
+  String get notifTestErrNotRegistered =>
+      'This phone is not registered for push.';
+
+  @override
+  String get notifTestErrProvider => 'The push provider rejected the message.';
 
   @override
   String get notifQuietHoursOff => 'Off';
