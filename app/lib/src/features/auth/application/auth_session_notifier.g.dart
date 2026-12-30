@@ -109,7 +109,7 @@ final class AuthSessionNotifierProvider
 }
 
 String _$authSessionNotifierHash() =>
-    r'f1a8d3c58c0795e16f6769c9bac066c690f3490c';
+    r'f0ae4dfea39de467b651bc7cd3efcbf57512b616';
 
 /// The session state of the saved appliance, mirrored from
 /// [AuthSessionManager.states].

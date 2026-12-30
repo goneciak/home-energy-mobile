@@ -30,6 +30,16 @@ final class FakeGiCloud implements HttpClientAdapter {
   int _minted = 0;
   bool offline = false;
 
+  /// Nothing answers in the home network (the phone is elsewhere).
+  bool lanDown = false;
+
+  /// What answers on the home address instead of [core], e.g. another
+  /// appliance on another Wi-Fi.
+  HttpClientAdapter? lanStandIn;
+
+  /// What was tried in the home network.
+  final lanRequests = <RequestOptions>[];
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -72,6 +82,16 @@ final class FakeGiCloud implements HttpClientAdapter {
     }
     if (uri.host != Uri.parse(testRemoteOrigin).host) {
       // The home network.
+      lanRequests.add(options);
+      if (lanDown) {
+        throw DioException.connectionError(
+          requestOptions: options,
+          reason: 'no route to host',
+        );
+      }
+      if (lanStandIn case final other?) {
+        return await other.fetch(options, requestStream, cancelFuture);
+      }
       return await core.fetch(options, requestStream, cancelFuture);
     }
     if (uri.queryParameters['rat'] case final rat?) {

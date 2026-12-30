@@ -42,7 +42,10 @@ class _CloudSignInScreenState extends ConsumerState<CloudSignInScreen> {
     final ok = await ref
         .read(cloudSignInControllerProvider.notifier)
         .submit(email: _email.text, password: _password.text);
-    if (ok) TextInput.finishAutofillContext();
+    if (!ok) return;
+    TextInput.finishAutofillContext();
+    // Opened by the user over another screen: back to it.
+    if (mounted && context.canPop()) context.pop();
   }
 
   @override

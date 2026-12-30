@@ -53,4 +53,4 @@ final class NetworkRecoveryProvider
   }
 }
 
-String _$networkRecoveryHash() => r'9c414185e82fed7d7031907f079f5e072febd0f4';
+String _$networkRecoveryHash() => r'4bbd9e7c8051cec9d606d646202afc73d4322b78';

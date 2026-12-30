@@ -41,7 +41,7 @@ import 'package:gi_core_api/src/models/system_models.dart';
 import 'package:gi_core_api/src/models/user_models.dart';
 import 'package:gi_core_api/src/probe/appliance_address.dart';
 import 'package:gi_core_api/src/probe/home_support.dart';
-import 'package:gi_core_api/src/remote/remote_gateway_adapter.dart';
+import 'package:gi_core_api/src/remote/routed_adapter.dart';
 
 /// Delay before automatic retry number [attempt] (0-based).
 typedef RetryBackoff = Duration Function(int attempt);
@@ -147,7 +147,7 @@ final class GiCoreClient {
     // than the other one (see [close]): a gateway adapter is not shared.
     final sessionDio = build(
       adapter: switch (httpClientAdapter) {
-        final RemoteGatewayAdapter gateway => gateway.fork(),
+        final ForkableAdapter forkable => forkable.fork(),
         _ => httpClientAdapter,
       },
     );

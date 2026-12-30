@@ -120,7 +120,13 @@ class RemoteConnectController extends _$RemoteConnectController {
     try {
       final connected = await ref
           .read(instanceConnectionManagerProvider)
-          .connectRemote(candidate.probe, candidate.link, candidate.token);
+          .connectRemote(
+            candidate.probe,
+            candidate.link,
+            candidate.token,
+            // The confirmation shows it.
+            cleartextNoticeShown: true,
+          );
       if (!connected && ref.mounted) state = const RemoteConnectState();
       return connected;
     } on Object catch (error) {

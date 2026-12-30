@@ -4002,6 +4002,37 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie wiadomo, czy urządzenie zostało rozparowane. Sprawdź jego stan, zanim spróbujesz ponownie.';
 
   @override
+  String get remoteHomeNotFoundSignIn =>
+      'Nie znaleziono GI Home w sieci Wi-Fi. Zaloguj się do GI Cloud, aby połączyć się zdalnie.';
+
+  @override
+  String get remoteAccessLabel => 'Dostęp zdalny';
+
+  @override
+  String get settingsHomeFirst => 'Sieć domowa, a poza nią GI Cloud';
+
+  @override
+  String get settingsCloudSignIn => 'Zaloguj się do GI Cloud';
+
+  @override
+  String get settingsAddRemote => 'Dodaj dostęp zdalny (GI Cloud)';
+
+  @override
+  String get settingsAddRemoteSubtitle =>
+      'W domu aplikacja nadal łączy się najpierw przez Wi-Fi.';
+
+  @override
+  String get settingsUseHomeWifi => 'Używaj domowego Wi-Fi';
+
+  @override
+  String get settingsUseHomeWifiSubtitle =>
+      'Znajdź GI Home w sieci domowej i łącz się najpierw bezpośrednio.';
+
+  @override
+  String get remoteSignOutHomeOnlySubtitle =>
+      'Aplikacja będzie działać tylko w domowym Wi-Fi.';
+
+  @override
   String get remoteEntry => 'Połącz zdalnie (GI Cloud)';
 
   @override
@@ -4009,7 +4040,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get remoteIntro =>
-      'Zaloguj się do konta GI Cloud, tego samego co w konsoli w przeglądarce. Hasło nie jest zapisywane.';
+      'Zaloguj się do konta GI Cloud, tego samego co w konsoli w przeglądarce. Hasło nie jest zapisywane. To dodaje dostęp spoza domu; zapisane urządzenie w sieci domowej nadal jest używane najpierw przez Wi-Fi.';
 
   @override
   String get remoteAddressLabel => 'Adres konsoli GI Cloud';

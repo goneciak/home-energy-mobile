@@ -48,6 +48,9 @@ final class NetworkState {
 /// subscription time. Behind an interface so tests drive it by hand.
 abstract interface class NetworkChangeSource {
   Stream<NetworkState> get changes;
+
+  /// What the phone is connected to now; `null` when that is not known.
+  Future<NetworkState?> current();
 }
 
 /// `connectivity_plus`: emits when the set of active network kinds changes.
@@ -85,6 +88,15 @@ final class ConnectivityNetworkChangeSource implements NetworkChangeSource {
     return controller.stream;
   }
 
+  @override
+  Future<NetworkState?> current() async {
+    try {
+      return _stateOf(await _connectivity.checkConnectivity());
+    } on Object {
+      return null;
+    }
+  }
+
   static NetworkState _stateOf(List<ConnectivityResult> results) {
     final kinds = {
       for (final result in results)
@@ -108,6 +120,9 @@ final class NoNetworkChangeSource implements NetworkChangeSource {
 
   @override
   Stream<NetworkState> get changes => const Stream.empty();
+
+  @override
+  Future<NetworkState?> current() async => null;
 }
 
 @Riverpod(keepAlive: true)

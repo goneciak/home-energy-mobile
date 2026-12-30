@@ -193,6 +193,7 @@ final class RouteGuardState {
     required this.mustChangePassword,
     this.homes = HomeGate.none,
     this.cloudSignInRequired = false,
+    this.cloudSignInOffered = false,
   });
 
   final bool hasProfile;
@@ -201,8 +202,13 @@ final class RouteGuardState {
   final bool mustChangePassword;
   final HomeGate homes;
 
-  /// The instance in use is remote and GI Cloud has to be signed in to.
+  /// The instance in use is reached only through GI Cloud, which has to be
+  /// signed in to.
   final bool cloudSignInRequired;
+
+  /// The instance in use also has a way at home, so signing in to GI Cloud
+  /// is open to the user but never forced.
+  final bool cloudSignInOffered;
 
   @override
   bool operator ==(Object other) =>
@@ -212,7 +218,8 @@ final class RouteGuardState {
       other.session == session &&
       other.mustChangePassword == mustChangePassword &&
       other.homes == homes &&
-      other.cloudSignInRequired == cloudSignInRequired;
+      other.cloudSignInRequired == cloudSignInRequired &&
+      other.cloudSignInOffered == cloudSignInOffered;
 
   @override
   int get hashCode => Object.hash(
@@ -222,6 +229,7 @@ final class RouteGuardState {
     mustChangePassword,
     homes,
     cloudSignInRequired,
+    cloudSignInOffered,
   );
 
   @override
@@ -271,6 +279,9 @@ String? resolveRedirect(RouteGuardState state, String location) {
   if (uri.path == AppRoutes.remoteConnect) return null;
   if (!state.hasProfile) return goTo(AppRoutes.connect);
   if (uri.path == AppRoutes.findAppliance || uri.path == AppRoutes.instances) {
+    return null;
+  }
+  if (state.cloudSignInOffered && uri.path == AppRoutes.cloudSignIn) {
     return null;
   }
   if (state.cloudSignInRequired) {

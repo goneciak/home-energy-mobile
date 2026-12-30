@@ -6695,6 +6695,60 @@ abstract class AppLocalizations {
   /// **'Nie wiadomo, czy urządzenie zostało rozparowane. Sprawdź jego stan, zanim spróbujesz ponownie.'**
   String get unpairUnknown;
 
+  /// LAN-first connection with a GI Cloud fallback.
+  ///
+  /// In pl, this message translates to:
+  /// **'Nie znaleziono GI Home w sieci Wi-Fi. Zaloguj się do GI Cloud, aby połączyć się zdalnie.'**
+  String get remoteHomeNotFoundSignIn;
+
+  /// LAN-first connection with a GI Cloud fallback.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dostęp zdalny'**
+  String get remoteAccessLabel;
+
+  /// LAN-first connection with a GI Cloud fallback.
+  ///
+  /// In pl, this message translates to:
+  /// **'Sieć domowa, a poza nią GI Cloud'**
+  String get settingsHomeFirst;
+
+  /// Settings tile that renews the GI Cloud sign-in.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zaloguj się do GI Cloud'**
+  String get settingsCloudSignIn;
+
+  /// LAN-first connection with a GI Cloud fallback.
+  ///
+  /// In pl, this message translates to:
+  /// **'Dodaj dostęp zdalny (GI Cloud)'**
+  String get settingsAddRemote;
+
+  /// LAN-first connection with a GI Cloud fallback.
+  ///
+  /// In pl, this message translates to:
+  /// **'W domu aplikacja nadal łączy się najpierw przez Wi-Fi.'**
+  String get settingsAddRemoteSubtitle;
+
+  /// LAN-first connection with a GI Cloud fallback.
+  ///
+  /// In pl, this message translates to:
+  /// **'Używaj domowego Wi-Fi'**
+  String get settingsUseHomeWifi;
+
+  /// LAN-first connection with a GI Cloud fallback.
+  ///
+  /// In pl, this message translates to:
+  /// **'Znajdź GI Home w sieci domowej i łącz się najpierw bezpośrednio.'**
+  String get settingsUseHomeWifiSubtitle;
+
+  /// LAN-first connection with a GI Cloud fallback.
+  ///
+  /// In pl, this message translates to:
+  /// **'Aplikacja będzie działać tylko w domowym Wi-Fi.'**
+  String get remoteSignOutHomeOnlySubtitle;
+
   /// No description provided for @remoteEntry.
   ///
   /// In pl, this message translates to:
@@ -6710,7 +6764,7 @@ abstract class AppLocalizations {
   /// No description provided for @remoteIntro.
   ///
   /// In pl, this message translates to:
-  /// **'Zaloguj się do konta GI Cloud, tego samego co w konsoli w przeglądarce. Hasło nie jest zapisywane.'**
+  /// **'Zaloguj się do konta GI Cloud, tego samego co w konsoli w przeglądarce. Hasło nie jest zapisywane. To dodaje dostęp spoza domu; zapisane urządzenie w sieci domowej nadal jest używane najpierw przez Wi-Fi.'**
   String get remoteIntro;
 
   /// No description provided for @remoteAddressLabel.

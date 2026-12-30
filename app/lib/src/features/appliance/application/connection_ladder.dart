@@ -138,6 +138,29 @@ final class ConnectionLadder {
     return moved.future;
   }
 
+  /// The address at home of an instance so far reached only through GI Cloud:
+  /// a `.local` candidate with the profile's fingerprint, or `null`. Sends
+  /// the reads of a probe only. The answer is `http`, so the caller must have
+  /// shown the cleartext notice.
+  Future<ApplianceCandidate?> findHome(ApplianceProfile profile) {
+    if (!profile.isInitialized) return Future.value();
+    final found = Completer<ApplianceCandidate?>();
+    unawaited(
+      _run(
+        const [],
+        rememberedHealthTimeout: null,
+        emit: (progress) {
+          if (found.isCompleted) return;
+          final match = progress.candidates
+              .where((c) => profile.isSameAppliance(c.probe.setup))
+              .firstOrNull;
+          if (match != null || progress.done) found.complete(match);
+        },
+      ),
+    );
+    return found.future;
+  }
+
   /// [rememberedHealthTimeout] bounds `/health/live` of the remembered
   /// hosts (`null`: only [candidateTimeout]); [onRememberedSettled] runs
   /// once every remembered host has answered or failed.

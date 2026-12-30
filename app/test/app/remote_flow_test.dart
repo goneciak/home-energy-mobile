@@ -45,7 +45,13 @@ void main() {
 
   final profileId = testProfile.profileId;
   final cloudKey = 'p/$profileId/cloud';
-  final remoteProfile = testProfile.movedToRemote(_link, testRemoteOrigin);
+  // Reached only through GI Cloud: no address at home is known.
+  final remoteProfile = testProfile.copyWith(
+    baseUrl: testRemoteOrigin,
+    hosts: [testRemoteOrigin],
+    remote: _link,
+    remoteUrl: testRemoteOrigin,
+  );
 
   String coreCredential() => jsonEncode(
     RefreshCredential(
@@ -284,6 +290,9 @@ void main() {
     final profile = container.read(applianceProfileProvider)!;
     expect(profile.profileId, profileId);
     expect(profile.remote, _link);
+    // Linking keeps the address at home, which stays the first one tried.
+    expect(profile.baseUrl, testProfile.baseUrl);
+    expect(profile.remoteUrl, testRemoteOrigin);
     expect(container.read(savedInstancesProvider).instances, hasLength(1));
     expect(location(container), AppRoutes.home);
     expect(core.requestedRoutes, isNot(contains('POST /api/v1/auth/login')));

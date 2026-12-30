@@ -54,7 +54,7 @@ final class RemoteConnectControllerProvider
 }
 
 String _$remoteConnectControllerHash() =>
-    r'a4da3fc6404766388f744acdc46e75453e173dc7';
+    r'c3df52f37a964abe2915d35267552a05d1784a7f';
 
 /// "Connect remotely (GI Cloud)": cloud sign-in, choice of the appliance,
 /// the same probe and confirmation as in the home network. The password goes

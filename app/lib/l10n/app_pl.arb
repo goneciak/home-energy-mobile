@@ -2999,9 +2999,45 @@
   "@unpairDoneCloudPending": {"description": "Pairing a device by code and unpairing it."},
   "unpairUnknown": "Nie wiadomo, czy urządzenie zostało rozparowane. Sprawdź jego stan, zanim spróbujesz ponownie.",
   "@unpairUnknown": {"description": "Pairing a device by code and unpairing it."},
+  "remoteHomeNotFoundSignIn": "Nie znaleziono GI Home w sieci Wi-Fi. Zaloguj się do GI Cloud, aby połączyć się zdalnie.",
+  "@remoteHomeNotFoundSignIn": {
+    "description": "LAN-first connection with a GI Cloud fallback."
+  },
+  "remoteAccessLabel": "Dostęp zdalny",
+  "@remoteAccessLabel": {
+    "description": "LAN-first connection with a GI Cloud fallback."
+  },
+  "settingsHomeFirst": "Sieć domowa, a poza nią GI Cloud",
+  "@settingsHomeFirst": {
+    "description": "LAN-first connection with a GI Cloud fallback."
+  },
+  "settingsCloudSignIn": "Zaloguj się do GI Cloud",
+  "@settingsCloudSignIn": {
+    "description": "Settings tile that renews the GI Cloud sign-in."
+  },
+  "settingsAddRemote": "Dodaj dostęp zdalny (GI Cloud)",
+  "@settingsAddRemote": {
+    "description": "LAN-first connection with a GI Cloud fallback."
+  },
+  "settingsAddRemoteSubtitle": "W domu aplikacja nadal łączy się najpierw przez Wi-Fi.",
+  "@settingsAddRemoteSubtitle": {
+    "description": "LAN-first connection with a GI Cloud fallback."
+  },
+  "settingsUseHomeWifi": "Używaj domowego Wi-Fi",
+  "@settingsUseHomeWifi": {
+    "description": "LAN-first connection with a GI Cloud fallback."
+  },
+  "settingsUseHomeWifiSubtitle": "Znajdź GI Home w sieci domowej i łącz się najpierw bezpośrednio.",
+  "@settingsUseHomeWifiSubtitle": {
+    "description": "LAN-first connection with a GI Cloud fallback."
+  },
+  "remoteSignOutHomeOnlySubtitle": "Aplikacja będzie działać tylko w domowym Wi-Fi.",
+  "@remoteSignOutHomeOnlySubtitle": {
+    "description": "LAN-first connection with a GI Cloud fallback."
+  },
   "remoteEntry": "Połącz zdalnie (GI Cloud)",
   "remoteTitle": "Dostęp zdalny (GI Cloud)",
-  "remoteIntro": "Zaloguj się do konta GI Cloud, tego samego co w konsoli w przeglądarce. Hasło nie jest zapisywane.",
+  "remoteIntro": "Zaloguj się do konta GI Cloud, tego samego co w konsoli w przeglądarce. Hasło nie jest zapisywane. To dodaje dostęp spoza domu; zapisane urządzenie w sieci domowej nadal jest używane najpierw przez Wi-Fi.",
   "remoteAddressLabel": "Adres konsoli GI Cloud",
   "remoteAddressHint": "np. console.example.com",
   "remoteEmailLabel": "E-mail konta GI Cloud",

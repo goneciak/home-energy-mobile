@@ -10,6 +10,7 @@ import 'package:gi_home/src/core/theme/gi_tokens.dart';
 import 'package:gi_home/src/core/widgets/centered_form.dart';
 import 'package:gi_home/src/core/widgets/message_banner.dart';
 import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
+import 'package:gi_home/src/features/appliance/application/connection_router.dart';
 import 'package:gi_home/src/features/appliance/presentation/instances_button.dart';
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/auth/application/login_controller.dart';
@@ -127,8 +128,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               textAlign: TextAlign.center,
             ),
           SizedBox(height: tokens.gap * 1.5),
-          if (profile?.remote != null) ...[
-            const RemoteStatusBar(),
+          if (profile?.remote != null) const RemoteStatusBar(),
+          // Only while GI Cloud is the way in.
+          if (profile?.remote != null &&
+              (!profile!.isRouted ||
+                  ref.watch(activeRouteProvider) is RouteRelay)) ...[
             const SizedBox(height: 8),
             Text(l10n.remoteSeparateAccountNote, textAlign: TextAlign.center),
             SizedBox(height: tokens.gap),

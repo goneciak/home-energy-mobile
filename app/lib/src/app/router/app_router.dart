@@ -54,15 +54,17 @@ part 'app_router.g.dart';
 RouteGuardState routeGuardState(Ref ref) {
   final profile = ref.watch(applianceProfileProvider);
   final auth = ref.watch(authSessionProvider);
+  final cloudSignInNeeded =
+      ref.watch(activeRemoteStateProvider) == RemoteAccessState.signInRequired;
+  final hasLan = profile?.hasLan ?? false;
   return RouteGuardState(
     hasProfile: profile != null,
     applianceInitialized: profile?.isInitialized ?? false,
     session: SessionPhase.of(auth),
     mustChangePassword:
         ref.watch(currentUserProvider)?.mustChangePassword ?? false,
-    cloudSignInRequired:
-        ref.watch(activeRemoteStateProvider) ==
-        RemoteAccessState.signInRequired,
+    cloudSignInRequired: cloudSignInNeeded && !hasLan,
+    cloudSignInOffered: cloudSignInNeeded && hasLan,
     homes: ref.watch(
       homeContextProvider.select(
         (homes) => switch (homes) {

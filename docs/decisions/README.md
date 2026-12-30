@@ -33,6 +33,7 @@ jest zmieniany (ADR-y backendu, np. „ADR 006”, to osobna numeracja).
 | [0024](0024-local-first-lan-relay-fallback.md) | Dostęp lokalny najpierw, Relay jako zapas (zapas niezaimplementowany) | Przyjęta | §0, §9, D6 |
 | [0025](0025-remote-access-gi-cloud-gateway.md) | Dostęp zdalny przez bramkę HTTP GI Cloud | Przyjęta | §0, §9, D6 |
 | [0026](0026-push-notifications-fcm.md) | Powiadomienia push przez FCM (Android i iOS) | Przyjęta | — |
+| [0027](0027-lan-first-with-cloud-fallback.md) | Sieć domowa najpierw, GI Cloud automatycznie jako zapas | Przyjęta | §0, §9, D6 |
 
 ## Odstępstwa od planu zapisane w ADR-ach
 

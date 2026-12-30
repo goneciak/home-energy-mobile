@@ -53,7 +53,7 @@ final class RouteGuardStateProvider
   }
 }
 
-String _$routeGuardStateHash() => r'3528931e1d054fb07dcab46c7aa033c83cbba883';
+String _$routeGuardStateHash() => r'8888394b1db0df8b85d8ce0410236dfda165e846';
 
 /// The app router. It is created once; guard changes re-run the redirect
 /// through the router's `refreshListenable` instead of rebuilding it.

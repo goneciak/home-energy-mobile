@@ -255,8 +255,12 @@ void main() {
 
     await tester.tap(find.text('Ustawienia'));
     await tester.pumpAndSettle();
-    // The account row (plan M3.5) pushes the licences to the fold.
-    await tester.ensureVisible(find.text('Licencje open source'));
+    // The licences are below the fold, built only when scrolled to.
+    await tester.scrollUntilVisible(
+      find.text('Licencje open source'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Licencje open source'));
     // The licence list loads in the background; the page itself is enough.

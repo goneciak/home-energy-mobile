@@ -207,7 +207,7 @@ final class ActiveRemoteSessionProvider
 }
 
 String _$activeRemoteSessionHash() =>
-    r'264f8315ce8379f75ca9823068399cfa0e97a6d4';
+    r'dfc0ec3749afc32a4fd915391808e68d8bc991aa';
 
 /// [RemoteAccessSession.state] of the instance in use; `null` for one in the
 /// home network. An expired stored sign-in is noticed right away.

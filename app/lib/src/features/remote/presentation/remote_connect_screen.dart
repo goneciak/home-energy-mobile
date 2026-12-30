@@ -220,6 +220,9 @@ class _RemoteConnectScreenState extends ConsumerState<RemoteConnectScreen> {
         message: l10n.remoteSeparateAccountNote,
         tone: MessageTone.info,
       ),
+      const SizedBox(height: 8),
+      // At home the app then uses that way by itself.
+      MessageBanner(message: l10n.connectCleartextNote, tone: MessageTone.info),
       SizedBox(height: tokens.gap * 1.5),
       FilledButton(
         key: const ValueKey('cloud-confirm'),
