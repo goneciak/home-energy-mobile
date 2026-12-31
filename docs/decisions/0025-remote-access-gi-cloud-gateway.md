@@ -5,6 +5,8 @@
   [0024](0024-local-first-lan-relay-fallback.md) w części o dostępie zdalnym,
   uzupełnia [0004](0004-lan-transport-policy.md) i
   [0021](0021-saved-instances.md).
+- **Zmiana:** ręczny wybór drogi zastępuje
+  [0027](0027-lan-first-with-cloud-fallback.md).
 - **Data:** 2026-12-03
 - **Plan:** §0 (Zdalny dostęp), §9, D6
 

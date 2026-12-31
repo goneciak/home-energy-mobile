@@ -123,7 +123,9 @@ RemoteAccessSession? activeRemoteSession(Ref ref) {
   final target = ref.watch(
     applianceProfileProvider.select((profile) {
       final link = profile?.remote;
-      return link == null ? null : (profile!.profileId, link, profile.baseUrl);
+      return link == null
+          ? null
+          : (profile!.profileId, link, profile.remoteUrl ?? profile.baseUrl);
     }),
   );
   if (target == null) return null;

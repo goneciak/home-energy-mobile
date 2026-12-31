@@ -82,7 +82,7 @@ void main() {
     await start();
     await store.write(
       InstanceRegistry(
-        instances: [testProfile.movedToRemote(link, remoteOrigin), _second],
+        instances: [testProfile.linkedRemote(link, remoteOrigin), _second],
         activeId: testProfile.profileId,
       ),
     );
@@ -90,8 +90,52 @@ void main() {
     final registry = store.read();
 
     expect(registry.active?.remote, link);
-    expect(registry.active?.baseUrl, remoteOrigin);
+    expect(registry.active?.remoteUrl, remoteOrigin);
+    expect(registry.active?.baseUrl, testProfile.baseUrl);
     expect(registry.byId(_second.profileId)?.remote, isNull);
+  });
+
+  test('both ways round-trip; an unreadable link keeps the home one', () async {
+    await start();
+    final dual = testProfile
+        .movedTo(testProfile.baseUrl)
+        .linkedRemote(link, remoteOrigin);
+    await store.write(InstanceRegistry(instances: [dual]));
+
+    expect(store.read().active, dual);
+    final json =
+        jsonDecode(prefs.getString(InstanceStore.key)!) as Map<String, Object?>;
+    final path =
+        ((json['instances']! as List).single as Map)['path']!
+            as Map<String, Object?>;
+    expect(path['type'], 'lan');
+
+    (path['relay']! as Map)['baseUrl'] = 'https://evil.example';
+    await prefs.setString(InstanceStore.key, jsonEncode(json));
+
+    expect(store.read().active?.remote, isNull);
+    expect(store.read().active?.baseUrl, testProfile.baseUrl);
+  });
+
+  test('linking and moving keep both addresses; the client follows only a '
+      'change that needs it', () {
+    final dual = testProfile.linkedRemote(link, remoteOrigin);
+    final moved = dual.movedTo('http://192.168.1.9:3000');
+    final relayOnly = testProfile.copyWith(
+      baseUrl: remoteOrigin,
+      hosts: [remoteOrigin],
+      remote: link,
+      remoteUrl: remoteOrigin,
+    );
+
+    expect(moved.remoteUrl, remoteOrigin);
+    expect(moved.remote, link);
+    expect(moved.connection, dual.connection);
+    expect(relayOnly.lanHosts, isEmpty);
+    final atHome = relayOnly.movedTo(testProfile.baseUrl);
+    expect(atHome.isRouted, isTrue);
+    expect(atHome.lanHosts, [testProfile.baseUrl]);
+    expect(atHome.connection, isNot(relayOnly.connection));
   });
 
   test('a stored remote path may only name the appliance itself', () {

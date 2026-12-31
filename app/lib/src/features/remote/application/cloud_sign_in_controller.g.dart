@@ -48,7 +48,7 @@ final class CloudSignInControllerProvider
 }
 
 String _$cloudSignInControllerHash() =>
-    r'5cba5fd7af694e3229cdc8598c2a39f62eaddb0c';
+    r'd8cb9d917ba3c21e39e9db4cc223b63e48f55bcd';
 
 /// Signing in to GI Cloud again for the instance in use. The GI Home session
 /// stays as it is.

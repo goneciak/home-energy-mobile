@@ -10,6 +10,8 @@ import 'package:gi_home/src/core/theme/gi_tokens.dart';
 import 'package:gi_home/src/core/widgets/localized_snack_bar.dart';
 import 'package:gi_home/src/core/widgets/section_header.dart';
 import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
+import 'package:gi_home/src/features/appliance/application/connection_router.dart';
+import 'package:gi_home/src/features/appliance/domain/appliance_profile.dart';
 import 'package:gi_home/src/features/appliance/presentation/change_appliance_dialog.dart';
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/auth/application/switch_user_controller.dart';
@@ -34,6 +36,90 @@ import 'package:material_ui/material_ui.dart';
 /// diagnostic report.
 class SettingsScreen extends ConsumerWidget {
   const new({super.key});
+
+  /// The address in use, how it is protected, and the GI Cloud actions.
+  List<Widget> _connectionTiles(
+    BuildContext context,
+    WidgetRef ref,
+    ApplianceProfile profile,
+  ) {
+    final l10n = context.l10n;
+    final tokens = GiTokens.of(context);
+    final relayed = profile.isRouted
+        ? ref.watch(activeRouteProvider) is RouteRelay
+        : !profile.hasLan;
+    final address = relayed
+        ? ApplianceAddress.parse(profile.remoteUrl ?? profile.baseUrl)
+        : profile.address;
+    final cloudSignedOut =
+        profile.remote != null &&
+        ref.watch(activeRemoteStateProvider) ==
+            RemoteAccessState.signInRequired;
+    return [
+      ListTile(
+        leading: const Icon(Icons.router_outlined),
+        title: Text(l10n.settingsApplianceAddress),
+        subtitle: Text(address.authority, style: GiFonts.monospace()),
+      ),
+      ListTile(
+        leading: Icon(
+          address.isCleartext ? Icons.lock_open_outlined : Icons.lock_outline,
+          color: address.isCleartext ? tokens.warning : tokens.teal,
+        ),
+        title: Text(
+          address.isCleartext ? l10n.settingsCleartext : l10n.settingsEncrypted,
+        ),
+        subtitle: Text(
+          profile.remote == null
+              ? l10n.settingsLanOnly
+              : relayed
+              ? l10n.remoteBadge
+              : l10n.settingsHomeFirst,
+        ),
+      ),
+      if (profile.remote == null)
+        ListTile(
+          key: const ValueKey('settings-add-remote'),
+          leading: const Icon(Icons.cloud_outlined),
+          title: Text(l10n.settingsAddRemote),
+          subtitle: Text(l10n.settingsAddRemoteSubtitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => unawaited(context.push(AppRoutes.remoteConnect)),
+        ),
+      if (profile.remote != null && !profile.hasLan)
+        ListTile(
+          key: const ValueKey('settings-use-home-wifi'),
+          leading: const Icon(Icons.wifi),
+          title: Text(l10n.settingsUseHomeWifi),
+          subtitle: Text(l10n.settingsUseHomeWifiSubtitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => unawaited(context.push(AppRoutes.findAppliance)),
+        ),
+      // At home nothing else offers it.
+      if (cloudSignedOut)
+        ListTile(
+          key: const ValueKey('settings-cloud-sign-in'),
+          leading: const Icon(Icons.cloud_outlined),
+          title: Text(l10n.settingsCloudSignIn),
+          subtitle: Text(l10n.remoteErrorSignInRequired),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => unawaited(context.push(AppRoutes.cloudSignIn)),
+        ),
+      if (profile.remote != null && !cloudSignedOut)
+        ListTile(
+          key: const ValueKey('settings-cloud-sign-out'),
+          leading: const Icon(Icons.cloud_off_outlined),
+          title: Text(l10n.remoteSignOut),
+          subtitle: Text(
+            profile.hasLan
+                ? l10n.remoteSignOutHomeOnlySubtitle
+                : l10n.remoteSignOutSubtitle,
+          ),
+          onTap: () =>
+              unawaited(ref.read(activeRemoteSessionProvider)?.signOut()),
+        ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -95,43 +181,7 @@ class SettingsScreen extends ConsumerWidget {
               title: Text(l10n.settingsApplianceName),
               subtitle: Text(profile.displayName),
             ),
-            ListTile(
-              leading: const Icon(Icons.router_outlined),
-              title: Text(l10n.settingsApplianceAddress),
-              subtitle: Text(
-                profile.address.authority,
-                style: GiFonts.monospace(),
-              ),
-            ),
-            ListTile(
-              leading: Icon(
-                profile.address.isCleartext
-                    ? Icons.lock_open_outlined
-                    : Icons.lock_outline,
-                color: profile.address.isCleartext
-                    ? tokens.warning
-                    : tokens.teal,
-              ),
-              title: Text(
-                profile.address.isCleartext
-                    ? l10n.settingsCleartext
-                    : l10n.settingsEncrypted,
-              ),
-              subtitle: Text(
-                profile.remote == null
-                    ? l10n.settingsLanOnly
-                    : l10n.remoteBadge,
-              ),
-            ),
-            if (profile.remote != null)
-              ListTile(
-                key: const ValueKey('settings-cloud-sign-out'),
-                leading: const Icon(Icons.cloud_off_outlined),
-                title: Text(l10n.remoteSignOut),
-                subtitle: Text(l10n.remoteSignOutSubtitle),
-                onTap: () =>
-                    unawaited(ref.read(activeRemoteSessionProvider)?.signOut()),
-              ),
+            ..._connectionTiles(context, ref, profile),
             if (coreVersion != null)
               ListTile(
                 key: const ValueKey('settings-core-version'),

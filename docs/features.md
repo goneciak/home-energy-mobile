@@ -487,3 +487,44 @@ odczytów, bez żadnego sterowania i bez twierdzeń o trybie pracy urządzenia
 (tryb i ewentualne uzbrojenie wyjść pokazuje ekran GI Boiler). Lista urządzeń nie mówi, czym jest
 urządzenie, więc aplikacja raz odczytuje szczegóły każdego urządzenia GI Edge
 (zob. [load-budget.md](load-budget.md)).
+
+# Połączenie: najpierw sieć domowa, potem GI Cloud
+
+Zapisane urządzenie może mieć dwie drogi: adres w sieci domowej i dostęp
+przez GI Cloud. Aplikacja sama wybiera jedną dla każdego żądania, bez
+ponownego logowania do GI Home i bez przeładowania ekranów.
+
+## Zasady
+
+- Najpierw sieć domowa (do 4 s), a dopiero po nieudanej próbie GI Cloud. Na
+  samych danych komórkowych najpierw GI Cloud, a sieć domowa dopiero, gdy on
+  zawiedzie. Sprawdzony adres domowy obowiązuje
+  60 s, potem jest sprawdzany ponownie.
+- Na GI Cloud aplikacja co minutę, na pierwszym planie, próbuje wrócić do
+  sieci domowej. Robi to też po powrocie na pierwszy plan, po zmianie sieci i
+  po błędzie transportu.
+- Droga jest używana dopiero, gdy pod nią odpowiada to samo urządzenie (ten
+  sam odcisk). Sprawdzenie nie niesie haseł, tokenów ani ciasteczek. Token GI
+  Cloud trafia tylko do konsoli GI Cloud.
+- Żadne polecenie nie jest wysyłane drugi raz ani drugą drogą. Tylko odczyty
+  mogą być ponowione.
+- W domu GI Cloud nie jest potrzebny, nawet gdy logowanie do niego wygasło.
+  Poza domem pasek „Nie znaleziono GI Home w sieci Wi-Fi” prowadzi do
+  logowania.
+- Przez GI Cloud nie działa strumień powiadomień na żywo; licznik odświeża się
+  co 30 s.
+
+## Jak włączyć
+
+W **Ustawieniach** urządzenia z siecią domową: **Dodaj dostęp zdalny (GI
+Cloud)**. Urządzenie dodane przez GI Cloud po komunikacie, że połączenie w
+domu nie jest szyfrowane, samo szuka adresu w sieci domowej: przy dodawaniu,
+po starcie, po powrocie na pierwszy plan i po zmianie sieci. Urządzenie
+zapisane tak wcześniej ma w Ustawieniach **Używaj domowego Wi-Fi** i wymaga
+jednego potwierdzenia znalezionego adresu.
+
+Po wygaśnięciu logowania do GI Cloud Ustawienia pokazują **Zaloguj się do GI
+Cloud**, także w domu.
+
+Sprawdzone wyłącznie na atrapach w testach, nie z prawdziwym GI Cloud ani
+urządzeniem. Decyzja: [ADR 0027](decisions/0027-lan-first-with-cloud-fallback.md).

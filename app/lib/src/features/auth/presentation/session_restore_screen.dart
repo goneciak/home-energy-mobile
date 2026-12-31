@@ -11,6 +11,7 @@ import 'package:gi_home/src/core/widgets/centered_form.dart';
 import 'package:gi_home/src/core/widgets/message_banner.dart';
 import 'package:gi_home/src/core/widgets/open_app_settings_button.dart';
 import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
+import 'package:gi_home/src/features/appliance/application/connection_router.dart';
 import 'package:gi_home/src/features/appliance/presentation/instances_button.dart';
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/devices/application/device_snapshot.dart';
@@ -39,10 +40,13 @@ class SessionRestoreScreen extends ConsumerWidget {
         error is UnreachableFailure ||
         error is TimeoutFailure ||
         error is LocalNetworkDeniedFailure;
-    final remote = ref.watch(applianceProfileProvider)?.remote != null;
+    final profile = ref.watch(applianceProfileProvider);
+    final remote = profile?.remote != null;
+    final hasLan = profile?.hasLan ?? true;
     // The gateway answers 503 for an appliance that does not answer it.
     final offline =
         remote &&
+        ref.watch(activeRouteProvider) is! RouteHome &&
         ref.watch(activeRemoteStateProvider) ==
             RemoteAccessState.applianceOffline;
     final snapshot = unreachable || offline
@@ -92,7 +96,7 @@ class SessionRestoreScreen extends ConsumerWidget {
                 ),
                 // The appliance may answer elsewhere, or another one may
                 // stand in its place (plan §9.2).
-                if (!vaultUnavailable && !remote) ...[
+                if (!vaultUnavailable && hasLan) ...[
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
                     onPressed: () =>

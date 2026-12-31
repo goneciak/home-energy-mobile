@@ -6,6 +6,8 @@ import 'package:gi_home/src/core/platform/platform_providers.dart';
 import 'package:gi_home/src/features/account/application/account_controllers.dart';
 import 'package:gi_home/src/features/account/application/account_providers.dart';
 import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
+import 'package:gi_home/src/features/appliance/application/connection_ladder.dart';
+import 'package:gi_home/src/features/appliance/application/connection_router.dart';
 import 'package:gi_home/src/features/appliance/application/core_client_providers.dart';
 import 'package:gi_home/src/features/appliance/domain/appliance_profile.dart';
 import 'package:gi_home/src/features/appliance/domain/instance_parts.dart';
@@ -41,6 +43,9 @@ final class InstanceConnectionManager {
   /// How long a removal waits for an inactive instance to sign out.
   final Duration logoutTimeout;
 
+  /// How long connecting remotely waits for the home network.
+  static const homeSearchTimeout = Duration(seconds: 8);
+
   /// Whether a command is waited for, so the instance should not change.
   bool get isBusy => _ref.read(commandGuardProvider).pending > 0;
 
@@ -49,8 +54,9 @@ final class InstanceConnectionManager {
       _ref.read(savedInstancesProvider).match(probe);
 
   /// Saves the appliance confirmed on the connect screen and puts it in use
-  /// (see `ApplianceProfileNotifier.connect`). A demo ends first. Returns
-  /// `false`, changing nothing, when that would leave a command in flight.
+  /// (see `ApplianceProfileNotifier.connect`). A GI Cloud link stays. A demo
+  /// ends first. Returns `false`, changing nothing, when that would leave a
+  /// command in flight or cut it off.
   Future<bool> connect(
     ProbeResult probe, {
     bool cleartextNoticeShown = false,
@@ -58,47 +64,78 @@ final class InstanceConnectionManager {
     if (_ref.read(demoModeProvider) != null) {
       _ref.read(demoModeProvider.notifier).exit();
     }
-    final active = _ref.read(savedInstancesProvider).activeId;
-    final changes = active != null && matching(probe)?.profileId != active;
-    if (changes && isBusy) return false;
     final profiles = _ref.read(applianceProfileProvider.notifier);
-    final known = matching(probe);
-    final remote = _ref.read(remoteSessionsProvider);
-    if (changes) _leaveActive();
-    await profiles.connect(probe, cleartextNoticeShown: cleartextNoticeShown);
-    // Reached in the home network again: the cloud sign-in has no use.
-    if (known != null && known.remote != null) {
-      await remote.forget(known.profileId);
-    }
+    final next = profiles.connected(
+      probe,
+      cleartextNoticeShown: cleartextNoticeShown,
+    );
+    if (isBusy && _wouldRebuild(next)) return false;
+    final active = _ref.read(savedInstancesProvider).activeId;
+    if (active != null && active != next.profileId) _leaveActive();
+    await _ref.read(savedInstancesProvider.notifier).put(next, activate: true);
     return true;
   }
 
   /// Like [connect], for an appliance confirmed through GI Cloud. A saved
   /// instance with its fingerprint keeps its id, so its GI Home session, and
-  /// is reached remotely from now on. [token] is stored before anything uses
-  /// the new path.
+  /// its address in the home network: GI Cloud is used when that one does not
+  /// answer. [token] is stored before anything uses the new way.
+  ///
+  /// [cleartextNoticeShown]: the confirmation showed the cleartext notice, so
+  /// an instance without an address at home gets one looked for, now and
+  /// later (see [ConnectionLadder.findHome]).
   Future<bool> connectRemote(
     ProbeResult probe,
     RemoteLink link,
-    CloudToken token,
-  ) async {
+    CloudToken token, {
+    bool cleartextNoticeShown = false,
+  }) async {
     if (_ref.read(demoModeProvider) != null) {
       _ref.read(demoModeProvider.notifier).exit();
     }
     final saved = _ref.read(savedInstancesProvider);
     final known = saved.match(probe);
     final origin = probe.address.origin.toString();
-    final next = known == null
-        ? ApplianceProfile.fromProbe(probe).movedToRemote(link, origin)
-        : known.movedToRemote(link, origin).withSetup(probe.setup);
+    var next = known == null
+        ? ApplianceProfile.fromProbe(probe)
+              .copyWith(remote: link, remoteUrl: origin)
+        : known.linkedRemote(link, origin).withSetup(probe.setup);
+    if (cleartextNoticeShown) {
+      next = next.copyWith(cleartextNoticeShown: true);
+      if (!next.hasLan) next = await _withHomeAddress(next);
+    }
+    if (isBusy && _wouldRebuild(next)) return false;
     final changes = saved.activeId != null && saved.activeId != next.profileId;
-    if (changes && isBusy) return false;
     final instances = _ref.read(savedInstancesProvider.notifier);
     final sessions = _ref.read(remoteSessionsProvider);
-    await sessions.signIn(next.profileId, link, next.baseUrl, token);
+    await sessions.signIn(next.profileId, link, next.remoteUrl!, token);
     if (changes) _leaveActive();
     await instances.put(next, activate: true);
+    final router = _ref.read(connectionRouterProvider);
+    router?.invalidate();
+    unawaited(router?.reselect());
     return true;
+  }
+
+  /// [profile] with its address at home, when it answers there now.
+  Future<ApplianceProfile> _withHomeAddress(ApplianceProfile profile) async {
+    try {
+      final found = await _ref
+          .read(connectionLadderProvider)
+          .findHome(profile)
+          .timeout(homeSearchTimeout);
+      return found == null ? profile : profile.movedTo(found.host);
+    } on Object {
+      // Looked for again later.
+      return profile;
+    }
+  }
+
+  /// Whether saving and activating [next] replaces the client in use, which
+  /// cuts off its requests.
+  bool _wouldRebuild(ApplianceProfile next) {
+    final active = _ref.read(savedInstancesProvider).active;
+    return active != null && active.connection != next.connection;
   }
 
   /// Puts the saved instance [profileId] in use; its stored session is
@@ -225,11 +262,15 @@ final class InstanceConnectionManager {
     // Without a fingerprint nothing proves who would receive the session.
     if (!profile.isInitialized) return true;
     GiCoreClient? client;
+    ConnectionRouter? router;
     try {
       // With the session gone already, its installation cannot be removed.
       if (await vault.read() is! VaultPresent) return !registered;
       client = GiCoreClient.create(
-        address: profile.address,
+        // A routed instance's own address is the logical one.
+        address: profile.isRouted
+            ? ApplianceAddress.parse(profile.remoteUrl!)
+            : profile.address,
         vault: vault,
         clientInfo: _ref.read(clientInfoProvider),
         acceptLanguage: _ref.read(requestLanguageProvider).call,
@@ -237,14 +278,18 @@ final class InstanceConnectionManager {
         expectedInitializedAt: profile.initializedAt,
         httpClientAdapter: switch (profile.remote) {
           null => _ref.read(coreHttpClientAdapterProvider),
-          final link =>
-            _ref
-                .read(remoteSessionsProvider)
-                .adapter(
-                  _ref
-                      .read(remoteSessionsProvider)
-                      .of(profile.profileId, link, profile.baseUrl),
-                ),
+          final link => () {
+            final sessions = _ref.read(remoteSessionsProvider);
+            final relay = sessions.adapter(
+              sessions.of(profile.profileId, link, profile.remoteUrl!),
+            );
+            if (!profile.isRouted) return relay;
+            return RoutedAdapter(
+              router = createConnectionRouter(_ref, () => profile),
+              relay: relay,
+              lan: _ref.read(coreHttpClientAdapterProvider),
+            );
+          }(),
         },
       );
       var removed = true;
@@ -267,6 +312,7 @@ final class InstanceConnectionManager {
       return false;
     } finally {
       if (client != null) unawaited(client.close());
+      router?.dispose();
     }
   }
 

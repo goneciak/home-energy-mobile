@@ -81,7 +81,19 @@ class ApplianceProfileNotifier extends _$ApplianceProfileNotifier {
   /// A saved instance it belongs to ([InstanceRegistry.match]) keeps its id
   /// and so its stored session; the confirmed address becomes its active
   /// one. Any other appliance is added as a new instance.
-  Future<void> connect(ProbeResult probe, {bool cleartextNoticeShown = false}) {
+  Future<void> connect(
+    ProbeResult probe, {
+    bool cleartextNoticeShown = false,
+  }) => _saved.put(
+    connected(probe, cleartextNoticeShown: cleartextNoticeShown),
+    activate: true,
+  );
+
+  /// What [connect] would save.
+  ApplianceProfile connected(
+    ProbeResult probe, {
+    bool cleartextNoticeShown = false,
+  }) {
     final known = ref.read(savedInstancesProvider).match(probe);
     final next = known == null
         ? ApplianceProfile.fromProbe(
@@ -95,7 +107,7 @@ class ApplianceProfileNotifier extends _$ApplianceProfileNotifier {
                 cleartextNoticeShown:
                     known.cleartextNoticeShown || cleartextNoticeShown,
               );
-    return _saved.put(next, activate: true);
+    return next;
   }
 
   /// The appliance answers on [origin] now (plan §9.3: found with the same

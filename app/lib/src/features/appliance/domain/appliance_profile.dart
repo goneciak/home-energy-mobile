@@ -14,6 +14,7 @@ typedef ApplianceConnection = ({
   String baseUrl,
   DateTime? initializedAt,
   RemoteLink? remote,
+  bool routed,
 });
 
 /// One GI Home saved on this phone: its [identity] and the [path] to it, in
@@ -60,9 +61,13 @@ abstract class ApplianceProfile with _$ApplianceProfile {
     /// profile (a replaced appliance) starts without it.
     @Default(false) bool cleartextNoticeShown,
 
-    /// Set for an instance reached through GI Cloud; [baseUrl] is then its
-    /// remote address.
+    /// Set for an instance that can be reached through GI Cloud.
     RemoteLink? remote,
+
+    /// The remote address of the appliance, set with [remote]. [baseUrl]
+    /// stays the address in the home network when one is known, and equals
+    /// this for an instance reached only through GI Cloud.
+    String? remoteUrl,
   }) = _ApplianceProfile;
 
   const new _();
@@ -70,7 +75,7 @@ abstract class ApplianceProfile with _$ApplianceProfile {
   /// Decodes a stored profile. Profiles stored before `hosts` existed only
   /// have `baseUrl`; it becomes the one known host, so nothing is lost.
   factory fromJson(Map<String, dynamic> json) =>
-      _$ApplianceProfileFromJson(json)._withActiveFirst();
+      _$ApplianceProfileFromJson(json)._withActiveFirst()._withRemoteUrl();
 
   /// Puts a stored instance together.
   factory fromParts(InstanceIdentity identity, ConnectionPath path) =>
@@ -86,6 +91,8 @@ abstract class ApplianceProfile with _$ApplianceProfile {
           baseUrl: path.baseUrl,
           hosts: path.hosts,
           cleartextNoticeShown: path.cleartextNoticeShown,
+          remote: path.relay?.link,
+          remoteUrl: path.relay?.baseUrl,
         )._withActiveFirst(),
         RemotePath() => ApplianceProfile(
           profileId: identity.profileId,
@@ -97,7 +104,9 @@ abstract class ApplianceProfile with _$ApplianceProfile {
           lastUserId: identity.lastUserId,
           baseUrl: path.baseUrl,
           hosts: [path.baseUrl],
+          cleartextNoticeShown: path.cleartextNoticeShown,
           remote: path.link,
+          remoteUrl: path.baseUrl,
         ),
       };
 
@@ -134,14 +143,36 @@ abstract class ApplianceProfile with _$ApplianceProfile {
     lastUserId: lastUserId,
   );
 
-  ConnectionPath get path => switch (remote) {
-    final link? => RemotePath(link: link, baseUrl: baseUrl),
-    null => LanPath(
-      baseUrl: baseUrl,
-      hosts: knownHosts,
-      cleartextNoticeShown: cleartextNoticeShown,
-    ),
-  };
+  /// Whether an address in the home network is known.
+  bool get hasLan =>
+      remote == null || (remoteUrl != null && baseUrl != remoteUrl);
+
+  /// [knownHosts] when they are addresses in the home network.
+  List<String> get lanHosts => hasLan ? knownHosts : const [];
+
+  /// Whether both ways are known, so the app picks one per request: the home
+  /// network first, GI Cloud when that fails. An appliance that is not set
+  /// up has no fingerprint to verify, so it is only reached at home.
+  bool get isRouted => hasLan && remote != null && isInitialized;
+
+  ConnectionPath get path {
+    final link = remote;
+    final relay = link == null
+        ? null
+        : RemotePath(
+            link: link,
+            baseUrl: remoteUrl ?? baseUrl,
+            cleartextNoticeShown: !hasLan && cleartextNoticeShown,
+          );
+    return relay != null && !hasLan
+        ? relay
+        : LanPath(
+            baseUrl: baseUrl,
+            hosts: knownHosts,
+            cleartextNoticeShown: cleartextNoticeShown,
+            relay: relay,
+          );
+  }
 
   /// The name shown to the user.
   String get displayName {
@@ -174,20 +205,31 @@ abstract class ApplianceProfile with _$ApplianceProfile {
   /// duplicates: the remembered hosts of the connection ladder (plan §9.2).
   List<String> get knownHosts => {baseUrl, ...hosts}.toList();
 
-  /// The appliance now answers on [origin] (plan §9.3: a new IP, found
-  /// through `gi-home.local`): it becomes the active address and the most
-  /// recent known host. Profile id, fingerprint and user stay, so the
-  /// stored session is kept.
+  /// The appliance now answers on [origin] in the home network (plan §9.3:
+  /// a new IP, found through `gi-home.local`, or an address confirmed on the
+  /// connect screen): it becomes the active address and the most recent
+  /// known host. Profile id, fingerprint, user and the GI Cloud link stay,
+  /// so the stored session is kept.
   ApplianceProfile movedTo(String origin) => copyWith(
     baseUrl: origin,
-    // A remote address is never an address in the home network.
-    hosts: [origin, if (remote == null) ...knownHosts],
-    remote: null,
+    hosts: [origin, ...lanHosts],
   )._withActiveFirst();
 
-  /// The appliance is reached through GI Cloud from now on, at [origin].
-  ApplianceProfile movedToRemote(RemoteLink link, String origin) =>
-      copyWith(baseUrl: origin, hosts: [origin], remote: link);
+  /// The appliance can also be reached through GI Cloud, at [origin]. A
+  /// known address in the home network stays.
+  ApplianceProfile linkedRemote(RemoteLink link, String origin) => hasLan
+      ? copyWith(remote: link, remoteUrl: origin)
+      : copyWith(
+          baseUrl: origin,
+          hosts: [origin],
+          remote: link,
+          remoteUrl: origin,
+        );
+
+  /// A stored remote profile without [remoteUrl] has its remote address as
+  /// [baseUrl].
+  ApplianceProfile _withRemoteUrl() =>
+      remote != null && remoteUrl == null ? copyWith(remoteUrl: baseUrl) : this;
 
   /// [hosts] with [baseUrl] first, de-duplicated and capped at [maxHosts].
   ApplianceProfile _withActiveFirst() {
@@ -197,9 +239,11 @@ abstract class ApplianceProfile with _$ApplianceProfile {
 
   ApplianceConnection get connection => (
     profileId: profileId,
-    baseUrl: baseUrl,
+    // A new address at home does not change the client of a routed one.
+    baseUrl: isRouted ? remoteUrl! : baseUrl,
     initializedAt: initializedAt,
-    remote: remote,
+    remote: isRouted || !hasLan ? remote : null,
+    routed: isRouted,
   );
 
   /// Records the fingerprint once the appliance reports it is set up.

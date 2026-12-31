@@ -3971,6 +3971,37 @@ class AppLocalizationsEn extends AppLocalizations {
       'It is not known whether the device was unpaired. Check its state before trying again.';
 
   @override
+  String get remoteHomeNotFoundSignIn =>
+      'GI Home was not found on Wi-Fi. Sign in to GI Cloud to connect remotely.';
+
+  @override
+  String get remoteAccessLabel => 'Remote access';
+
+  @override
+  String get settingsHomeFirst => 'Home network, GI Cloud when away';
+
+  @override
+  String get settingsCloudSignIn => 'Sign in to GI Cloud';
+
+  @override
+  String get settingsAddRemote => 'Add remote access (GI Cloud)';
+
+  @override
+  String get settingsAddRemoteSubtitle =>
+      'At home the app still connects over Wi-Fi first.';
+
+  @override
+  String get settingsUseHomeWifi => 'Use home Wi-Fi';
+
+  @override
+  String get settingsUseHomeWifiSubtitle =>
+      'Find GI Home on your network and connect directly first.';
+
+  @override
+  String get remoteSignOutHomeOnlySubtitle =>
+      'The app will then work only on your home Wi-Fi.';
+
+  @override
   String get remoteEntry => 'Connect remotely (GI Cloud)';
 
   @override
@@ -3978,7 +4009,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remoteIntro =>
-      'Sign in to your GI Cloud account, the same one as in the web console. The password is not stored.';
+      'Sign in to your GI Cloud account, the same one as in the web console. The password is not stored. This adds access away from home; a GI Home saved on your network is still reached over Wi-Fi first.';
 
   @override
   String get remoteAddressLabel => 'GI Cloud console address';

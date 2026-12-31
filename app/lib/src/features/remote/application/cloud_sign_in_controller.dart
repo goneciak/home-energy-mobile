@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:gi_home/src/core/polling/polling_providers.dart';
 import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
+import 'package:gi_home/src/features/appliance/application/connection_router.dart';
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/remote/application/remote_connect_controller.dart';
 import 'package:gi_home/src/features/remote/application/remote_providers.dart';
@@ -43,6 +44,7 @@ class CloudSignInController extends _$CloudSignInController {
     if (ref.mounted) state = result;
     if (result.hasError) return false;
     // The router leaves this screen; what failed meanwhile runs again.
+    container.read(connectionRouterProvider)?.invalidate();
     if (container.read(authSessionProvider).hasError) {
       container.read(authSessionProvider.notifier).retryRestore();
     }

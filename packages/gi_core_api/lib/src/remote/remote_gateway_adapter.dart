@@ -9,6 +9,7 @@ import 'package:gi_core_api/src/failures/api_failure.dart';
 import 'package:gi_core_api/src/remote/cloud_models.dart';
 import 'package:gi_core_api/src/remote/gi_cloud_client.dart';
 import 'package:gi_core_api/src/remote/remote_session.dart';
+import 'package:gi_core_api/src/remote/routed_adapter.dart';
 
 /// `reason` of the [UnreachableFailure]s this adapter raises. Each means the
 /// request did not reach the appliance, so a refresh token stays valid and a
@@ -23,7 +24,7 @@ abstract final class RemoteFailureReasons {
 /// the `gi_remote` cookie of [session] and reads the gateway's own answers.
 /// It sits below every interceptor, so the client and its session manager
 /// work unchanged.
-final class RemoteGatewayAdapter implements HttpClientAdapter {
+final class RemoteGatewayAdapter implements ForkableAdapter {
   /// Without [inner] the adapter owns a network one, made by [createInner]
   /// (replaced in tests); an injected [inner] is left open.
   new(
@@ -124,6 +125,7 @@ final class RemoteGatewayAdapter implements HttpClientAdapter {
 
   /// An adapter of the same [session] whose closing leaves this one working:
   /// it owns a network adapter of its own, or shares an injected one.
+  @override
   RemoteGatewayAdapter fork() => RemoteGatewayAdapter(
     session,
     inner: _ownsInner ? null : _inner,

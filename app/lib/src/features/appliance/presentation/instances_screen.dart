@@ -162,7 +162,8 @@ class _InstanceTile extends StatelessWidget {
     final details = [
       if (active) l10n.instancesActive,
       if (!instance.isInitialized) l10n.connectCandidateNotSetUp,
-      if (instance.remote != null) l10n.remoteBadge,
+      if (instance.remote != null)
+        if (instance.hasLan) l10n.remoteAccessLabel else l10n.remoteBadge,
       instance.address.authority,
     ];
     return Card(

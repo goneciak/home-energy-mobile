@@ -9,7 +9,16 @@ final class FakeNetworkChangeSource implements NetworkChangeSource {
   @override
   Stream<NetworkState> get changes => _controller.stream;
 
-  void emit(NetworkState state) => _controller.add(state);
+  /// What [current] answers; follows [emit].
+  NetworkState? state;
+
+  @override
+  Future<NetworkState?> current() async => state;
+
+  void emit(NetworkState next) {
+    state = next;
+    _controller.add(next);
+  }
 
   /// Wi-Fi to mobile data.
   void wifiToMobile() => emit(const NetworkState({NetworkKind.mobile}));

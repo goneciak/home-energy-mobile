@@ -90,7 +90,8 @@ class AuthSessionNotifier extends _$AuthSessionNotifier {
     } on ApiFailure catch (failure) {
       // A new address rebuilds the client, and this provider with it, so
       // the restore runs again there; this error is then discarded.
-      if (_mayHaveMoved(failure) && run.mounted) {
+      // A routed instance's router searches for it by itself.
+      if (_mayHaveMoved(failure) && !profile.isRouted && run.mounted) {
         await _rebindMovedAppliance(run);
       }
       rethrow;

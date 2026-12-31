@@ -40,6 +40,39 @@ void main() {
     addTearDown(source.close);
   });
 
+  test('a change of network drops the way at once and picks it again after '
+      'it settled; a home address is looked for at start and resume', () {
+    fakeAsync((async) {
+      final recovery = NetworkRecovery(
+        changes: source.changes,
+        foreground: foreground,
+        isActive: () => active,
+        resetReachability: () {},
+        refreshPollers: () async {},
+        rebind: () async => false,
+        invalidateRoute: () => log.add('invalidate'),
+        reselectRoute: () async => log.add('reselect'),
+        seekHome: () async {
+          log.add('seek');
+          return false;
+        },
+      )..start();
+      async.flushMicrotasks();
+      expect(log, ['seek']);
+
+      source.wifiToMobile();
+      async.flushMicrotasks();
+      expect(log, ['seek', 'invalidate']);
+      async.elapse(const Duration(milliseconds: 500));
+      expect(log, ['seek', 'invalidate', 'reselect']);
+
+      foreground.value = false;
+      foreground.value = true;
+      expect(log.last, 'seek');
+      recovery.dispose();
+    });
+  });
+
   test('a network change resets the backoff, refreshes the pollers and looks '
       'for a moved appliance, once it settled', () {
     fakeAsync((async) {

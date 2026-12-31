@@ -81,6 +81,7 @@ final class LanPath extends ConnectionPath {
     required this.baseUrl,
     required this.hosts,
     this.cleartextNoticeShown = false,
+    this.relay,
   });
 
   factory fromJson(Map<String, Object?> json) {
@@ -94,7 +95,18 @@ final class LanPath extends ConnectionPath {
           ...hosts.whereType<String>(),
       ],
       cleartextNoticeShown: json['cleartextNoticeShown'] == true,
+      relay: _relayFrom(json['relay']),
     );
+  }
+
+  /// A link that does not validate is dropped; the home address stays.
+  static RemotePath? _relayFrom(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    try {
+      return RemotePath.fromJson(json);
+    } on Object {
+      return null;
+    }
   }
 
   static const type = 'lan';
@@ -108,12 +120,17 @@ final class LanPath extends ConnectionPath {
   /// Whether the "not encrypted" notice was acknowledged.
   final bool cleartextNoticeShown;
 
+  /// The way through GI Cloud, used when this one does not answer.
+  final RemotePath? relay;
+
   @override
   Map<String, Object?> toJson() => {
     'type': type,
     'baseUrl': baseUrl,
     'hosts': hosts,
     'cleartextNoticeShown': cleartextNoticeShown,
+    if (relay case final relay?)
+      'relay': {...relay.link.toJson(), 'baseUrl': relay.baseUrl},
   };
 }
 
@@ -156,7 +173,11 @@ final class RemoteLink {
 /// A connection through the GI Cloud gateway.
 @immutable
 final class RemotePath extends ConnectionPath {
-  const new({required this.link, required this.baseUrl});
+  const new({
+    required this.link,
+    required this.baseUrl,
+    this.cleartextNoticeShown = false,
+  });
 
   /// Rejects an address that is not the linked appliance's own: the gateway
   /// cookie goes to [baseUrl].
@@ -170,7 +191,11 @@ final class RemotePath extends ConnectionPath {
     )) {
       throw const FormatException('not a remote address of this appliance');
     }
-    return RemotePath(link: link, baseUrl: baseUrl);
+    return RemotePath(
+      link: link,
+      baseUrl: baseUrl,
+      cleartextNoticeShown: json['cleartextNoticeShown'] == true,
+    );
   }
 
   static const type = 'remote';
@@ -180,10 +205,15 @@ final class RemotePath extends ConnectionPath {
   /// `https://<applianceId>.<remote domain>`.
   final String baseUrl;
 
+  /// Whether the "not encrypted" notice was acknowledged while no address at
+  /// home was known yet; only then is one looked for without asking.
+  final bool cleartextNoticeShown;
+
   @override
   Map<String, Object?> toJson() => {
     'type': type,
     ...link.toJson(),
     'baseUrl': baseUrl,
+    if (cleartextNoticeShown) 'cleartextNoticeShown': true,
   };
 }

@@ -161,6 +161,9 @@ String _$instanceVaultsHash() => r'3d1397e50a38cd4702aab7fa740ddf8974a1a5c5';
 /// The GI Core client (and its single [AuthSessionManager]) for the saved
 /// appliance; `null` without a profile.
 ///
+/// An instance with a way in the home network and one through GI Cloud has a
+/// [RoutedAdapter], which picks one per request (see [ConnectionRouter]).
+///
 /// It is rebuilt only when the appliance, its address or its fingerprint
 /// change — never while a session is in use, so two session managers never
 /// hold the same refresh cookie.
@@ -180,6 +183,9 @@ final giCoreClientProvider = GiCoreClientProvider._();
 /// The GI Core client (and its single [AuthSessionManager]) for the saved
 /// appliance; `null` without a profile.
 ///
+/// An instance with a way in the home network and one through GI Cloud has a
+/// [RoutedAdapter], which picks one per request (see [ConnectionRouter]).
+///
 /// It is rebuilt only when the appliance, its address or its fingerprint
 /// change — never while a session is in use, so two session managers never
 /// hold the same refresh cookie.
@@ -198,6 +204,9 @@ final class GiCoreClientProvider
     with $Provider<GiCoreClient?> {
   /// The GI Core client (and its single [AuthSessionManager]) for the saved
   /// appliance; `null` without a profile.
+  ///
+  /// An instance with a way in the home network and one through GI Cloud has a
+  /// [RoutedAdapter], which picks one per request (see [ConnectionRouter]).
   ///
   /// It is rebuilt only when the appliance, its address or its fingerprint
   /// change — never while a session is in use, so two session managers never
@@ -244,4 +253,4 @@ final class GiCoreClientProvider
   }
 }
 
-String _$giCoreClientHash() => r'5422db8b4e5af9a96d2b19b49209b68006c677e2';
+String _$giCoreClientHash() => r'180983cebfcaa9455e212d6ae54e87bab0980e30';

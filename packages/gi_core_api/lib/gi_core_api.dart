@@ -68,3 +68,4 @@ export 'src/remote/cloud_models.dart';
 export 'src/remote/gi_cloud_client.dart';
 export 'src/remote/remote_gateway_adapter.dart';
 export 'src/remote/remote_session.dart';
+export 'src/remote/routed_adapter.dart';

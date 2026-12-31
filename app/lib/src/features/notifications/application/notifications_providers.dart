@@ -6,6 +6,7 @@ import 'package:gi_home/src/core/lifecycle/app_foreground.dart';
 import 'package:gi_home/src/core/platform/platform_providers.dart';
 import 'package:gi_home/src/core/polling/ref_polling.dart';
 import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
+import 'package:gi_home/src/features/appliance/application/connection_router.dart';
 import 'package:gi_home/src/features/appliance/application/core_client_providers.dart';
 import 'package:gi_home/src/features/auth/application/auth_session_notifier.dart';
 import 'package:gi_home/src/features/demo/application/demo_mode.dart';
@@ -83,7 +84,7 @@ class UnreadNotificationsCountNotifier
   Future<UnreadNotificationsCount?> build() async {
     final client = ref.watch(giCoreClientProvider);
     final user = ref.watch(currentUserProvider);
-    final profile = ref.watch(applianceProfileProvider);
+    ref.watch(applianceProfileProvider);
     final isDemo = ref.watch(demoModeProvider) != null;
     ref.watch(notificationsRefreshSignalProvider);
     // A rebuild gets a fresh chance at SSE; _fetch turns it off again.
@@ -95,7 +96,7 @@ class UnreadNotificationsCountNotifier
     }
 
     // Use SSE in LAN when available; poll every 30 s remotely or as fallback.
-    final isRemote = profile?.remote != null;
+    final streams = ref.watch(homeStreamKeyProvider) != null;
     ref.onDispose(() {
       _sseCancel?.cancel();
       _sseCancel = null;
@@ -106,7 +107,7 @@ class UnreadNotificationsCountNotifier
       return initial;
     }
 
-    if (!isRemote && !isDemo && !_sseFailed) {
+    if (streams && !isDemo && !_sseFailed) {
       _startSse(client);
     }
 

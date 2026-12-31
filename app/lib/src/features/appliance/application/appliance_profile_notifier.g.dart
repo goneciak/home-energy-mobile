@@ -178,7 +178,7 @@ final class ApplianceProfileNotifierProvider
 }
 
 String _$applianceProfileNotifierHash() =>
-    r'dc55dde38c36ef430df428ada56584f65db4c894';
+    r'fc23d20132aaf7a2dd1753a280bca57026d08e57';
 
 /// The GI Home in use (the active one of [savedInstancesProvider]); `null`
 /// until the user connects.

@@ -8,6 +8,7 @@ import 'package:gi_home/src/core/l10n/request_language.dart';
 import 'package:gi_home/src/core/lifecycle/app_foreground.dart';
 import 'package:gi_home/src/core/platform/platform_providers.dart';
 import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
+import 'package:gi_home/src/features/appliance/application/connection_router.dart';
 import 'package:gi_home/src/features/appliance/domain/appliance_profile.dart';
 import 'package:gi_home/src/features/auth/data/counting_token_vault.dart';
 import 'package:gi_home/src/features/auth/data/instance_vaults.dart';
@@ -34,11 +35,12 @@ ApplianceProbe applianceProbe(Ref ref) => ApplianceProbe(
   onFailure: ref.watch(diagnosticsServiceProvider).recordFailure,
 );
 
-/// A probe of the saved instance [profile]: [applianceProbeProvider] in the
-/// home network, one through the gateway for a remote instance.
+/// A probe of the saved instance [profile] at its [ApplianceProfile.baseUrl]:
+/// [applianceProbeProvider] in the home network, one through the gateway for
+/// an instance reached only through GI Cloud.
 ApplianceProbe probeFor(Ref ref, ApplianceProfile profile) {
   final link = profile.remote;
-  if (link == null) return ref.read(applianceProbeProvider);
+  if (link == null || profile.hasLan) return ref.read(applianceProbeProvider);
   final sessions = ref.read(remoteSessionsProvider);
   return ApplianceProbe(
     clientInfo: ref.read(clientInfoProvider),
@@ -97,6 +99,9 @@ InstanceVaults instanceVaults(Ref ref) => InstanceVaults();
 /// The GI Core client (and its single [AuthSessionManager]) for the saved
 /// appliance; `null` without a profile.
 ///
+/// An instance with a way in the home network and one through GI Cloud has a
+/// [RoutedAdapter], which picks one per request (see [ConnectionRouter]).
+///
 /// It is rebuilt only when the appliance, its address or its fingerprint
 /// change — never while a session is in use, so two session managers never
 /// hold the same refresh cookie.
@@ -147,14 +152,20 @@ GiCoreClient? giCoreClient(Ref ref) {
     waitUntilForeground: foreground.untilForeground,
     httpClientAdapter: switch (connection.remote) {
       null => ref.watch(coreHttpClientAdapterProvider),
-      final link =>
-        ref
-            .watch(remoteSessionsProvider)
-            .adapter(
-              ref
-                  .watch(remoteSessionsProvider)
-                  .of(profileId, link, connection.baseUrl),
-            ),
+      final link => () {
+        final sessions = ref.watch(remoteSessionsProvider);
+        // The address is the remote one for both kinds of [link].
+        final relay = sessions.adapter(
+          sessions.of(profileId, link, connection.baseUrl),
+        );
+        return connection.routed
+            ? RoutedAdapter(
+                ref.watch(connectionRouterProvider)!,
+                relay: relay,
+                lan: ref.watch(coreHttpClientAdapterProvider),
+              )
+            : relay;
+      }(),
     },
     // Read, not watched: toggling the flag must not rebuild the client
     // mid-session (plan §6.5 pt 4); the cache is per client, so per profile.

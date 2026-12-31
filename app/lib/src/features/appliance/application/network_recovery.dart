@@ -7,6 +7,7 @@ import 'package:gi_home/src/core/platform/platform_providers.dart';
 import 'package:gi_home/src/core/polling/polling_providers.dart';
 import 'package:gi_home/src/features/appliance/application/appliance_profile_notifier.dart';
 import 'package:gi_home/src/features/appliance/application/appliance_rebinder.dart';
+import 'package:gi_home/src/features/appliance/application/connection_router.dart';
 import 'package:gi_home/src/features/demo/application/demo_mode.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -38,6 +39,9 @@ final class NetworkRecovery {
     required this.resetReachability,
     required this.refreshPollers,
     required this.rebind,
+    this.invalidateRoute,
+    this.reselectRoute,
+    this.seekHome,
     this.unreachable,
     this.debounce = const Duration(milliseconds: 500),
     this.searchEvery = const Duration(seconds: 60),
@@ -53,6 +57,18 @@ final class NetworkRecovery {
   final void Function() resetReachability;
   final Future<void> Function() refreshPollers;
   final Future<bool> Function() rebind;
+
+  /// An instance with two ways: what was verified on the old network does not
+  /// count any more. Called at once, before [debounce].
+  final void Function()? invalidateRoute;
+
+  /// Picks the way again, after [debounce].
+  final Future<void> Function()? reselectRoute;
+
+  /// Looks for the address at home of an instance that has none yet (see
+  /// `ApplianceRebinder.seekHome`): at the start and on the return to the
+  /// foreground, where no network event announces that the phone is home.
+  final Future<bool> Function()? seekHome;
   final Duration debounce;
 
   /// Told when the pollers met an unreachable appliance.
@@ -77,6 +93,13 @@ final class NetworkRecovery {
     foreground.addListener(_onForegroundChanged);
     unreachable?.addListener(_onUnreachable);
     _subscription = changes.listen(_onChange, onError: (Object _) {});
+    scheduleMicrotask(_seekHome);
+  }
+
+  void _seekHome() {
+    final seek = seekHome;
+    if (seek == null || _disposed || !foreground.value || !isActive()) return;
+    unawaited(seek().then<void>((_) {}, onError: (Object _) {}));
   }
 
   void dispose() {
@@ -91,6 +114,7 @@ final class NetworkRecovery {
 
   void _onChange(NetworkState state) {
     _last = state;
+    if (!_disposed && isActive()) invalidateRoute?.call();
     _debounce?.cancel();
     _debounce = Timer(debounce, _recover);
   }
@@ -98,6 +122,8 @@ final class NetworkRecovery {
   void _recover() {
     if (_disposed || !isActive() || _last?.isConnected == false) return;
     resetReachability();
+    final reselect = reselectRoute;
+    if (reselect != null) unawaited(reselect());
     unawaited(refreshPollers().then<void>((_) {}, onError: (Object _) {}));
     unawaited(rebind().then<void>((_) {}, onError: (Object _) {}));
   }
@@ -109,6 +135,7 @@ final class NetworkRecovery {
     // The pollers run again on their own; if they find the appliance gone,
     // [unreachable] starts the search.
     resetReachability();
+    _seekHome();
   }
 
   void _onUnreachable() {
@@ -133,6 +160,11 @@ NetworkRecovery networkRecovery(Ref ref) {
     resetReachability: () => ref.read(applianceReachabilityProvider).reset(),
     refreshPollers: () => ref.read(pollCoordinatorProvider).refreshAll(),
     rebind: () => ref.read(applianceRebinderProvider).rebindIfMoved(),
+    invalidateRoute: () => ref.read(connectionRouterProvider)?.invalidate(),
+    reselectRoute: () async {
+      await ref.read(connectionRouterProvider)?.reselect();
+    },
+    seekHome: () => ref.read(applianceRebinderProvider).seekHome(),
     unreachable: ref.read(applianceReachabilityProvider).onFailure,
     now: ref.read(clockProvider),
   )..start();
