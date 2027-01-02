@@ -35,9 +35,9 @@ nie ostateczną grafikę.
 | Adres wsparcia | – | adres strony `site/support.md` po publikacji |
 | Kontakt | – | [[EMAIL_KONTAKTOWY]] |
 
-Opis musi mówić, że aplikacja działa tylko z urządzeniem GI Home w sieci
-domowej i że ma tryb demonstracyjny. Nie obiecuje dostępu zdalnego, bo go
-nie ma.
+Opis musi mówić, że aplikacja działa tylko z urządzeniem GI Home, że dostęp
+spoza domu wymaga konta GI Cloud i że jest tryb demonstracyjny. Dostępu
+zdalnego nie opisywać jako sprawdzonego przed próbą z prawdziwą usługą.
 
 ## Ankieta oceny wiekowej: szkic odpowiedzi
 
@@ -50,7 +50,7 @@ aplikacji; wypełnia i zatwierdza właściciel.
 | Treści generowane przez użytkowników, czat, udostępnianie treści | Nie |
 | Udostępnianie lokalizacji | Nie |
 | Zakupy w aplikacji, reklamy | Nie |
-| Dostęp do internetu | Nie jako usługi internetowej: aplikacja łączy się z urządzeniem w sieci domowej |
+| Dostęp do internetu | Tylko na potrzeby urządzenia GI Home (dostęp zdalny, powiadomienia); bez przeglądania treści |
 | Sterowanie urządzeniami fizycznymi | Tak (ogrzewanie, przekaźniki) |
 | Kierowana do dzieci | Nie |
 

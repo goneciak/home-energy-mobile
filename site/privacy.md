@@ -15,31 +15,66 @@ Aplikację GI Home („aplikacja”) wydaje [[NAZWA_OPERATORA]],
 
 ## W skrócie
 
-- Aplikacja łączy się **wyłącznie z Twoim urządzeniem GI Home w Twojej
-  sieci domowej (LAN)**. Nie łączy się z chmurą, z naszymi serwerami ani z
-  usługami innych firm.
-- **Nie zbieramy danych.** Aplikacja nie zawiera analityki, reklam,
-  śledzenia ani automatycznego raportowania awarii.
-- **Dane logowania zostają na telefonie** w bezpiecznym magazynie systemu
-  (Pęk kluczy w iOS, Android Keystore). Hasło nie jest zapisywane.
-- **Diagnostyka trafia do kogokolwiek tylko wtedy, gdy sam wyślesz raport**
-  przyciskiem w aplikacji.
-- Połączenie z urządzeniem w sieci domowej **nie jest szyfrowane** (HTTP).
-  Używaj aplikacji tylko w zaufanej sieci Wi-Fi.
+- Aplikacja łączy się z **Twoim urządzeniem GI Home**: najpierw bezpośrednio w
+  sieci domowej (LAN), a jeśli włączysz dostęp zdalny i sieć domowa jest
+  niedostępna, przez usługę **GI Cloud**.
+- Powiadomienia push korzystają z usługi **Firebase Cloud Messaging** (Google),
+  a na iPhonie także z usługi powiadomień Apple.
+- Aplikacja nie zawiera analityki, reklam, śledzenia ani automatycznego
+  raportowania awarii.
+- **Hasła nie są zapisywane.** Tokeny logowania są w bezpiecznym magazynie
+  systemu (Pęk kluczy w iOS, Android Keystore).
+- **Raport diagnostyczny trafia do kogokolwiek tylko wtedy, gdy sam go
+  wyślesz** przyciskiem w aplikacji.
+- Połączenie w sieci domowej **zwykle nie jest szyfrowane** (HTTP). Używaj
+  aplikacji tylko w zaufanej sieci Wi-Fi.
 
 ## Z kim łączy się aplikacja
 
-Aplikacja wysyła żądania tylko pod adres urządzenia GI Home, który
-potwierdzisz na ekranie łączenia: nazwę `gi-home.local` (i kolejne
-`gi-home-2.local` … `gi-home-5.local`), adres zapamiętany wcześniej albo
-adres wpisany ręcznie. Połączenia bez szyfrowania (`http://`) są możliwe
+### Urządzenie GI Home w sieci domowej
+
+Nazwa `gi-home.local` (i kolejne `gi-home-2.local` … `gi-home-5.local`),
+adres zapamiętany wcześniej albo adres wpisany ręcznie. Aplikacja szuka
+urządzenia na ekranie łączenia, a później także sama (np. po zmianie sieci
+albo po utracie połączenia). Połączenia bez szyfrowania (`http://`) są możliwe
 wyłącznie z adresami sieci lokalnej (adresy prywatne, nazwy `.local`); każdy
-inny adres wymaga `https://`. W tej wersji nie ma dostępu zdalnego spoza
-domu.
+inny adres wymaga `https://`.
+
+### GI Cloud (dostęp spoza domu, opcjonalny)
+
+Jeśli zalogujesz się do GI Cloud, aplikacja łączy się po HTTPS z konsolą pod
+adresem, który podasz, oraz z bramką Twojego urządzenia w domenie tej konsoli.
+Usługę GI Cloud prowadzi [[OPERATOR_GI_CLOUD]].
+
+- Do konsoli trafiają: e-mail i hasło konta GI Cloud (przy logowaniu), token
+  sesji oraz nagłówek opisujący aplikację i telefon.
+- Przez bramkę przechodzi cała komunikacja z urządzeniem GI Home, w tym
+  logowanie do urządzenia (e-mail i hasło), tokeny sesji, dane domu i
+  polecenia. Szyfrowanie HTTPS kończy się na serwerach GI Cloud, więc operator
+  tej usługi ma techniczny dostęp do przesyłanych danych.
+
+Konto i dostęp zdalny obsługuje GI Cloud. Bez logowania do GI Cloud aplikacja
+nie łączy się z tą usługą.
+
+### Powiadomienia push (Google, Apple)
+
+Po zalogowaniu na iPhonie i Androidzie 13 lub nowszym aplikacja prosi o zgodę
+na powiadomienia. Na starszym Androidzie powiadomienia są domyślnie włączone i
+aplikacja nie pyta o zgodę. Gdy powiadomienia są włączone, aplikacja rejestruje
+na Twoim urządzeniu GI Home: token powiadomień Firebase, losowy identyfikator
+instalacji aplikacji, system (iOS albo Android), wersję aplikacji i język.
+Treść powiadomień (np. alarm urządzenia) przygotowuje urządzenie GI Home lub
+powiązana z nim usługa i dostarcza ją przez Firebase Cloud Messaging oraz, na
+iPhonie, usługę powiadomień Apple. Biblioteka Firebase może łączyć się z
+serwerami Google od uruchomienia aplikacji. Zasady tych firm:
+[Google](https://firebase.google.com/support/privacy),
+[Apple](https://www.apple.com/legal/privacy/).
+
+Powiadomienia możesz wyłączyć w aplikacji albo w ustawieniach systemu.
 
 Urządzenie GI Home należy do Ciebie (albo do właściciela domu). Konta
-użytkowników, sesje logowania, ustawienia i dane domu są przechowywane **na
-tym urządzeniu**, a nie u nas. Zarządza nimi właściciel urządzenia (zob.
+użytkowników urządzenia, sesje logowania, ustawienia i dane domu są
+przechowywane **na tym urządzeniu**. Zarządza nimi właściciel urządzenia (zob.
 [Pomoc dotycząca kont](account-help.md)).
 
 ## Co aplikacja wysyła do Twojego urządzenia GI Home
@@ -57,11 +92,19 @@ tym urządzeniu**, a nie u nas. Zarządza nimi właściciel urządzenia (zob.
 
 | Dane | Gdzie | Kiedy są usuwane |
 |---|---|---|
-| Dane sesji (token odświeżania i token dostępu) | Bezpieczny magazyn systemu; w iOS dostępny po pierwszym odblokowaniu, bez synchronizacji z iCloud; wyłączony z kopii zapasowych | Przy wylogowaniu, zmianie użytkownika, zmianie urządzenia GI Home, wygaśnięciu sesji (najpóźniej po 30 dniach) albo po ponownej instalacji aplikacji |
-| Adres i nazwa urządzenia GI Home oraz czas jego konfiguracji (do rozpoznania, że to to samo urządzenie) | Ustawienia aplikacji | Przy zmianie urządzenia albo odinstalowaniu |
-| E-mail ostatnio zalogowanej osoby (do podpowiedzi przy logowaniu) i jej identyfikator | Ustawienia aplikacji | Po wybraniu „Zmień użytkownika”, przy zmianie urządzenia albo odinstalowaniu |
-| Język aplikacji | Ustawienia aplikacji | Przy wylogowaniu lub odinstalowaniu |
-| Dziennik diagnostyczny: liczniki i opisy błędów, techniczny dziennik połączeń | Pliki aplikacji wyłączone z kopii zapasowych | Przy wylogowaniu, zmianie użytkownika lub urządzenia, odinstalowaniu |
+| Token GI Cloud | Bezpieczny magazyn systemu | Po wylogowaniu z GI Cloud, po usunięciu urządzenia z aplikacji, po ponownej instalacji albo gdy aplikacja zauważy, że wygasł. Wylogowanie z konta urządzenia go nie usuwa |
+| Ostatnio wpisany adres konsoli GI Cloud | Ustawienia aplikacji | Przy odinstalowaniu |
+| Lista urządzeń i domów (do pokazania ostatniego stanu) | Bezpieczny magazyn systemu | Przy wylogowaniu, usunięciu urządzenia z aplikacji albo ponownej instalacji |
+| Identyfikator instalacji i ustawienia powiadomień | Ustawienia aplikacji | Przy odinstalowaniu |
+| Dane sesji (token odświeżania i token dostępu) | Bezpieczny magazyn systemu; w iOS dostępny po pierwszym odblokowaniu, bez synchronizacji z iCloud; wyłączony z kopii zapasowych | Przy wylogowaniu, usunięciu urządzenia z aplikacji, wygaśnięciu sesji (najpóźniej po 30 dniach) albo po ponownej instalacji aplikacji |
+| Adres, nazwa i czas konfiguracji urządzenia GI Home oraz dane dostępu zdalnego (adres konsoli, identyfikator i adres zdalny urządzenia) | Ustawienia aplikacji | Przy usunięciu urządzenia z aplikacji albo odinstalowaniu |
+| E-mail ostatnio zalogowanej osoby (do podpowiedzi przy logowaniu) i jej identyfikator | Ustawienia aplikacji | Po wybraniu „Zmień użytkownika”, usunięciu urządzenia z aplikacji albo odinstalowaniu |
+| Wybrany dom (z identyfikatorem użytkownika) | Ustawienia aplikacji | Przy usunięciu urządzenia z aplikacji albo odinstalowaniu |
+| Stan rozpoczętego parowania sprzętu | Ustawienia aplikacji | Po zakończeniu parowania albo przy odinstalowaniu |
+| Wybór języka | Ustawienia aplikacji | Najpóźniej przy odinstalowaniu |
+| Dziennik diagnostyczny: liczniki i opisy błędów, techniczny dziennik połączeń | Pliki aplikacji wyłączone z kopii zapasowych | Przy wylogowaniu, zmianie użytkownika albo odinstalowaniu |
+
+Przełączenie na inne zapisane urządzenie niczego nie usuwa.
 
 **Hasło nigdy nie jest zapisywane.** Dziennik diagnostyczny jest
 oczyszczany przed zapisem: usuwane są tokeny, ciasteczka, hasła, adresy
@@ -80,12 +123,11 @@ przechowamy przez [[OKRES_PRZECHOWYWANIA_RAPORTOW]].
 
 ## Uprawnienia
 
-- **iOS: Sieć lokalna** – potrzebna, żeby połączyć się z urządzeniem GI
-  Home w sieci domowej. Bez niej aplikacja nie zadziała; możesz ją zmienić w
-  Ustawieniach systemu.
-- **Android: Internet i stan sieci** – połączenie z urządzeniem w sieci
-  domowej, wykrywanie braku sieci i zmiany sieci (po zmianie Wi-Fi aplikacja
-  odświeża dane i sprawdza, czy urządzenie nie zmieniło adresu).
+- **iOS: Sieć lokalna** – potrzebna do połączenia z urządzeniem GI Home w
+  sieci domowej.
+- **iOS i Android: Powiadomienia** – opcjonalne, do powiadomień push.
+- **Android: Internet i stan sieci** – połączenie z urządzeniem GI Home, GI
+  Cloud i Firebase, wykrywanie braku sieci i zmiany sieci.
 - **Android: Urządzenia w pobliżu (Wi-Fi)** – zadeklarowane na potrzeby
   ochrony sieci lokalnej w nowszych wersjach Androida, z oznaczeniem, że
   **nie służy do ustalania lokalizacji**. Aplikacja prosi o tę zgodę tylko
@@ -97,8 +139,7 @@ przechowamy przez [[OKRES_PRZECHOWYWANIA_RAPORTOW]].
   wyłącznie do znalezienia adresu urządzenia GI Home; nie wysyła danych poza
   sieć domową.
 
-Aplikacja nie używa lokalizacji, aparatu, mikrofonu, kontaktów ani
-powiadomień push.
+Aplikacja nie używa lokalizacji, aparatu, mikrofonu ani kontaktów.
 
 ## Bezpieczeństwo połączenia
 
@@ -109,11 +150,14 @@ z niej wyłącznie w zaufanej sieci Wi-Fi.
 
 ## Twoje prawa
 
-Nie otrzymujemy Twoich danych, z wyjątkiem raportu diagnostycznego, który
-sam nam wyślesz. W sprawie takiego raportu (dostęp, usunięcie) napisz na
-[[EMAIL_KONTAKTOWY]]. Dane przechowywane na urządzeniu GI Home (konto,
-sesje) usuwa właściciel urządzenia; dane na telefonie usuniesz, wylogowując
-się albo odinstalowując aplikację.
+W sprawie danych, które otrzymujemy (raport diagnostyczny, który sam nam
+wyślesz), oraz w sprawach prywatności związanych z aplikacją pisz na
+[[EMAIL_KONTAKTOWY]]. W sprawie danych w GI Cloud zwróć się do operatora tej
+usługi. Dane przechowywane na urządzeniu GI Home (konto, sesje) usuwa
+właściciel urządzenia. Dane na telefonie usuniesz, usuwając urządzenie w
+aplikacji (Ustawienia → Moje GI Home), a potem ją odinstalowując. Na iPhonie
+samo odinstalowanie może zostawić wpisy w Pęku kluczy; aplikacja kasuje je przy
+pierwszym uruchomieniu po ponownej instalacji.
 
 ## Zmiany polityki
 

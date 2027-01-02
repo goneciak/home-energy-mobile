@@ -63,7 +63,8 @@ Wklejamy do „App Review Information → Notes” (App Store Connect, także Be
 Review) i do „App access” w Play Console. Przy każdym wydaniu sprawdzamy, czy tekst
 nadal zgadza się z aplikacją (plan §19.5, Guideline 2.3.1: żadnych ukrytych funkcji).
 
-> GI Home controls a GI Home appliance on the user's home network (LAN). The
+> GI Home controls a GI Home appliance, reached on the user's home network or
+> remotely through GI Cloud. The
 > appliance is a physical device that reviewers cannot reach, so the app has a
 > built-in demo mode that needs no account, no network and no hardware.
 >
@@ -79,8 +80,8 @@ nadal zgadza się z aplikacją (plan §19.5, Guideline 2.3.1: żadnych ukrytych 
 > consequence sheet, and editing the heating setting.
 >
 > The demo data is bundled with the app and kept only in memory. In demo mode
-> the app opens no network connection, stores no credentials and does not
-> change a connected appliance. No login credentials are needed.
+> the app does not connect to any appliance or to GI Cloud, stores no
+> credentials and does not change a connected appliance. No login credentials are needed.
 
 Polski skrót dla zespołu: wejście to widoczny przycisk na ekranie łączenia;
 tryb działa w procesie (`DemoHttpClientAdapter`, bez gniazda localhost),
@@ -130,7 +131,8 @@ storage ani do zapisanego profilu urządzenia.
 
 - [ ] Przycisk „Wypróbuj wersję demonstracyjną” widoczny na ekranie łączenia
       w buildzie prod; baner „DEMO” na każdym ekranie; „Zakończ demo” czyści dane.
-- [ ] W demo nie ma ruchu sieciowego (sprawdź w trybie samolotowym).
+- [ ] W demo nie ma połączeń z urządzeniem ani GI Cloud (demo działa w trybie
+      samolotowym); biblioteka Firebase może łączyć się z Google.
 - [ ] Tekst notatki zgadza się z tym, co da się zrobić w demo (przełącznik
       nie-grzewczy, wstrzymanie przytrzymaniem, wznowienie z arkuszem,
       edycja nastawy).

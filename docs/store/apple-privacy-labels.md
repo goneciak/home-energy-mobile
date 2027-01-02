@@ -7,21 +7,24 @@ do właściciela projektu.
 
 ## Etykieta „App Privacy”
 
-Proponowana odpowiedź: **Data Not Collected** (dane niezbierane).
+**Do decyzji właściciela przed wysłaniem.** Wcześniejsza propozycja „Data Not
+Collected” zakładała, że dane trafiają tylko do urządzenia w sieci domowej. To
+już nie jest prawda: dostęp zdalny przechodzi przez GI Cloud, a powiadomienia
+korzystają z Firebase.
 
-Uzasadnienie. Apple liczy dane jako zebrane, gdy są przesyłane poza telefon w
-sposób, który daje operatorowi lub partnerom dostęp do nich. E-mail i hasło
-trafiają wyłącznie do urządzenia GI Home użytkownika w jego sieci domowej;
-operator aplikacji nie ma serwera ani żadnego dostępu do tych danych. Aplikacja
-nie zawiera analityki, reklam, śledzenia ani automatycznego raportowania
-awarii. Raport diagnostyczny powstaje lokalnie i opuszcza telefon tylko wtedy,
-gdy użytkownik sam go wyśle systemowym oknem udostępniania.
+Proponowana odpowiedź: **Data Linked to You**, cel App Functionality, bez
+śledzenia:
 
-**Decyzja właściciela:** jeśli operator zdecyduje, że raporty diagnostyczne
-wysłane mu mailem mają być opisane w etykiecie, trzeba dodać „Diagnostics”
-(niepowiązane z tożsamością, nie do śledzenia, cel: App Functionality) i
-zmienić też odpowiedź w arkuszu Data safety. Zbieranie raportów odbywa się poza
-aplikacją, więc domyślnie nie jest deklarowane.
+- Contact Info → Email Address (logowanie; przy dostępie zdalnym przez GI
+  Cloud),
+- Identifiers → User ID, Device ID (identyfikator instalacji i token
+  powiadomień).
+
+Czy dane przechodzące przez GI Cloud są „zbierane”, zależy od tego, kto
+prowadzi tę usługę i co zapisuje; tego nie da się ustalić z kodu aplikacji.
+Biblioteki Firebase mają własne manifesty prywatności, które trzeba porównać z
+raportem z Xcode. Raport diagnostyczny opuszcza telefon tylko wtedy, gdy
+użytkownik sam go wyśle.
 
 - **Tracking:** nie. Brak `NSUserTrackingUsageDescription`, brak domen
   śledzących.
@@ -48,8 +51,8 @@ kluczem.
 |---|---|---|
 | `NSPrivacyTracking` | `false` | Brak śledzenia |
 | `NSPrivacyTrackingDomains` | puste | Brak domen śledzących |
-| `NSPrivacyCollectedDataTypes` | puste | Spójne z etykietą „Data Not Collected” |
-| `NSPrivacyAccessedAPITypes` | `UserDefaults`, powód `CA92.1` | `shared_preferences` zapisuje ustawienia aplikacji (adres urządzenia, język, ustawienia sesji, nadpisania flag funkcji i liczniki błędów odczytu skarbca; bez e-maila i haseł) w `UserDefaults`, a dostęp służy wyłącznie samej aplikacji |
+| `NSPrivacyCollectedDataTypes` | puste | **Niespójne z propozycją etykiety wyżej**; uzupełnić po decyzji właściciela (manifest i jego test) |
+| `NSPrivacyAccessedAPITypes` | `UserDefaults`, powód `CA92.1` | `shared_preferences` zapisuje ustawienia aplikacji (adresy urządzeń i konsoli GI Cloud, e-mail i identyfikator ostatniego użytkownika, identyfikator instalacji, język, nadpisania flag funkcji i liczniki błędów; bez haseł i tokenów) w `UserDefaults`, a dostęp służy wyłącznie samej aplikacji |
 
 Plik jest zarejestrowany w `Runner.xcodeproj/project.pbxproj` (grupa Runner i
 faza Resources celu Runner). Test `app/test/tooling/store_manifests_test.dart`

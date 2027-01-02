@@ -12,7 +12,8 @@ właściciela projektu.
 Ten sam tekst co w [runbooku wydań](../release-runbook.md#31-notatka-dla-recenzentów-tryb-demo-app-review-play);
 runbook jest źródłem, tu kopia do wklejenia.
 
-> GI Home controls a GI Home appliance on the user's home network (LAN). The
+> GI Home controls a GI Home appliance, reached on the user's home network or
+> remotely through GI Cloud. The
 > appliance is a physical device that reviewers cannot reach, so the app has a
 > built-in demo mode that needs no account, no network and no hardware.
 >
@@ -27,20 +28,21 @@ runbook jest źródłem, tu kopia do wklejenia.
 > consequence sheet, and editing the heating setting.
 >
 > The demo data is bundled with the app and kept only in memory. In demo mode
-> the app opens no network connection, stores no credentials and does not
-> change a connected appliance. No login credentials are needed.
+> the app does not connect to any appliance or to GI Cloud, stores no
+> credentials and does not change a connected appliance. No login credentials are needed.
 
 ## 2. The app does not create accounts
 
 Dotyczy Apple 5.1.1(v) i polityki Google dotyczącej usuwania kont.
 
 > GI Home does not create accounts. The app signs in to accounts that already
-> exist on the user's own appliance; there is no account in the cloud and the
-> app has no registration screen. Accounts exist only on the appliance and are
-> managed by its owner in the appliance's web panel (Users). A user who wants
+> exist on the user's own appliance and, for optional remote access, to an
+> existing GI Cloud account; the app has no registration screen. Appliance
+> accounts are managed by its owner in the appliance's web panel (Users). A user who wants
 > their account removed asks the owner, who deletes it there; after that the
-> person is signed out of every phone. Data kept by the app on the phone is
-> removed by signing out (Settings, Sign out) or by uninstalling the app.
+> person is signed out of every phone. Signing out (Settings, Sign out)
+> removes the session and cached home data from the phone; removing the
+> appliance in the app also removes its address, e-mail and GI Cloud token.
 > Instructions for users: the account help page of the app's support site.
 
 Fakty: rdzeń ma `POST /users` i `DELETE /users/:userId` tylko dla ról OWNER i
@@ -64,7 +66,9 @@ aplikacji, które pozwalają je założyć).
 > only for private (RFC 1918), loopback, link-local and unique-local addresses
 > and for *.local names; any other address must use https://. The user is told
 > on first connection that the connection to the appliance is not encrypted.
-> The app contacts no other server.
+> Apart from the appliance, the app contacts GI Cloud (only after the user
+> signs in to it, over HTTPS) and Firebase Cloud Messaging for push
+> notifications.
 
 Gdzie to jest w kodzie: ADR [0004](../decisions/0004-lan-transport-policy.md),
 `packages/gi_core_api/lib/src/http/transport_policy.dart` (pokrycie 100%),
@@ -85,7 +89,8 @@ Gdzie to jest w kodzie: ADR [0004](../decisions/0004-lan-transport-policy.md),
 > CHANGE_WIFI_MULTICAST_STATE is declared for an optional fallback that finds
 > the appliance by multicast DNS when the system cannot resolve the .local
 > name; that fallback is off by default. The app does not request location,
-> camera, microphone, contacts or notifications.
+> camera, microphone or contacts. It asks for notification permission after
+> sign-in, for push alerts about the appliance.
 
 Flagi: `androidLocalNetworkPermissionRequest` i `mdnsFallback`
 ([ADR 0008](../decisions/0008-feature-flags.md),
