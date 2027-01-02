@@ -118,6 +118,22 @@ void main() {
     await waitFor(tester, find.byType(Dialog), gone: true);
   }
 
+  /// The editor is a lazy list: a control below the fold is not built until
+  /// the list is scrolled to it.
+  Future<void> tapInEditor(WidgetTester tester, Finder finder) async {
+    await tester.scrollUntilVisible(
+      finder,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tapWhenVisible(tester, finder);
+  }
+
   testWidgets('schedules: create → active now → edit → delete', (tester) async {
     expect(
       email.isNotEmpty && password.isNotEmpty,
@@ -170,7 +186,7 @@ void main() {
     await endAtStart(tester);
     await waitFor(tester, anyLanguageText((l) => l.scheduleWarnWholeDay));
     await tester.enterText(find.byKey(const ValueKey('schedule-target')), '52');
-    await tapWhenVisible(tester, find.byKey(const ValueKey('schedule-save')));
+    await tapInEditor(tester, find.byKey(const ValueKey('schedule-save')));
     await waitFor(
       tester,
       find.byKey(const ValueKey('schedule-save')),
@@ -186,7 +202,7 @@ void main() {
     await tapWhenVisible(tester, scheduleTile());
     await waitFor(tester, anyLanguageText((l) => l.scheduleEditorEditTitle));
     await tester.enterText(find.byKey(const ValueKey('schedule-target')), '48');
-    await tapWhenVisible(tester, find.byKey(const ValueKey('schedule-save')));
+    await tapInEditor(tester, find.byKey(const ValueKey('schedule-save')));
     // The editor's own fields hold the name and "48": wait until it closes.
     await waitFor(
       tester,
@@ -200,18 +216,7 @@ void main() {
     // Delete, confirming first.
     await tapWhenVisible(tester, scheduleTile());
     await waitFor(tester, anyLanguageText((l) => l.scheduleEditorEditTitle));
-    // The editor is a lazy list: build the delete button by scrolling.
-    await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('schedule-delete')),
-      200,
-      scrollable: find
-          .ancestor(
-            of: find.byKey(const ValueKey('schedule-name')),
-            matching: find.byType(Scrollable),
-          )
-          .last,
-    );
-    await tapWhenVisible(tester, find.byKey(const ValueKey('schedule-delete')));
+    await tapInEditor(tester, find.byKey(const ValueKey('schedule-delete')));
     await tapWhenVisible(
       tester,
       find.byKey(const ValueKey('schedule-delete-confirm')),

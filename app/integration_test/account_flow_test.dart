@@ -47,6 +47,7 @@ void main() {
     Duration timeout = const Duration(seconds: 45),
   }) async {
     final deadline = DateTime.now().add(timeout);
+    var step = 0;
     while (finder.evaluate().isEmpty != gone) {
       if (DateTime.now().isAfter(deadline)) {
         // The recovery code is a secret: only report what a failure needs.
@@ -60,6 +61,14 @@ void main() {
         fail('Timed out after $timeout waiting for $finder. Visible: $visible');
       }
       await tester.pump(const Duration(milliseconds: 200));
+      // The screens are lazy lists: what is off screen is not built. After
+      // two seconds, sweep the top list down and up while waiting.
+      final list = find.byType(ListView).hitTestable();
+      if (!gone && ++step > 10 && list.evaluate().isNotEmpty) {
+        final down = (step ~/ 10).isOdd;
+        await tester.drag(list.last, Offset(0, down ? -150 : 150));
+        await tester.pump();
+      }
     }
   }
 
