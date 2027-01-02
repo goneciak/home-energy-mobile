@@ -7,9 +7,9 @@ title: GI Home
 # GI Home
 
 GI Home to aplikacja na iPhone'a i Androida do sprawdzania stanu domu i
-sterowania ogrzewaniem za pomocą **własnego urządzenia GI Home** w sieci
-domowej. Aplikacja łączy się wyłącznie z tym urządzeniem; nie korzysta z
-chmury.
+sterowania ogrzewaniem za pomocą **własnego urządzenia GI Home**. W domu
+aplikacja łączy się z nim bezpośrednio, a spoza domu, po zalogowaniu, przez
+usługę GI Cloud.
 
 ## Co aplikacja robi
 
@@ -22,9 +22,10 @@ chmury.
 
 ## Jakie dane obsługuje
 
-Aplikacja przesyła e-mail, hasło i polecenia **tylko do Twojego urządzenia
-GI Home** w sieci domowej. Nie ma konta w chmurze ani serwera operatora.
-Szczegóły: [Polityka prywatności](privacy.md).
+Aplikacja przesyła e-mail, hasło i polecenia do Twojego urządzenia GI Home:
+bezpośrednio w sieci domowej albo przez GI Cloud. Powiadomienia push
+dostarczają usługi Google i Apple. Szczegóły:
+[Polityka prywatności](privacy.md).
 
 ## Dokumenty
 

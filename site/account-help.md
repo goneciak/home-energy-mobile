@@ -8,8 +8,9 @@ title: Pomoc dotycząca kont GI Home
 
 ## Gdzie są konta
 
-Aplikacja GI Home **nie tworzy kont** i nie ma kont w chmurze. Konta
-użytkowników istnieją wyłącznie na Twoim urządzeniu GI Home. Pierwsze konto
+Aplikacja GI Home **nie tworzy kont**. Konta użytkowników domu istnieją na
+Twoim urządzeniu GI Home. Dostęp spoza domu wymaga dodatkowo istniejącego
+konta GI Cloud; o jego usunięcie zwróć się do operatora tej usługi. Pierwsze konto
 (właściciela) powstaje przy konfiguracji urządzenia w przeglądarce
 (`http://<adres urządzenia>/setup`); kolejne osoby dodaje właściciel lub
 administrator w panelu web urządzenia, w sekcji **Użytkownicy**.
@@ -27,8 +28,10 @@ konto, poproś właściciela urządzenia. Dane konta (imię, nazwisko, e-mail,
 sesje) są przechowywane tylko na urządzeniu GI Home; nie przechowujemy ich u
 siebie.
 
-Dane w samej aplikacji usuniesz, wylogowując się (Ustawienia → Wyloguj) albo
-odinstalowując aplikację.
+Wylogowanie (Ustawienia → Wyloguj) usuwa z telefonu sesję i zapamiętane dane
+domu. Usunięcie urządzenia w aplikacji (Ustawienia → Moje GI Home) kasuje też
+jego adres, e-mail i token GI Cloud. Pozostałe ustawienia znikają przy
+odinstalowaniu; szczegóły w [Polityce prywatności](privacy.md).
 
 ## Zalogowane telefony (sesje)
 
@@ -52,9 +55,9 @@ pierwszym logowaniu poprosi o ustawienie nowego hasła.
 
 ## Zmiana urządzenia GI Home albo reset fabryczny
 
-- Aplikacja w tej wersji obsługuje jedno urządzenie GI Home naraz. Wybranie
-  innego urządzenia na ekranie łączenia wylogowuje Cię i usuwa z telefonu
-  dane poprzedniego urządzenia (po potwierdzeniu).
+- Możesz zapisać kilka urządzeń GI Home (Ustawienia → Moje GI Home).
+  Przełączenie nie wylogowuje i nie usuwa danych. Usunięcie urządzenia z listy
+  (po potwierdzeniu) wylogowuje je i kasuje jego dane z telefonu.
 - Reset fabryczny urządzenia GI Home usuwa wszystkie konta, sesje i
   ustawienia na urządzeniu. Obecnie wymaga pomocy technicznej:
   [[EMAIL_KONTAKTOWY]]. Po resecie aplikacja pokaże „Dokończ konfigurację” i

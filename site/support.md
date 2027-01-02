@@ -12,8 +12,8 @@ Kontakt: [[EMAIL_KONTAKTOWY]] ([[NAZWA_OPERATORA]]).
 
 **Aplikacja nie znajduje urządzenia GI Home**
 
-- Telefon musi być w tej samej sieci Wi-Fi co urządzenie GI Home. Dostęp
-  spoza domu nie jest dostępny w tej wersji.
+- W domu telefon musi być w tej samej sieci Wi-Fi co urządzenie GI Home.
+  Spoza domu potrzebne jest zalogowanie do GI Cloud (Ustawienia).
 - iPhone: w Ustawieniach → GI Home musi być włączona **Sieć lokalna**.
 - Jeśli nazwa `gi-home.local` nie działa w Twojej sieci, wpisz adres IP
   urządzenia na ekranie łączenia (pole wpisu ręcznego jest zawsze widoczne).

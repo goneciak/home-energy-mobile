@@ -25,17 +25,19 @@ dwujęzycznej; do decyzji przy D5).
 | `[[NAZWA_OPERATORA]]` | Pełna nazwa podmiotu publikującego aplikację (administrator danych w rozumieniu RODO, jeśli dotyczy) |
 | `[[ADRES_OPERATORA]]` | Adres siedziby |
 | `[[EMAIL_KONTAKTOWY]]` | Adres e-mail wsparcia i spraw prywatności |
+| `[[OPERATOR_GI_CLOUD]]` | Podmiot prowadzący usługę GI Cloud (może być inny niż wydawca aplikacji) |
 | `[[DATA_WEJSCIA_W_ZYCIE]]` | Data obowiązywania polityki |
 | `[[OKRES_PRZECHOWYWANIA_RAPORTOW]]` | Jak długo operator przechowuje raporty diagnostyczne otrzymane od użytkowników |
 
 ## Skąd pochodzą fakty
 
 Każde stwierdzenie o działaniu aplikacji w `privacy.md` wynika z kodu
-(stan z 2026-11-19); przy zmianie kodu trzeba zaktualizować stronę:
+(stan z 2027-01-02); przy zmianie kodu trzeba zaktualizować stronę:
 
 | Fakt | Kod |
 |---|---|
-| Połączenie tylko z urządzeniem GI Home w sieci lokalnej, bez chmury | `packages/gi_core_api/lib/src/http/transport_policy.dart`, `app/lib/src/features/appliance/application/connection_ladder.dart`, ADR [0004](../docs/decisions/0004-lan-transport-policy.md) |
+| Sieć domowa najpierw, GI Cloud jako zapas | `connection_router.dart`, `packages/gi_core_api/lib/src/remote/`, ADR [0025](../docs/decisions/0025-remote-access-gi-cloud-gateway.md), [0027](../docs/decisions/0027-lan-first-with-cloud-fallback.md), [0004](../docs/decisions/0004-lan-transport-policy.md) |
+| Powiadomienia push | `app/lib/src/features/notifications/`, `app/pubspec.yaml` (Firebase) |
 | Brak analityki, reklam, zdalnego raportowania awarii | zależności w `app/pubspec.yaml` (brak SDK analityki i crash reportingu), plan D18 |
 | Tokeny w bezpiecznym magazynie systemu, bez kopii zapasowych; hasło nie jest zapisywane | `app/lib/src/features/auth/data/secure_token_vault.dart`, `app/lib/src/core/platform/platform_providers.dart`, `android:allowBackup="false"`, ADR [0006](../docs/decisions/0006-secure-storage-access-token.md) |
 | E-mail ostatniego użytkownika i adres urządzenia w ustawieniach aplikacji | `app/lib/src/features/appliance/domain/appliance_profile.dart` |
